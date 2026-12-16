@@ -7,7 +7,7 @@ const valid=(s)=>s&&typeof s.access_token==='string'&&typeof s.refresh_token==='
 const http=async(path,{token,body,method='GET'}={})=>{
   const r=await fetch(C.url+path,{method,headers:{apikey:C.publishableKey,...(token?{Authorization:'Bearer '+token}:{}),...(body!==undefined?{'Content-Type':'application/json'}:{})},...(body!==undefined?{body:JSON.stringify(body)}:{}),cache:'no-store',signal:AbortSignal.timeout(20000)});
   let data=null;try{data=await r.json()}catch{}
-  if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;e.code=typeof data?.message==='string'&&/^[A-Z_]{3,60}$/.test(data.message)?data.message:'';throw e}
+  if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;e.code=typeof data?.message==='string'&&/^[A-Z_]{3,60}$/.test(data.message)?data.message:'';if(Array.isArray(data?.points))e.points=data.points.filter(x=>Number.isInteger(x)&&x>=0&&x<15);throw e}
   return data;
 };
 const normalize=d=>{

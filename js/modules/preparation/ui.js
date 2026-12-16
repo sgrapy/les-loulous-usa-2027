@@ -79,7 +79,7 @@ export async function renderPreparation(box,initial='planning'){
   else if(tab==='places')drawPlaces();
   else if(tab==='stages')drawStages();
   else if(tab==='import')drawImport();
-  else renderOfflineSettings(content,snapshot);
+  else renderOfflineSettings(content,snapshot,{onSync:next=>{if(live()){snapshot=next;status.textContent="Synchronisé · révision "+next.revision;}}});
  }
  function edit(kind,record=null,overrides={}){
   if(busy)return;

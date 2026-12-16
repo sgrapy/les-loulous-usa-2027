@@ -1,6 +1,6 @@
 import {disposePublicMap} from '../components/public-map.js';
 import {clearVaults,hasVault} from '../modules/gps/vault.js';
-import {clearOfflineSnapshot} from '../services/offline.js';
+import {clearOfflineSnapshot,readOfflineSnapshot} from '../services/offline.js';
 import { Auth } from '../services/auth.js';
 import { $ } from '../utils/dom.js';
 import { readable } from '../utils/errors.js';
@@ -52,6 +52,7 @@ async function login(email,password,persist){
  await loadProfile();
 }
 export async function logout(scope='local'){
+ if(readOfflineSnapshot()&&!confirm('La déconnexion efface le carnet local et toutes ses modifications non synchronisées. Synchronise-les avant de te déconnecter. Continuer ?'))return;
  if(profile?.id&&hasVault(profile.id)&&!confirm('La déconnexion efface le brouillon GPS chiffré de cet appareil. Si nécessaire, annule et exporte le GPX avant de te déconnecter. Continuer ?'))return;
  clearOfflineSnapshot();clearVaults();generation++;session=null;profile=null;incoming='';publicScreen('Tu es déconnecté.');location.hash='connexion';
  try{await Auth.signOut(scope)}catch{message('Session locale fermée ; révocation distante non confirmée.');}
@@ -124,7 +125,7 @@ export function initSession(workspaceApi) {
   };
   setInterval(()=>{if(!document.hidden)refreshAccess()},60000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshAccess()});
-  window.addEventListener('storage',e=>{if(e.key==='loulous.session.v3'&&Auth.remembered&&e.newValue===null&&session){clearOfflineSnapshot();clearVaults();generation++;Auth.clear();session=null;profile=null;publicScreen('Session terminée sur cet appareil.')}});
+  window.addEventListener('storage',e=>{if(e.key==='loulous.session.v3'&&Auth.remembered&&e.newValue===null&&session){clearVaults();generation++;Auth.clear();session=null;profile=null;publicScreen('Session terminée sur cet appareil.')}});
   window.addEventListener('online',()=>{if(workspace.gpsOpen?.())void refreshAccess()});
   window.addEventListener('offline',()=>{
     if(workspace.gpsOpen?.()&&profile?.active&&['administrator','super_admin'].includes(profile.role))return;

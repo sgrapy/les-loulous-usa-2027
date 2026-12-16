@@ -1,3 +1,5 @@
+import {addPOIFields,appendPOIDetails} from './poi-ui.js';
+import {VISIT_STATUSES,matchesPlace} from './poi.js';
 import {create} from '../../utils/dom.js';
 import {field,selectField,button,statusNode} from '../../components/account-ui.js';
 import {profile} from '../../core/session.js';
@@ -30,7 +32,7 @@ export async function renderPreparation(box,initial='planning'){
  heading.append(text('h2','Préparation du voyage'),text('p','6–23 juillet 2027 · Planning partagé entre les voyageurs.'));
  box.append(heading,panel);
  let snapshot=null,tab=initial,date=DAYS.includes(dateNow())?dateNow():DAYS[0],view=prefs(),busy=false,activeEditor=false;
- let query='',category='',priority='';
+ let query='',category='',priority='',visitStatus='',favorite='';
  const status=statusNode(),content=create('div','prep-content'),editBox=create('div','prep-editor');
  const reloadButton=action('Actualiser',()=>reload(true));
  const head=create('div','prep-top');head.append(status,reloadButton);
@@ -77,7 +79,7 @@ export async function renderPreparation(box,initial='planning'){
  function edit(kind,record=null,overrides={}){
   if(busy)return;
   if(activeEditor&&!confirm('Abandonner la modification non enregistrée ?'))return;
-  const r={...defaults(kind),...overrides,...record,id:record?.id||newId()};
+  const r={...defaults(kind),...(kind==='places'&&!record?{category:'autre'}:{}),...overrides,...record,id:record?.id||newId()};
   editBox.replaceChildren();activeEditor=true;
   const form=create('form','prep-form'),grid=create('div','prep-fields'),values={};
   editBox.append(text('h3',(record?'Modifier':'Ajouter')+' · '+labels[kind]),form);
@@ -91,6 +93,7 @@ export async function renderPreparation(box,initial='planning'){
    input('address','Adresse',{maxLength:250});input('latitude','Latitude (facultative)',{type:'number',step:'any',min:-90,max:90});
    input('longitude','Longitude (facultative)',{type:'number',step:'any',min:-180,max:180});
    input('url','Site officiel / lien HTTPS',{type:'url',maxLength:500});
+   addPOIFields(input,select);
   }else if(kind==='stages'){
    input('name','Nom de l’étape',{required:true,maxLength:120});input('city','Ville',{maxLength:120});input('state','État / région',{maxLength:120});
    for(const [k,l] of [['start_date','Premier jour'],['end_date','Dernier jour']])input(k,l,{type:'date',required:true,min:DAYS[0],max:DAYS.at(-1)});
@@ -136,23 +139,26 @@ export async function renderPreparation(box,initial='planning'){
   const search=create('input','account-control');search.type='search';search.placeholder='Rechercher un lieu ou une ville…';search.value=query;search.setAttribute('aria-label','Rechercher un lieu');
   const [catL,cat]=selectField('Catégorie',[['','Toutes'],...choices(CATEGORIES)],category);
   const [prioL,prio]=selectField('Priorité',[['','Toutes'],...choices(PRIORITIES)],priority);
-  const list=create('div','prep-cards'),count=text('p','','hint');toolbar.append(action('Ajouter un lieu',()=>edit('places'),true),search,catL,prioL);content.append(toolbar,count,list);
+  const [statusL,statusSelect]=selectField('Statut du lieu',[['','Tous'],...choices(VISIT_STATUSES)],visitStatus);
+  const [favL,fav]=selectField('Favoris',[['','Tous'],['oui','Coups de cœur']],favorite);
+  const list=create('div','prep-cards'),count=text('p','','hint');toolbar.append(action('Ajouter un lieu',()=>edit('places'),true),search,catL,prioL,statusL,favL);content.append(toolbar,count,list);
   function filter(){
-   query=search.value;category=cat.value;priority=prio.value;
+   query=search.value;category=cat.value;priority=prio.value;visitStatus=statusSelect.value;favorite=fav.value;
    list.replaceChildren();const q=query.trim().toLocaleLowerCase('fr-FR');
-   const found=snapshot.document.places.filter(p=>(!category||p.category===category)&&(!priority||p.priority===priority)&&[p.name,p.city,p.state,p.address,p.notes].join(' ').toLocaleLowerCase('fr-FR').includes(q)).sort((a,b)=>a.city.localeCompare(b.city)||a.name.localeCompare(b.name));
+   const found=snapshot.document.places.filter(p=>(!category||p.category===category)&&(!priority||p.priority===priority)&&(!visitStatus||p.visit_status===visitStatus)&&(!favorite||p.favorite==='oui')&&matchesPlace(p,q)).sort((a,b)=>a.city.localeCompare(b.city)||a.name.localeCompare(b.name));
    count.textContent=found.length+' lieu(x) sur '+snapshot.document.places.length;
    for(const p of found){
     const c=create('article','prep-card'),meta=[p.city,p.state,CATEGORIES[p.category]].filter(Boolean).join(' · ');
     c.append(text('span',PRIORITIES[p.priority],'prep-tag'),text('h3',p.name),text('p',meta,'hint'));
     if(p.address)c.append(text('p',p.address));if(p.notes)c.append(text('p',p.notes,'prep-notes'));
+    const details=create('details','poi-library-details');details.append(text('summary','Fiche touristique'));appendPOIDetails(details,p);c.append(details);
     const row=controls('places',p),map=mapLink(p),url=p.url?safeLink(p.url,'Site web'):null;
     row.append(action('Planifier',()=>{if(!mayNavigate())return;tab='planning';view='day';draw();edit('events',null,{date,title:p.name,category:p.category,place_id:p.id});},true));
     if(map)row.append(map);if(url)row.append(url);c.append(row);list.append(c);
    }
    if(!found.length)list.append(text('p','Aucun lieu correspondant. Ajoute des lieux ou importe un fichier.','hint'));
   }
-  search.oninput=filter;cat.onchange=filter;prio.onchange=filter;filter();
+  search.oninput=filter;cat.onchange=filter;prio.onchange=filter;statusSelect.onchange=filter;fav.onchange=filter;filter();
  }
  function drawStages(){
   content.append(action('Ajouter une étape',()=>edit('stages'),true));
@@ -230,7 +236,7 @@ export async function renderPreparation(box,initial='planning'){
     apply.disabled=c.places+c.stages+c.events===0;
    }catch(e){if(seq===readSequence)msg.textContent=planError(e);}
   };
-  const actions=create('div','prep-actions');actions.append(action('Modèle JSON',()=>downloadText('modele-preparation-USA.json',JSON.stringify(jsonTemplate,null,2))),action('Modèle CSV lieux',()=>downloadText('modele-lieux-USA.csv','id;name;city;state;category;priority;address;latitude;longitude;url;notes\n', 'text/csv;charset=utf-8')),action('Exporter mon carnet JSON',()=>{if(confirm('Le fichier exporté contient des données privées non chiffrées. Télécharger sur cet appareil personnel ?'))downloadText('carnet-USA-2027.json',JSON.stringify(snapshot.document,null,2));}));
+  const actions=create('div','prep-actions');actions.append(action('Modèle JSON',()=>downloadText('modele-preparation-USA.json',JSON.stringify(jsonTemplate,null,2))),action('Modèle CSV lieux',()=>downloadText('modele-lieux-USA.csv','id;name;city;state;category;priority;address;latitude;longitude;url;notes;description;history;anecdotes;practical;opening_hours;price;visit_duration;reservation_url;source;verified_at;visit_status;favorite;marker_symbol;marker_color\n', 'text/csv;charset=utf-8')),action('Exporter mon carnet JSON',()=>{if(confirm('Le fichier exporté contient des données privées non chiffrées. Télécharger sur cet appareil personnel ?'))downloadText('carnet-USA-2027.json',JSON.stringify(snapshot.document,null,2));}));
   c.append(text('h3','Importer et exporter'),text('p','JSON : lieux, étapes et activités. CSV : uniquement les lieux. Import par identifiant, aperçu avant enregistrement ; aucun écrasement automatique.','hint'),actions,input,preview,apply,msg);content.append(c);
  }
  await reload();

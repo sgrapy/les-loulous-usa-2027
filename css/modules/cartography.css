@@ -29,3 +29,16 @@
 .map-shell.is-expanded .map-canvas{height:60vh;height:60dvh}.map-shell.is-expanded .map-sidebar{max-height:60dvh}
 body.map-expanded{overflow:hidden}
 @media(max-width:800px){.map-layout{grid-template-columns:minmax(0,1fr)}.map-canvas{height:48vh;min-height:310px}.map-sidebar{max-height:none}.map-shell{padding:10px}.map-toolbar .btn,.map-filters .btn{flex:1 1 130px}.map-shell.is-expanded .map-sidebar{max-height:none}}
+.map-edit-box:not(:empty){border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:var(--surface)}
+.map-edit-box h3{margin:0 0 8px}
+.poi-form,.poi-grid{display:grid;gap:8px;min-width:0}
+.poi-grid .account-field{min-width:0}.poi-grid .account-control{width:100%;min-width:0}
+.poi-extra,.poi-library-details{border:1px solid var(--line);border-radius:9px;padding:8px}
+.poi-extra summary,.poi-library-details summary{cursor:pointer;font-weight:650}
+.poi-extra[open] summary{margin-bottom:10px}
+.poi-detail-block{margin:8px 0;border-top:1px solid var(--line);padding-top:7px}
+.poi-detail-block h4,.poi-detail-block p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.poi-meta{font-size:.88rem;color:var(--muted)}
+.map-canvas.is-placing .maplibregl-canvas{cursor:crosshair!important}
+.map-draft-marker{display:grid;place-items:center;width:40px;height:40px;border:3px dashed #fff;border-radius:50%;background:#c78911;color:white;font-size:25px;font-weight:bold;box-shadow:0 2px 6px #0008;cursor:grab}
+.map-color-teal{background:#11666d}.map-color-blue{background:#315c9b}.map-color-green{background:#267047}.map-color-orange{background:#a14d19}.map-color-purple{background:#7555a8}.map-color-red{background:#b34837}

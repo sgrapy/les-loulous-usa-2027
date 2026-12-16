@@ -18,46 +18,16 @@ function resource(tag,props){
   document.head.append(el);
  });
 }
-export function loadEngine() {
-  if (!loading) loading = (async () => {
-
-    const cssUrl = new URL(
-      '../../../assets/vendor/maplibre/maplibre-gl.css',
-      import.meta.url
-    ).href;
-
-    const jsUrl = new URL(
-      '../../../assets/vendor/maplibre/maplibre-gl.js',
-      import.meta.url
-    ).href;
-
-    const css = await resource('link', {
-      rel: 'stylesheet',
-      href: cssUrl
-    });
-
-    try {
-      if (!globalThis.maplibregl) {
-        await resource('script', {
-          src: jsUrl
-        });
-      }
-
-      if (!globalThis.maplibregl?.Map) {
-        throw new Error('Moteur non disponible.');
-      }
-
-      return globalThis.maplibregl;
-
-    } catch (e) {
-      css.remove();
-      throw e;
-    }
-
-  })().catch(e => {
-    loading = null;
-    throw e;
-  });
-
-  return loading;
+export function loadEngine(){
+ if(!loading)loading=(async()=>{
+  const cssUrl=new URL('../../../assets/vendor/maplibre/maplibre-gl.css',import.meta.url).href;
+  const jsUrl=new URL('../../../assets/vendor/maplibre/maplibre-gl.js',import.meta.url).href;
+  const css=await resource('link',{rel:'stylesheet',href:cssUrl});
+  try{
+   if(!globalThis.maplibregl)await resource('script',{src:jsUrl});
+   if(!globalThis.maplibregl?.Map)throw new Error('Moteur non disponible.');
+   return globalThis.maplibregl;
+  }catch(e){css.remove();throw e}
+ })().catch(e=>{loading=null;throw e});
+ return loading;
 }

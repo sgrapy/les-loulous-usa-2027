@@ -20,7 +20,7 @@ $('unlock-form').onsubmit=async e=>{e.preventDefault();const raw=readOfflineSnap
   plan=normalizePlan(result.snapshot.document);expiry=result.expires;
   $('info').replaceChildren(node('p','Révision '+result.snapshot.revision+' · Copie du '+new Date(result.created).toLocaleString('fr-FR')+' · Expire le '+new Date(expiry).toLocaleString('fr-FR')));
   $('stages').replaceChildren(...plan.stages.map(s=>card(s.name,[s.city,s.state,dateLabel(s.start_date)+' – '+dateLabel(s.end_date),s.notes])));
-  $('places').replaceChildren(...plan.places.map(p=>card(p.name,[p.city,p.state,p.address,CATEGORIES[p.category],p.notes])));
+  $('places').replaceChildren(...plan.places.map(p=>card(p.name,[p.city,p.state,p.address,CATEGORIES[p.category],p.description,p.history,p.anecdotes,p.practical,p.opening_hours,p.price,p.visit_duration,p.source,p.verified_at,p.notes])));
   $('viewer').hidden=false;$('unlock').hidden=true;$('status').textContent='Copie locale déverrouillée.';day();
  }catch(err){if(stamp!==generation)return;if(err.message.startsWith('Copie expirée'))clearOfflineSnapshot();lock(err.message);}
 };

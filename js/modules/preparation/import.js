@@ -30,7 +30,7 @@ export function parseCSV(source){
    else if(!/^-?\d+(\.\d+)?$/.test(r[key]))throw new Error('Coordonnées CSV : utilise le point décimal.');
    else r[key]=Number(r[key]);
   }
-  for(const key of ['category','priority'])if(r[key]==='')delete r[key];
+  for(const key of ['category','priority','visit_status','favorite','marker_symbol','marker_color'])if(r[key]==='')delete r[key];
   result.places.push(r);
  }
  return result;
@@ -46,4 +46,4 @@ export function downloadText(name,text,type='application/json'){
  const a=document.createElement('a');a.href=url;a.download=name;a.click();
  setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
-export const jsonTemplate={schema_version:1,places:[{id:'exemple-lieu',name:'Exemple à remplacer',city:'Seattle',state:'WA',category:'visite',priority:'souhaite',address:'',latitude:null,longitude:null,url:'',notes:''}],stages:[{id:'exemple-etape',name:'Exemple à remplacer',city:'Seattle',state:'WA',start_date:'2027-07-07',end_date:'2027-07-08',notes:''}],events:[{id:'exemple-activite',date:'2027-07-07',start:'10:00',end:'11:00',title:'Exemple à remplacer',category:'visite',status:'a_confirmer',place_id:'exemple-lieu',stage_id:'exemple-etape',notes:''}]};
+export const jsonTemplate={schema_version:1,places:[{...defaults('places'),id:'exemple-lieu',name:'Exemple à remplacer',city:'Seattle',state:'WA',category:'visite',priority:'souhaite',address:'',latitude:null,longitude:null,url:'',notes:''}],stages:[{id:'exemple-etape',name:'Exemple à remplacer',city:'Seattle',state:'WA',start_date:'2027-07-07',end_date:'2027-07-08',notes:''}],events:[{id:'exemple-activite',date:'2027-07-07',start:'10:00',end:'11:00',title:'Exemple à remplacer',category:'visite',status:'a_confirmer',place_id:'exemple-lieu',stage_id:'exemple-etape',notes:''}]};

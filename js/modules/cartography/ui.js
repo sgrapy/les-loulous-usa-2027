@@ -1,10 +1,12 @@
+import {VISIT_STATUSES,MARKER_COLORS} from '../preparation/poi.js';
+import {appendPOIDetails,renderPOIEditor} from '../preparation/poi-ui.js';
 import {create} from '../../utils/dom.js';
 import {button,selectField,field} from '../../components/account-ui.js';
 import {profile} from '../../core/session.js';
 import {allowedSpace} from '../../core/permissions.js';
 import {settings} from '../../services/settings.js';
-import {loadPlan,planError} from '../../services/plan.js';
-import {DAYS,dateLabel} from '../preparation/model.js';
+import {loadPlan,savePlan,planError} from '../../services/plan.js';
+import {DAYS,dateLabel,normalizePlan} from '../preparation/model.js';
 import {makeRecords,filterRecords,validPoint,recordKey,kindLabel,glyph,CATEGORIES,PRIORITIES,STATUSES} from './model.js';
 import {styles,styleChoices,loadEngine} from './providers.js';
 import {readPrefs,savePrefs} from './preferences.js';
@@ -16,12 +18,13 @@ export function renderMap(box,space,openModule,engine=loadEngine){
  const uid=profile?.id,traveler=space==='traveler';
  if(!allowedSpace(profile,space)||!['traveler','visitor'].includes(space))return;
  let closed=false,map=null,lib=null,markers=[],records=[],plan=null,selected=null,loadEpoch=0,engineEpoch=0,ready=false,timeout=null,expanded=false;
- let prefs=readPrefs(uid);
+ let prefs=readPrefs(uid),revision=null,saving=false,reading=false,editor=null,editRecord=null,draftMarker=null,placing=false;
  const permitted=()=>!closed&&profile?.id===uid&&allowedSpace(profile,space);
  const panel=create('section','map-module'),heading=create('div','module-heading');
  heading.append(create('h2','','Carte du voyage'),create('p','',traveler?'Explore les lieux et étapes de ton carnet.':'Explore les destinations présentées publiquement. Les données privées du carnet ne sont pas chargées.'));
  const toolbar=create('div','map-toolbar'),filters=create('div','map-filters'),shell=create('div','map-shell'),layout=create('div','map-layout'),canvas=create('div','map-canvas'),sidebar=create('aside','map-sidebar'),list=create('div','map-results'),detail=create('div','map-detail');
  canvas.setAttribute('aria-label','Carte interactive du voyage');canvas.setAttribute('role','region');
+ const editBox=create('div','map-edit-box'),placementStatus=create('p','hint');placementStatus.setAttribute('role','status');
  const status=create('p','map-status','Initialisation de la carte…');status.setAttribute('role','status');
  const info=create('p','map-info');info.setAttribute('role','status');
  const prefStatus=create('p','hint');prefStatus.setAttribute('role','status');
@@ -31,22 +34,25 @@ export function renderMap(box,space,openModule,engine=loadEngine){
  const [catL,cat]=selectField('Catégorie',[['','Toutes'],...Object.entries(CATEGORIES)],'');
  const [prioL,prio]=selectField('Priorité',[['','Toutes'],...Object.entries(PRIORITIES)],'');
  const [statusL,statusFilter]=selectField('Statut de visite',[['','Tous'],...Object.entries(STATUSES)],'');
+ const [visitL,visitStatus]=selectField('Statut du lieu',[['','Tous'],...Object.entries(VISIT_STATUSES)],'');
+ const [favL,fav]=selectField('Favoris',[['','Tous'],['oui','Coups de cœur']],'');
  const [dayL,day]=selectField('Journée',[['','Voyage entier'],...DAYS.map(d=>[d,dateLabel(d,{day:'numeric',month:'short'})])],'');
  const [stageL,stage]=selectField('Étape',[['','Toutes']],'');
  const [viewL,view]=selectField('Vue',[['all','Carte générale'],['day','Carte de la journée'],['stage','Carte par étape']],'all');
  const [sizeL,size]=selectField('Marqueurs',[['normal','Normaux'],['large','Grands']],prefs.markerSize);
  const fitBtn=button('Recentrer',()=>fit(),'btn outline'),fullBtn=button('Plein écran',()=>toggleFull(!expanded),'btn outline'),retry=button('Relancer la carte',()=>void startEngine(),'btn outline');
  const refresh=button('Actualiser le carnet',()=>void readPlan(),'btn outline');
- const clear=button('Effacer les filtres',()=>{for(const x of [search,kind,cat,prio,statusFilter,day,stage])x.value='';view.value='all';updateView();renderResults(true)},'btn outline');
+ const clear=button('Effacer les filtres',()=>{for(const x of [search,kind,cat,prio,statusFilter,visitStatus,fav,day,stage])x.value='';view.value='all';updateView();renderResults(true)},'btn outline');
+ const add=button('Ajouter un lieu',()=>beginEdit(null),'btn'),place=button('Placer un nouveau lieu',()=>{if(!plan||saving)return;if(editor&&!confirm('Abandonner la fiche en cours ?'))return;cancelEdit();setPlacing(true)},'btn outline');
  const selectedStyle=create('p','hint');
  function styleText(){selectedStyle.textContent='Fond affiché : '+styles[prefs.style].actual+(prefs.style==='topographic'?' · Topographie non disponible dans cette version.':'')}
  toolbar.append(styleL,sizeL,fitBtn,fullBtn,retry);retry.hidden=true;
- if(traveler){toolbar.append(refresh);if(!settings.disabled.includes('visits'))toolbar.append(button('Bibliothèque de lieux',()=>openModule('visits',true),'btn outline'));}
+ if(traveler){toolbar.append(add,place,refresh);add.disabled=true;place.disabled=true;if(!settings.disabled.includes('visits'))toolbar.append(button('Bibliothèque de lieux',()=>openModule('visits',true),'btn outline'));}
  filters.append(searchL);
- if(traveler)filters.append(viewL,kindL,catL,prioL,statusL,dayL,stageL);
+ if(traveler)filters.append(viewL,kindL,catL,prioL,visitL,favL,statusL,dayL,stageL);
  filters.append(clear);
- sidebar.append(info,detail,list);layout.append(canvas,sidebar);
- shell.append(toolbar,selectedStyle,prefStatus,status,filters,layout);
+ sidebar.append(info,editBox,detail,list);layout.append(canvas,sidebar);
+ shell.append(toolbar,selectedStyle,prefStatus,status,filters,placementStatus,layout);
  panel.append(heading,shell,create('p','hint',traveler?'Les marqueurs utilisent uniquement les coordonnées enregistrées. Les centres des étapes connues sont approximatifs. Aucun trajet routier n’est calculé.':'Les marqueurs représentent des centres-villes approximatifs, pas une position actuelle ni un itinéraire.'));
  box.append(panel);
  styleText();
@@ -57,7 +63,7 @@ export function renderMap(box,space,openModule,engine=loadEngine){
   if(view.value==='stage'){day.value='';if(!stage.value&&plan?.stages.length)stage.value=plan.stages[0].id}
  }
  updateView();
- const visible=()=>filterRecords(records,{search:search.value,kind:traveler?kind.value:'',category:traveler?cat.value:'',priority:traveler?prio.value:'',status:traveler?statusFilter.value:'',day:traveler?day.value:'',stage:traveler?stage.value:''});
+ const visible=()=>filterRecords(records,{search:search.value,kind:traveler?kind.value:'',category:traveler?cat.value:'',priority:traveler?prio.value:'',status:traveler?statusFilter.value:'',visitStatus:traveler?visitStatus.value:'',favorite:traveler?fav.value:'',day:traveler?day.value:'',stage:traveler?stage.value:''});
  const motion=()=>document.documentElement.dataset.reduceMotion==='true'||matchMedia('(prefers-reduced-motion: reduce)').matches?0:450;
  function removeMarkers(){for(const m of markers)m.remove();markers=[]}
  function fit(){
@@ -77,7 +83,7 @@ export function renderMap(box,space,openModule,engine=loadEngine){
   requestAnimationFrame(()=>{if(map&&permitted())map.resize()});
   fullBtn.focus();
  }
- function onKey(e){if(e.key==='Escape'&&expanded)toggleFull(false)}
+ function onKey(e){if(e.key==='Escape'&&placing){setPlacing(false);return}if(e.key==='Escape'&&expanded)toggleFull(false)}
  document.addEventListener('keydown',onKey);
  function choose(r,move=true){
   if(!permitted())return;
@@ -85,7 +91,7 @@ export function renderMap(box,space,openModule,engine=loadEngine){
   if(validPoint(r))detail.append(create('p','hint',(r.approximate?'Centre-ville approximatif : ':'GPS : ')+r.latitude.toFixed(5)+', '+r.longitude.toFixed(5)));
   else detail.append(create('p','hint','Coordonnées cartographiables manquantes.'));
   if(traveler){
-   if(r.priority)detail.append(create('p','',PRIORITIES[r.priority]));
+   if(r.kind==='place'){appendPOIDetails(detail,r);detail.append(button('Modifier ce lieu',()=>beginEdit(r),'btn'),button('Supprimer ce lieu',()=>void deletePlace(r),'btn outline'));}
    if(r.start_date)detail.append(create('p','',dateLabel(r.start_date)+' — '+dateLabel(r.end_date)));
    if(r.address)detail.append(create('p','',r.address));
    if(r.notes)detail.append(create('p','map-note',r.notes));
@@ -100,6 +106,7 @@ export function renderMap(box,space,openModule,engine=loadEngine){
   for(const r of rows.filter(validPoint)){
    const el=create('button','map-marker map-marker-'+(r.category||r.kind),glyph(r));
    el.type='button';el.setAttribute('aria-label',r.name+(r.approximate?' (approximatif)':''));el.title=r.name;
+   if(r.marker_color&&r.marker_color!=='auto'&&Object.hasOwn(MARKER_COLORS,r.marker_color))el.classList.add('map-color-'+r.marker_color);
    if(prefs.markerSize==='large')el.classList.add('large');
    el.onclick=e=>{e.stopPropagation();choose(r,false)};
    markers.push(new lib.Marker({element:el,anchor:'center'}).setLngLat([r.longitude,r.latitude]).addTo(map));
@@ -115,26 +122,71 @@ export function renderMap(box,space,openModule,engine=loadEngine){
   if(!rows.length)list.append(create('p','hint',traveler?'Aucun résultat. Ajoute des lieux dans le carnet ou modifie les filtres.':'Aucune destination correspondante.'));
   for(const r of rows){
    const b=create('button','map-result');b.type='button';
-   b.append(create('span','map-result-symbol',glyph(r)),create('span','map-result-name',r.name),create('small','',kindLabel(r)+' · '+[r.city,r.state].filter(Boolean).join(', ')+(validPoint(r)?r.approximate?' · approximatif':'':' · sans GPS')));
+   b.append(create('span','map-result-symbol',glyph(r)),create('span','map-result-name',r.name),create('small','',kindLabel(r)+' · '+[r.city,r.state].filter(Boolean).join(', ')+(r.favorite==='oui'?' · ♥':'')+(validPoint(r)?r.approximate?' · approximatif':'':' · sans GPS')));
    b.onclick=()=>choose(r);list.append(b);
   }
   drawMarkers(rows);if(recenter)fit();
  }
+ function updateWriteControls(){add.disabled=!traveler||!plan||saving;place.disabled=add.disabled||!ready;refresh.disabled=reading||saving||placing||!!editor}
+ function setPlacing(on){placing=on;placementStatus.textContent=on?'Clique sur la carte pour choisir les coordonnées. Échap pour annuler le placement.':'';on?canvas.classList.add('is-placing'):canvas.classList.remove('is-placing');updateWriteControls()}
+ function removeDraft(){if(draftMarker){draftMarker.remove();draftMarker=null}}
+ function cancelEdit(){if(saving)return;setPlacing(false);removeDraft();editor=null;editRecord=null;editBox.replaceChildren();updateWriteControls()}
+ function setDraft(lat,lng){
+  if(!editor||!permitted())return;
+  editor.setPosition(lat,lng);removeDraft();
+  if(map&&ready){const el=create('span','map-draft-marker','+');el.title='Position provisoire — glisser pour ajuster';draftMarker=new lib.Marker({element:el,draggable:true,anchor:'center'}).setLngLat([lng,lat]).addTo(map);
+   draftMarker.on('dragend',()=>{if(!permitted()||!editor||!draftMarker)return;const point=draftMarker.getLngLat();const p=coords(point);if(p)editor.setPosition(p.latitude,p.longitude)})}
+ }
+ function coords(lngLat){if(!lngLat||!Number.isFinite(lngLat.lat)||!Number.isFinite(lngLat.lng)||Math.abs(lngLat.lat)>85.051129)return null;return {latitude:Number(lngLat.lat.toFixed(6)),longitude:Number((((lngLat.lng+180)%360+360)%360-180).toFixed(6))}}
+ function beginEdit(r,position=null){
+  if(!traveler||!permitted()||!plan||saving)return;
+  if(editor&&!confirm('Abandonner la fiche en cours ?'))return;
+  cancelEdit();editRecord=r?.id||null;
+  // Ne transmettre au formulaire que la fiche persistée (pas kind/events).
+  const original=editRecord?plan.places.find(p=>p.id===editRecord):null;
+  if(editRecord&&!original)return;
+  editor=renderPOIEditor(editBox,original||position||{},async (value,msg)=>{
+   if(!permitted()||!plan||saving)return;
+   saving=true;updateWriteControls();msg.textContent='Enregistrement…';
+   try{const doc=structuredClone(plan);
+    if(editRecord)doc.places=doc.places.map(p=>p.id===editRecord?value:p);else doc.places.push(value);
+    const response=await savePlan(normalizePlan(doc),revision);
+    if(!permitted())return;
+    plan=response.document;revision=response.revision;records=makeRecords(plan,true);
+    saving=false;cancelEdit();const savedKey='place:'+value.id;selected=savedKey;renderResults(false);
+    placementStatus.textContent='Lieu enregistré · révision '+revision+(visible().some(r=>recordKey(r)===savedKey)?'':' · Le lieu peut être masqué par les filtres.');
+   }catch(e){if(permitted())msg.textContent=planError(e)}
+   finally{saving=false;if(permitted())updateWriteControls()}
+  },cancelEdit,()=>{if(ready&&!saving)setPlacing(true);else placementStatus.textContent='Carte indisponible : saisis les coordonnées manuellement.'});
+  const p=position||original;if(p&&validPoint(p))setDraft(p.latitude,p.longitude);
+  updateWriteControls();editBox.scrollIntoView?.({block:'nearest'});
+ }
+ async function deletePlace(r){
+  if(!traveler||!permitted()||!plan||saving||editor||placing)return;
+  if(plan.events.some(e=>e.place_id===r.id)){placementStatus.textContent='Suppression refusée : ce lieu est lié à une activité. Retire d’abord le lien dans le planning.';return}
+  if(!confirm('Supprimer définitivement « '+r.name+' » du carnet partagé ?'))return;
+  saving=true;updateWriteControls();
+  try{const doc=structuredClone(plan);doc.places=doc.places.filter(p=>p.id!==r.id);
+   const response=await savePlan(normalizePlan(doc),revision);if(!permitted())return;
+   plan=response.document;revision=response.revision;records=makeRecords(plan,true);selected=null;renderResults(false);placementStatus.textContent='Lieu supprimé.';
+  }catch(e){if(permitted())placementStatus.textContent=planError(e)}
+  finally{saving=false;if(permitted())updateWriteControls()}
+ }
  async function readPlan(){
-  if(!traveler||!permitted())return;
-  const stamp=++loadEpoch;
-  refresh.disabled=true;records=[];plan=null;selected=null;renderResults();info.textContent='Chargement du carnet privé…';
+  if(!traveler||!permitted()||reading||saving||editor||placing)return;
+  const stamp=++loadEpoch;reading=true;
+  refresh.disabled=true;records=[];plan=null;revision=null;selected=null;updateWriteControls();refresh.disabled=true;renderResults();info.textContent='Chargement du carnet privé…';
   try{
    const response=await loadPlan();if(!permitted()||stamp!==loadEpoch)return;
-   plan=response.document;records=makeRecords(plan,true);
+   plan=response.document;revision=response.revision;records=makeRecords(plan,true);
    const previous=stage.value;stage.replaceChildren();
    for(const [id,name] of [['','Toutes'],...plan.stages.map(s=>[s.id,s.name])]){const opt=create('option','',name);opt.value=id;stage.append(opt)}
    stage.value=plan.stages.some(s=>s.id===previous)?previous:'';
    renderResults(true);
   }catch(e){if(permitted()&&stamp===loadEpoch){records=[];renderResults();info.textContent='Carnet non chargé : '+planError(e)}}
-  finally{if(permitted()&&stamp===loadEpoch)refresh.disabled=false}
+  finally{if(permitted()&&stamp===loadEpoch){reading=false;updateWriteControls()}}
  }
- function removeMap(){clearTimeout(timeout);timeout=null;removeMarkers();if(map){map.remove();map=null}ready=false;canvas.replaceChildren()}
+ function removeMap(){clearTimeout(timeout);timeout=null;removeDraft();setPlacing(false);removeMarkers();if(map){map.remove();map=null}ready=false;canvas.replaceChildren();updateWriteControls()}
  function fail(message){removeMap();status.textContent=message+' La liste des lieux reste disponible.';retry.hidden=false;fitBtn.disabled=true}
  async function startEngine(){
   if(!permitted())return;
@@ -148,7 +200,8 @@ export function renderMap(box,space,openModule,engine=loadEngine){
    candidate.addControl(new lib.ScaleControl({unit:'metric'}),'bottom-left');
    if(!prefs.rotation){candidate.touchZoomRotate.disableRotation();candidate.touchPitch?.disable();candidate.keyboard?.disableRotation?.()}
    timeout=setTimeout(()=>{if(current()&&!ready)fail('Le fond cartographique n’a pas répondu.')},25000);
-   candidate.on('load',()=>{if(!current())return;clearTimeout(timeout);ready=true;fitBtn.disabled=false;status.textContent='Carte disponible · OpenFreeMap';retry.hidden=true;renderResults(true)});
+   candidate.on('load',()=>{if(!current())return;clearTimeout(timeout);ready=true;fitBtn.disabled=false;status.textContent='Carte disponible · OpenFreeMap';retry.hidden=true;updateWriteControls();renderResults(true)});
+   candidate.on('click',e=>{if(!current()||!ready||!placing||!traveler||saving)return;const p=coords(e.lngLat);if(!p)return;setPlacing(false);if(editor)setDraft(p.latitude,p.longitude);else beginEdit(null,p)});
    candidate.on('error',()=>{if(!current())return;status.textContent='Certaines ressources cartographiques sont indisponibles. Réessaie si le fond ne s’affiche pas.';retry.hidden=false});
    candidate.on('style.load',()=>{if(!current()||!ready)return;clearTimeout(timeout);status.textContent='Carte disponible · OpenFreeMap';retry.hidden=true});
   }catch{if(permitted()&&stamp===engineEpoch)fail('Moteur cartographique indisponible (installation, réseau ou WebGL).')}
@@ -164,9 +217,9 @@ export function renderMap(box,space,openModule,engine=loadEngine){
  };
  size.onchange=()=>{prefs={...prefs,markerSize:size.value};prefStatus.textContent=savePrefs(uid,prefs)?'Taille mémorisée.':'Préférence non enregistrée.';renderResults()};
  search.oninput=()=>renderResults();
- for(const x of [kind,cat,prio,statusFilter,day,stage])x.onchange=()=>renderResults(true);
+ for(const x of [kind,cat,prio,statusFilter,visitStatus,fav,day,stage])x.onchange=()=>renderResults(true);
  view.onchange=()=>{updateView();renderResults(true)};
- disposeCurrent=()=>{closed=true;loadEpoch++;engineEpoch++;document.removeEventListener('keydown',onKey);if(expanded){document.body.classList.remove('map-expanded');shell.classList.remove('is-expanded')}removeMap();records=[];plan=null;selected=null;detail.replaceChildren();list.replaceChildren()};
+ disposeCurrent=()=>{closed=true;loadEpoch++;engineEpoch++;document.removeEventListener('keydown',onKey);if(expanded){document.body.classList.remove('map-expanded');shell.classList.remove('is-expanded')}removeMap();records=[];plan=null;revision=null;selected=null;editor=null;editRecord=null;editBox.replaceChildren();detail.replaceChildren();list.replaceChildren()};
  if(traveler)void readPlan();else{records=makeRecords(null,false);renderResults()}
  void startEngine();
 }

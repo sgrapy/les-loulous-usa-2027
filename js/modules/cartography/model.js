@@ -1,3 +1,4 @@
+import {matchesPlace,POI_GLYPHS,customGlyph} from '../preparation/poi.js';
 import { CATEGORIES, PRIORITIES, STATUSES } from '../preparation/model.js';
 
 export const DESTINATIONS=Object.freeze([
@@ -28,13 +29,15 @@ export function filterRecords(records,f={}){
   if(f.kind&&r.kind!==f.kind)return false;
   if(f.category&&r.category!==f.category)return false;
   if(f.priority&&r.priority!==f.priority)return false;
+  if(f.visitStatus&&r.visit_status!==f.visitStatus)return false;
+  if(f.favorite&&r.favorite!=='oui')return false;
   if(f.status&&!r.events.some(e=>e.status===f.status&&(!f.day||e.date===f.day)&&(!f.stage||e.stage_id===f.stage)))return false;
   if(f.day&&!(r.kind==='stage'?r.start_date<=f.day&&r.end_date>=f.day:r.events.some(e=>e.date===f.day&&(!f.stage||e.stage_id===f.stage))))return false;
   if(f.stage&&!(r.kind==='stage'?r.id===f.stage:r.events.some(e=>e.stage_id===f.stage&&(!f.day||e.date===f.day))))return false;
-  return !q||normal([r.name,r.city,r.state,CATEGORIES[r.category],PRIORITIES[r.priority]].filter(Boolean).join(' ')).includes(q);
+  return !q||matchesPlace(r,q)||normal(PRIORITIES[r.priority]).includes(q);
  });
 }
 export const recordKey=r=>r.kind+':'+r.id;
 export const kindLabel=r=>r.kind==='destination'?'Destination publique':r.kind==='stage'?'Étape':CATEGORIES[r.category]||'Lieu';
-export const glyph=r=>r.kind==='stage'?'◆':r.kind==='destination'?'★':({visite:'⌖',nature:'▲',culture:'▣',restaurant:'●',shopping:'■',transport:'↔',hebergement:'⌂',pratique:'+',autre:'•'}[r.category]||'•');
+export const glyph=r=>r.kind==='stage'?'◆':r.kind==='destination'?'★':(customGlyph(r)||POI_GLYPHS[r.category]||'•');
 export { CATEGORIES, PRIORITIES, STATUSES };

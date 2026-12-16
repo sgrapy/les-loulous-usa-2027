@@ -1,3 +1,4 @@
+import {styleChoices,styles} from '../cartography/providers.js';
 import {create} from '../../utils/dom.js';
 import {field,selectField,button,statusNode} from '../../components/account-ui.js';
 import {profile} from '../../core/session.js';
@@ -42,13 +43,14 @@ export function renderGPS(box){
  const erase=button('Effacer le brouillon local',guard(async()=>{if(!confirm('Supprimer définitivement la trace personnelle sur cet appareil ?'))return;stopWatch();busy=true;try{await queue;removeVault(uid);vault=null;track=null;current=null;mode='idle';failed=false;draw();say('Brouillon effacé.')}finally{busy=false}}),'btn outline');
  const save=button('Réessayer la sauvegarde',guard(()=>persist()),'btn outline');
  const exp=button('Exporter GPX',guard(()=>{if(!track||!metrics(track).points)throw Error('Aucun point à exporter.');if(!confirm('Le fichier GPX contient des coordonnées et éventuellement des heures en clair. Le conserver en lieu sûr ?'))return;const u=URL.createObjectURL(new Blob([exportGPX(track)],{type:'application/gpx+xml'})),a=document.createElement('a');a.href=u;a.download='trajet-prive-'+track.date+'.gpx';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}),'btn outline');
- const showMap=button('Afficher le fond cartographique',guard(async()=>{if(map||mapPending)return;if(!confirm('OpenFreeMap reçoit des requêtes de tuiles pouvant révéler la zone affichée. Aucun point GPS exact n’est envoyé volontairement. Continuer ?'))return;mapPending=true;mapEl.hidden=false;try{const m=await makeGPSMap(mapEl,live,()=>say('Fond partiellement indisponible ; le GPS reste indépendant.'));if(!live()){m?.remove();return}map=m;map?.update(track,planned?.result,current,true);showMap.disabled=true;}catch{say('Carte indisponible. Le GPS reste utilisable.')}finally{mapPending=false}}),'btn outline');
+ const [mapStyleL,mapStyle]=selectField('Fond GPS',styleChoices,'road');
+ const showMap=button('Afficher le fond cartographique',guard(async()=>{if(map||mapPending)return;if(!confirm(styles[mapStyle.value].provider+' reçoit des requêtes de tuiles pouvant révéler la zone affichée. Aucun point GPS exact n’est envoyé volontairement. Continuer ?'))return;mapPending=true;mapEl.hidden=false;try{const m=await makeGPSMap(mapEl,live,()=>say('Fond partiellement indisponible ; le GPS reste indépendant.'),mapStyle.value);if(!live()){m?.remove();return}map=m;map?.update(track,planned?.result,current,true);showMap.disabled=true;mapStyle.disabled=true;}catch{say('Carte indisponible. Le GPS reste utilisable.')}finally{mapPending=false}}),'btn outline');
  const recenter=button('Recentrer GPS',guard(()=>map?.center()),'btn outline');
  const [followL,followBox]=field('Suivre ma position sur la carte','input',{type:'checkbox'});
  followBox.onchange=()=>{follow=followBox.checked;if(follow)map?.center()};
  controls.append(locate,start,pause,resume,stop,save,exp,erase);
  panel.append(phraseL,enable,modeL,dateL,routeL,controls,pos,saveMsg,fileL);
- mapPanel.append(showMap,recenter,followL);
+ mapPanel.append(mapStyleL,showMap,recenter,followL);
  function persist(){
   if(!vault||!track)return;
   const snapshot=structuredClone(track),target=vault;

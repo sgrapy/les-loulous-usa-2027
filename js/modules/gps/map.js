@@ -1,7 +1,7 @@
-import {loadEngine,styles} from '../cartography/providers.js';
-export async function makeGPSMap(el,alive,onError){
+import {loadEngine,mapStyle} from '../cartography/providers.js';
+export async function makeGPSMap(el,alive,onError,style='road'){
  const lib=await loadEngine();if(!alive())return null;
- const map=new lib.Map({container:el,style:styles.road.url,center:[-115,39],zoom:3});let ready=false,current=null,planned=null,track=null,marker=null;
+ const map=new lib.Map({container:el,style:mapStyle(style),center:[-115,39],zoom:3});let ready=false,current=null,planned=null,track=null,marker=null;
  function update(fit=false){
   if(!ready||!alive())return;
   const features=[];

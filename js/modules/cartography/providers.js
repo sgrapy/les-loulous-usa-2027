@@ -1,12 +1,23 @@
 // Adaptateur unique : aucun secret ni jeton de compte n'est transmis au fournisseur.
+const OFM='https://tiles.openfreemap.org/styles/';
+const USGS='https://basemap.nationalmap.gov/arcgis/rest/services/';
+const credit='Map services and data available from U.S. Geological Survey, National Geospatial Program.';
+const raster=(service,attribution)=>Object.freeze({service,attribution:credit+' '+attribution});
 export const styles=Object.freeze({
- topographic:{label:'Topographique (à venir)',actual:'Routière — Liberty',url:'https://tiles.openfreemap.org/styles/liberty'},
- road:{label:'Routière — Liberty',actual:'Routière — Liberty',url:'https://tiles.openfreemap.org/styles/liberty'},
- minimal:{label:'Minimaliste — Positron',actual:'Minimaliste — Positron',url:'https://tiles.openfreemap.org/styles/positron'},
- bright:{label:'Claire — Bright',actual:'Claire — Bright',url:'https://tiles.openfreemap.org/styles/bright'},
- dark:{label:'Sombre — Dark',actual:'Sombre — Dark',url:'https://tiles.openfreemap.org/styles/dark'}
+ topographic:{label:'Topographique — USGS',actual:'Topographique — USGS (USA)',provider:'USGS',raster:raster('USGSTopo','USGS The National Map; U.S. Census Bureau; USFS; Natural Earth; NOAA; U.S. Department of State HIU.')},
+ road:{label:'Routière — Liberty',actual:'Routière — Liberty',provider:'OpenFreeMap',url:OFM+'liberty'},
+ imagery:{label:'Vue aérienne / satellite — USA',actual:'Imagerie aérienne et satellite — USGS',provider:'USGS',raster:raster('USGSImageryOnly','USDA, USGS The National Map: Orthoimagery.')},
+ relief:{label:'Relief ombré (2D) — USGS',actual:'Relief ombré (2D) — USGS',provider:'USGS',raster:raster('USGSShadedReliefOnly','USGS The National Map: 3DEP; USGS EROS: GMTED2010.')},
+ minimal:{label:'Minimaliste — Positron',actual:'Minimaliste — Positron',provider:'OpenFreeMap',url:OFM+'positron'},
+ bright:{label:'Claire — Bright',actual:'Claire — Bright',provider:'OpenFreeMap',url:OFM+'bright'},
+ dark:{label:'Sombre — Dark',actual:'Sombre — Dark',provider:'OpenFreeMap',url:OFM+'dark'}
 });
 export const styleChoices=Object.entries(styles).map(([k,v])=>[k,v.label]);
+export function mapStyle(id){
+ const s=Object.hasOwn(styles,id)?styles[id]:styles.road;
+ if(s.url)return s.url;
+ return {version:8,sources:{usgs:{type:'raster',tiles:[USGS+s.raster.service+'/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:16,attribution:s.raster.attribution}},layers:[{id:'background',type:'background',paint:{'background-color':'#dce5ea'}},{id:'usgs-base',type:'raster',source:'usgs'}]};
+}
 export const MAPLIBRE_VERSION='5.6.0';
 let loading;
 function resource(tag,props){

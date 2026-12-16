@@ -8,7 +8,7 @@ import {settings} from '../../services/settings.js';
 import {loadPlan,savePlan,planError} from '../../services/plan.js';
 import {DAYS,dateLabel,normalizePlan} from '../preparation/model.js';
 import {makeRecords,filterRecords,validPoint,recordKey,kindLabel,glyph,CATEGORIES,PRIORITIES,STATUSES} from './model.js';
-import {styles,styleChoices,loadEngine} from './providers.js';
+import {styles,styleChoices,loadEngine,mapStyle} from './providers.js';
 import {readPrefs,savePrefs} from './preferences.js';
 
 let disposeCurrent=()=>{};
@@ -45,7 +45,7 @@ export function renderMap(box,space,openModule,engine=loadEngine){
  const clear=button('Effacer les filtres',()=>{for(const x of [search,kind,cat,prio,statusFilter,visitStatus,fav,day,stage])x.value='';view.value='all';updateView();renderResults(true)},'btn outline');
  const add=button('Ajouter un lieu',()=>beginEdit(null),'btn'),place=button('Placer un nouveau lieu',()=>{if(!plan||saving)return;if(editor&&!confirm('Abandonner la fiche en cours ?'))return;cancelEdit();setPlacing(true)},'btn outline');
  const selectedStyle=create('p','hint');
- function styleText(){selectedStyle.textContent='Fond affiché : '+styles[prefs.style].actual+(prefs.style==='topographic'?' · Topographie non disponible dans cette version.':'')}
+ function styleText(){selectedStyle.textContent='Fond affiché : '+styles[prefs.style].actual}
  toolbar.append(styleL,sizeL,fitBtn,fullBtn,retry);retry.hidden=true;
  if(traveler){toolbar.append(add,place,refresh);add.disabled=true;place.disabled=true;if(!settings.disabled.includes('trips'))toolbar.append(button('Trajets',()=>openModule('trips',true),'btn outline'));if(!settings.disabled.includes('visits'))toolbar.append(button('Bibliothèque de lieux',()=>openModule('visits',true),'btn outline'));}
  filters.append(searchL);
@@ -190,29 +190,29 @@ export function renderMap(box,space,openModule,engine=loadEngine){
  function fail(message){removeMap();status.textContent=message+' La liste des lieux reste disponible.';retry.hidden=false;fitBtn.disabled=true}
  async function startEngine(){
   if(!permitted())return;
-  const stamp=++engineEpoch;removeMap();retry.hidden=true;fitBtn.disabled=true;status.textContent='Chargement du moteur MapLibre et du fond OpenFreeMap…';
+  const stamp=++engineEpoch;removeMap();retry.hidden=true;fitBtn.disabled=true;status.textContent='Chargement du moteur MapLibre et du fond cartographique…';
   try{
    lib=await engine();if(!permitted()||stamp!==engineEpoch)return;
-   const candidate=new lib.Map({container:canvas,style:styles[prefs.style].url,center:[-119,39],zoom:4,maxPitch:60,dragRotate:prefs.rotation,pitchWithRotate:prefs.rotation,attributionControl:true});
+   const candidate=new lib.Map({container:canvas,style:mapStyle(prefs.style),center:[-119,39],zoom:4,maxPitch:60,dragRotate:prefs.rotation,pitchWithRotate:prefs.rotation,attributionControl:true});
    map=candidate;
    function current(){return permitted()&&stamp===engineEpoch&&map===candidate}
    candidate.addControl(new lib.NavigationControl({visualizePitch:true,showCompass:prefs.rotation}),'top-right');
    candidate.addControl(new lib.ScaleControl({unit:'metric'}),'bottom-left');
    if(!prefs.rotation){candidate.touchZoomRotate.disableRotation();candidate.touchPitch?.disable();candidate.keyboard?.disableRotation?.()}
    timeout=setTimeout(()=>{if(current()&&!ready)fail('Le fond cartographique n’a pas répondu.')},25000);
-   candidate.on('load',()=>{if(!current())return;clearTimeout(timeout);ready=true;fitBtn.disabled=false;status.textContent='Carte disponible · OpenFreeMap';retry.hidden=true;updateWriteControls();renderResults(true)});
+   candidate.on('load',()=>{if(!current())return;clearTimeout(timeout);ready=true;fitBtn.disabled=false;status.textContent='Carte disponible · '+styles[prefs.style].provider;retry.hidden=true;updateWriteControls();renderResults(true)});
    candidate.on('click',e=>{if(!current()||!ready||!placing||!traveler||saving)return;const p=coords(e.lngLat);if(!p)return;setPlacing(false);if(editor)setDraft(p.latitude,p.longitude);else beginEdit(null,p)});
    candidate.on('error',()=>{if(!current())return;status.textContent='Certaines ressources cartographiques sont indisponibles. Réessaie si le fond ne s’affiche pas.';retry.hidden=false});
-   candidate.on('style.load',()=>{if(!current()||!ready)return;clearTimeout(timeout);status.textContent='Carte disponible · OpenFreeMap';retry.hidden=true});
+   candidate.on('style.load',()=>{if(!current()||!ready)return;clearTimeout(timeout);status.textContent='Carte disponible · '+styles[prefs.style].provider;retry.hidden=true});
   }catch{if(permitted()&&stamp===engineEpoch)fail('Moteur cartographique indisponible (installation, réseau ou WebGL).')}
  }
  styleControl.onchange=()=>{
-  const previous=styles[prefs.style].url;prefs={...prefs,style:styleControl.value};
+  const previous=prefs.style;prefs={...prefs,style:styleControl.value};
   if(!Object.hasOwn(styles,prefs.style))prefs.style='topographic';
   styleText();prefStatus.textContent=savePrefs(uid,prefs)?'Fond mémorisé sur cet appareil.':'Préférence non enregistrée.';
-  if(map&&ready&&previous!==styles[prefs.style].url){
+  if(map&&ready&&previous!==prefs.style){
    status.textContent='Changement de fond…';retry.hidden=false;
-   try{map.setStyle(styles[prefs.style].url);clearTimeout(timeout);timeout=setTimeout(()=>{if(permitted()){status.textContent='Fond non confirmé. Tu peux relancer la carte.';retry.hidden=false}},25000)}catch{fail('Changement de fond impossible.')}
+   try{map.setStyle(mapStyle(prefs.style));clearTimeout(timeout);timeout=setTimeout(()=>{if(permitted()){status.textContent='Fond non confirmé. Tu peux relancer la carte.';retry.hidden=false}},25000)}catch{fail('Changement de fond impossible.')}
   }else if(!ready)void startEngine();
  };
  size.onchange=()=>{prefs={...prefs,markerSize:size.value};prefStatus.textContent=savePrefs(uid,prefs)?'Taille mémorisée.':'Préférence non enregistrée.';renderResults()};

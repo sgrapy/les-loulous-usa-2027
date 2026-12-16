@@ -7,6 +7,7 @@ import {DAYS,dateLabel} from '../preparation/model.js';
 import {MODES,newRoute,normalize,coord,routeCoord,point,distance,accessData,normalizeProposals,fromDay,stats,resultFromLine} from './model.js';
 import {parseTrace,exportTrace} from './formats.js';
 import {makeTripMap} from './map.js';
+import {makeVisualPanel} from './visual-ui.js';
 let dispose=null;
 export function disposeTrips(){dispose?.();dispose=null}
 const action=(t,f)=>button(t,f,'btn outline');
@@ -17,15 +18,17 @@ const error=e=>e.status===404?'Migration SQL v0.6.2 ou fonction route-calculate 
 export async function renderTrips(box){
  disposeTrips();let closed=false,map=null,doc=null,revision=0,plan=null,r=null,dirty=false,busy=false,pick=false,proposals=new Map(),walkPreview=null;
  const uid=profile?.id;const live=()=>!closed&&box.isConnected&&profile?.active&&profile?.id===uid&&['administrator','super_admin'].includes(profile.role);
- dispose=()=>{closed=true;map?.remove();map=null;r=null;doc=null;plan=null};
+ dispose=()=>{closed=true;visual.dispose();map?.remove();map=null;r=null;doc=null;plan=null};
  const head=el('div','','module-heading');head.append(el('h2','Trajets et variantes'),el('p','Préparer les itinéraires, comparer les trajets et enregistrer les traces. Réservé aux voyageurs.'));
  const msg=statusNode(),layout=el('div','','trip-layout'),left=el('section','','account-panel trip-editor'),right=el('section','','account-panel trip-map-panel'),mapEl=el('div','','trip-map'),summary=el('div','','trip-summary'),list=el('div','','trip-actions'),editor=el('div','','trip-form');
- box.append(head,msg,layout);layout.append(left,right);left.append(list,editor);right.append(mapEl,summary);
+ box.append(head,msg,layout);layout.append(left,right);left.append(list,editor);right.append(mapEl);
+ const visual=makeVisualPanel(right,uid,{position:(p,f)=>map?.position(p,f),visual:p=>{try{map?.visual(p)}catch{say('Fond indisponible : choisis Liberty.')}},compare:()=>updateMap()});
+ right.append(summary);
  function lock(on){busy=on;left.inert=on;summary.inert=on;}
  function say(s){if(live())msg.textContent=s}
  function resetTransient(){pick=false;proposals.clear();walkPreview=null;}
  function setDirty(invalidate=false){dirty=true;if(invalidate){r.result=null;walkPreview=null;}updateMap(false);drawSummary()}
- function updateMap(fit=true){if(r)map?.update(r,fit,proposals,walkPreview?.result)}
+ function updateMap(fit=true){if(r){visual.setRoute(r);map?.update(r,fit,proposals,walkPreview?.result,visual.compare()?doc?.routes.filter(x=>x.date===r.date&&x.id!==r.id&&x.result)||[]:[]);}}
  const mayLeave=()=>!dirty||confirm('Abandonner les changements non enregistrés ?');
  const guard=fn=>async()=>{if(busy||!live())return;try{await fn()}catch(e){if(e.code==='ORS_POINT_NOT_FOUND'){const labels=(e.points||[]).map(i=>r?.stops[i]?.name).filter(Boolean);say('Point non accessible sur le réseau'+(labels.length?' : '+labels.join(', '):'')+'. Recherche un accès routier, choisis un parking ou place un accès manuellement.')}else say(error(e))}};
  async function reload(){if(!mayLeave())return;lock(true);try{const data=await Auth.rpc('loulous_routes_get');if(!live())return;doc=normalize(data.document);revision=data.revision;try{plan=(await loadPlan()).document}catch{plan=null}if(!live())return;r=doc.routes.length?clone(doc.routes[0]):newRoute();resetTransient();dirty=false;draw();say('Synchronisé · révision '+revision+(plan?'':' · carnet indisponible'));}finally{lock(false)}}
@@ -81,5 +84,5 @@ export async function renderTrips(box){
  updateMap();drawSummary();
  }
  try{await reload()}catch(e){say(error(e));return}
- try{map=await makeTripMap(mapEl,(lon,lat)=>{if(!live()||!pick||busy)return;const p=[Number((((lon+180)%360+360)%360-180).toFixed(6)),Number(lat.toFixed(6))];if(!point(p))return;const target=pick;pick=false;if(target==='new'){if(r.stops.length>=15){say('15 étapes maximum.');draw();return}r.stops.push({name:'Étape '+(r.stops.length+1),longitude:p[0],latitude:p[1]})}else if(r.stops.includes(target)&&r.mode==='car'){if(!confirm('Confirmer ce point d’accès ? Le lieu d’origine reste inchangé.')){draw();return}target.access=accessData(p,'manual','Accès placé sur la carte');proposals.delete(target)}else return;setDirty(true);draw()},live);if(!live()){map?.remove();return}updateMap()}catch{if(live())mapEl.textContent='Carte indisponible. Les coordonnées manuelles restent utilisables.'}
+ try{map=await makeTripMap(mapEl,(lon,lat)=>{if(!live()||!pick||busy)return;const p=[Number((((lon+180)%360+360)%360-180).toFixed(6)),Number(lat.toFixed(6))];if(!point(p))return;const target=pick;pick=false;if(target==='new'){if(r.stops.length>=15){say('15 étapes maximum.');draw();return}r.stops.push({name:'Étape '+(r.stops.length+1),longitude:p[0],latitude:p[1]})}else if(r.stops.includes(target)&&r.mode==='car'){if(!confirm('Confirmer ce point d’accès ? Le lieu d’origine reste inchangé.')){draw();return}target.access=accessData(p,'manual','Accès placé sur la carte');proposals.delete(target)}else return;setDirty(true);draw()},live,visual.prefs(),()=>say('Certaines tuiles sont indisponibles. Change le fond vers Liberty ou réessaie.'));if(!live()){map?.remove();return}updateMap();visual.sync()}catch{if(live())mapEl.textContent='Carte indisponible. Les coordonnées manuelles restent utilisables.'}
 }

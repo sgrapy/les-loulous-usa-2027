@@ -1,3 +1,4 @@
+import {renderTripStatistics} from '../modules/trips/statistics.js';
 import {renderGPS,disposeGPS,gpsOpen,mayLeaveGPS} from '../modules/gps/ui.js';
 export {disposeGPS,gpsOpen};
 import {renderTrips,disposeTrips} from '../modules/trips/ui.js';
@@ -39,7 +40,7 @@ export function showMember(preserve=false){
   $('public-view').hidden=true;$('member-view').hidden=false;$('public-nav').hidden=true;$('login-link').hidden=true;$('logout').hidden=false;
   $('menu-toggle').setAttribute('aria-controls','sidebar');
   closeMenu();
-  if(!preserve){activeSpace='visitor';activeModule='home';}
+  if(!preserve){activeSpace=hasSpace('traveler')?'traveler':'visitor';activeModule='home';}
   if(!hasSpace(activeSpace)){activeSpace='visitor';activeModule='home';}
   $('login-form').hidden=false;$('pending-membership').hidden=true;
   $('role-notice').textContent=ROLE_LABEL[profile.role];$('member-greeting').textContent='Bienvenue'+(profile.first_name?' '+profile.first_name:'')+' !';
@@ -70,6 +71,7 @@ function renderWorkspace(){
     if(activeModule==='modules'){renderModuleSettings(box,renderWorkspace);return}
     if(activeModule==='services'){renderServices(box);return}
   }
+  if(activeSpace==='traveler'&&activeModule==='stats'&&!settings.disabled.includes('trips')){renderTripStatistics(box);return}
   if(activeSpace==='traveler'&&activeModule==='gps'){renderGPS(box);return}
   if(activeSpace==='traveler'&&activeModule==='trips'){renderTrips(box);return}
   if(activeModule==='map'&&['visitor','traveler'].includes(activeSpace)){renderMap(box,activeSpace,openModule);return}

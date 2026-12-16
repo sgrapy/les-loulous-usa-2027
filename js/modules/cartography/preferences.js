@@ -15,5 +15,5 @@ export function renderMapPrefs(box,id){
  const rL=create('label','map-check',''),r=create('input');r.type='checkbox';r.checked=p.rotation;rL.append(r,create('span','','Autoriser rotation et inclinaison'));
  const status=create('p','hint',''),save=()=>{status.textContent=savePrefs(id,{style:s.value,markerSize:z.value,rotation:r.checked})?'Préférences enregistrées sur cet appareil.':'Stockage local indisponible.'};
  status.setAttribute('role','status');
- form.append(sL,zL,rL,button('Enregistrer les préférences',save),button('Réinitialiser',()=>{s.value=DEFAULT_PREFS.style;z.value=DEFAULT_PREFS.markerSize;r.checked=DEFAULT_PREFS.rotation;save()},'btn outline'),status,create('p','hint','Le fond topographique est prévu pour une prochaine version. En attendant, Liberty est utilisé. Préférences locales, propres à ce compte et cet appareil.'));box.append(form);
+ form.append(sL,zL,rL,button('Enregistrer les préférences',save),button('Réinitialiser',()=>{s.value=DEFAULT_PREFS.style;z.value=DEFAULT_PREFS.markerSize;r.checked=DEFAULT_PREFS.rotation;save()},'btn outline'),status,create('p','hint','Les fonds USGS sont principalement destinés aux USA. Si les tuiles sont indisponibles, choisis Liberty. Préférences locales, propres à ce compte et cet appareil.'));box.append(form);
 }

@@ -2,6 +2,7 @@ import { Auth } from '../services/auth.js';
 import { $ } from '../utils/dom.js';
 import { readable } from '../utils/errors.js';
 import { ROLE_LABEL } from './permissions.js';
+import { acceptSettings, fetchMemberSettings, resetMemberSettings, settings } from '../services/settings.js';
 import { invitationPattern } from './validation.js';
 
 export let session = null, profile = null;
@@ -11,6 +12,7 @@ export function setProfile(value) { profile = value; }
 const message=str=>{$('login-message').textContent=str;};
 let incoming='';
 function publicScreen(notice=''){
+ resetMemberSettings();
  $('member-view').hidden=true;$('public-view').hidden=false;$('public-nav').hidden=false;$('login-link').hidden=false;$('logout').hidden=true;
  $('module-content').replaceChildren();$('module-nav').replaceChildren();$('mobile-nav').replaceChildren();$('menu-toggle').setAttribute('aria-controls','public-nav');
  $('login-form').hidden=false;$('pending-membership').hidden=true;workspace.closeMenu();message(notice);
@@ -29,12 +31,18 @@ async function loadProfile(){
  profile=Array.isArray(rows)&&rows.length===1&&rows[0].id===uid?rows[0]:null;
  if(profile&&(!Object.hasOwn(ROLE_LABEL,profile.role)||typeof profile.active!=='boolean'))throw new Error('INVALID_PROFILE');
  if(!profile?.active){pendingScreen();return}
+ try {
+  const config=await fetchMemberSettings();
+  if(stamp!==generation||session?.id!==uid)return;
+  acceptSettings(config);
+ }catch{if(stamp!==generation)return;}
  incoming='';workspace.showMember();
 }
 async function login(email,password,persist){
  const stamp=++generation;
- session=await Auth.signIn(email,password,persist);
+ const actor=await Auth.signIn(email,password,persist);
  if(stamp!==generation)return;
+ session=actor;
  await loadProfile();
 }
 export async function logout(scope='local'){
@@ -57,6 +65,14 @@ async function refreshAccess(){
    if(!profile?.active||!Object.hasOwn(ROLE_LABEL,profile.role))pendingScreen();
    else{workspace.onAccessChanged()}
   }
+  if(profile?.active){
+   try{
+    const config=await fetchMemberSettings();
+    if(stamp===generation && profile?.active && config.revision!==settings.revision){
+     acceptSettings(config);workspace.onAccessChanged();
+    }
+   }catch{/* Une panne de configuration n'annule pas les droits SQL. */}
+  }
  }catch(err){
   if(stamp===generation){generation++;Auth.clear();session=null;profile=null;publicScreen('Session à vérifier. Reconnecte-toi.');}
  }finally{checkPending=false}
@@ -64,8 +80,9 @@ async function refreshAccess(){
 
 async function restore(){
  $('submit-login').disabled=true;
- try{session=await Auth.restore();if(session)await loadProfile()}
- catch(err){Auth.clear();session=null;profile=null;publicScreen('Session précédente non disponible. Reconnecte-toi.')}
+ const stamp=generation;
+ try{const actor=await Auth.restore();if(stamp!==generation)return;session=actor;if(session)await loadProfile()}
+ catch(err){if(stamp===generation){Auth.clear();session=null;profile=null;publicScreen('Session précédente non disponible. Reconnecte-toi.')}}
  finally{$('submit-login').disabled=false}
 }
 
@@ -100,5 +117,11 @@ export function initSession(workspaceApi) {
   setInterval(()=>{if(!document.hidden)refreshAccess()},60000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshAccess()});
   window.addEventListener('storage',e=>{if(e.key==='loulous.session.v3'&&Auth.remembered&&e.newValue===null&&session){generation++;Auth.clear();session=null;profile=null;publicScreen('Session terminée sur cet appareil.')}});
-    return restore();
+  window.addEventListener('offline',()=>{
+    if(session||signInPending||Auth.active){
+      generation++;Auth.clear();session=null;profile=null;incoming='';
+      publicScreen('Connexion perdue. Reconnecte-toi quand Internet revient.');
+    }
+  });
+  return restore();
 }

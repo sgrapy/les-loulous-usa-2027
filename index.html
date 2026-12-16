@@ -7,6 +7,8 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#183c3b">
 <title>Les loulous aux USA — Road trip 2027</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./assets/icons/app-192.png">
 <link rel="icon" href="./assets/icons/favicon.png" type="image/png">
 <link rel="stylesheet" href="./css/main.css">
 <script type="module" src="./js/app.js"></script>
@@ -14,9 +16,9 @@
 <body>
 <a class="skip" href="#main">Aller au contenu</a>
 <header class="topbar">
-  <a class="brand" href="#accueil" aria-label="Les loulous aux USA, accueil">
+  <a id="site-brand" class="brand" href="#accueil" aria-label="Les loulous aux USA, accueil">
     <span class="brand-mark" aria-hidden="true"><span>US</span><b>27</b></span>
-    <span class="brand-name">Les loulous<span>aux USA <i>2027</i></span></span>
+    <span id="original-brand" class="brand-name">Les loulous<span>aux USA <i>2027</i></span></span><span id="custom-brand" class="brand-name" hidden></span>
   </a>
   <nav id="public-nav" class="public-nav" aria-label="Navigation principale">
     <a href="#accueil">Accueil</a><a href="#destinations">Destinations</a><a href="#voyage">Le voyage</a>
@@ -29,6 +31,7 @@
   </div>
 </header>
 
+<div class="connection-banner" id="connection-banner" role="status" hidden></div>
 <main id="main">
 <div id="public-view">
   <section class="hero" id="accueil" aria-labelledby="hero-title">
@@ -37,7 +40,7 @@
     <div class="hero-content">
       <div class="hero-tag"><span class="star" aria-hidden="true">✦</span> 6 – 23 JUILLET 2027</div>
       <h1 id="hero-title">L'Amérique<br><em>en famille.</em></h1>
-      <p>Un road trip dans l'Ouest américain, des grands espaces aux villes mythiques. Suis nos aventures, de la première étape aux derniers souvenirs.</p>
+      <p id="site-intro">Un road trip dans l'Ouest américain, des grands espaces aux villes mythiques. Suis nos aventures, de la première étape aux derniers souvenirs.</p>
       <div class="hero-actions"><a class="btn cream" href="#connexion">Entrer dans l'aventure <span aria-hidden="true">→</span></a><a class="hero-secondary" href="#destinations">Découvrir les destinations <span aria-hidden="true">↓</span></a></div>
     </div>
     <div class="hero-credit">OUEST AMÉRICAIN · VISUEL D'AMBIANCE</div>
@@ -100,7 +103,7 @@
     <div class="side-footer"><button id="side-settings" class="nav-button">☼ <span>Apparence</span></button><a class="nav-button" id="side-diagnostic" href="./diagnostic/">⚙ <span>Diagnostic technique</span></a></div>
   </aside>
   <section class="workspace">
-    <div class="preview-notice"><strong id="role-notice">Accès membre</strong><span id="access-notice" role="status">Les autres modules restent en cours de développement.</span></div>
+    <div class="preview-notice"><strong id="role-notice">Accès membre</strong><span id="site-welcome">Les autres modules restent en cours de développement.</span><span id="access-notice" role="status"></span></div>
     <div class="workspace-toolbar"><p id="member-greeting">Bienvenue !</p><div class="space-switch" role="group" aria-label="Choisir son espace autorisé"><button data-space="visitor" aria-pressed="true">Visiteur</button><button data-space="traveler" aria-pressed="false">Voyageur</button><button data-space="admin" aria-pressed="false">Super-admin</button></div></div>
     <div id="module-content" tabindex="-1"></div>
   </section>
@@ -108,7 +111,7 @@
 </div>
 </main>
 
-<footer class="footer"><div><strong>Les loulous aux USA</strong><span>Road trip familial · 2027</span></div><div class="footer-links"><a href="./diagnostic/">Diagnostic technique</a><span>v0.3.1</span></div></footer>
+<footer class="footer"><div><strong id="site-name">Les loulous aux USA</strong><span>Road trip familial · 2027</span></div><div class="footer-links"><button type="button" class="btn small outline" id="install-app">Installer l’application</button><button type="button" class="btn small outline" id="update-app" hidden>Mettre à jour</button><a href="./diagnostic/">Diagnostic technique</a><span>v0.4.0</span></div></footer>
 
 <dialog id="appearance" aria-labelledby="appearance-title">
   <div class="dialog-head"><h2 id="appearance-title">Personnaliser l'apparence</h2><button class="icon-btn" data-close="appearance" aria-label="Fermer">×</button></div>
@@ -119,5 +122,11 @@
   <div class="dialog-actions"><button class="btn outline" id="reset-appearance">Réinitialiser</button><button class="btn" data-close="appearance">Terminé</button></div>
 </dialog>
 <dialog id="destination-dialog" aria-labelledby="destination-title"><div class="dialog-head"><h2 id="destination-title"></h2><button class="icon-btn" data-close="destination-dialog" aria-label="Fermer">×</button></div><p id="destination-text"></p><div class="dialog-actions"><button class="btn outline" id="destination-theme">Essayer ce thème</button><button class="btn" data-close="destination-dialog">Fermer</button></div></dialog>
+<dialog id="install-dialog" aria-labelledby="install-title">
+  <div class="dialog-head"><h2 id="install-title">Installer l’application</h2><button class="icon-btn" data-close="install-dialog" aria-label="Fermer">×</button></div>
+  <p id="install-help">Dans le menu de ton navigateur, choisis Installer l’application ou Ajouter à l’écran d’accueil. Sur iPhone/iPad dans Safari, utilise Partager puis Sur l’écran d’accueil.</p>
+  <p>La page de secours est accessible hors connexion. Le blog privé, les photos et le planning nécessitent encore Internet.</p>
+  <button class="btn" data-close="install-dialog">Fermer</button>
+</dialog>
 </body>
 </html>

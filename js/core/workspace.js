@@ -8,6 +8,11 @@ import { renderMembers } from '../modules/admin/members.js';
 import { renderInvites } from '../modules/admin/invitations.js';
 import { renderSecurity } from '../modules/admin/security.js';
 
+import { settings } from '../services/settings.js';
+import { renderAdminDashboard } from '../modules/admin/dashboard.js';
+import { renderSiteSettings, renderModuleSettings } from '../modules/admin/settings.js';
+import { renderServices } from '../modules/admin/services.js';
+
 const hasSpace = space => allowedSpace(profile, space);
 let activeSpace='visitor', activeModule='home';
 function navButton(module){
@@ -41,15 +46,21 @@ function openModule(id,focus=false){
   activeModule=id;renderWorkspace();closeMenu();
   if(focus){$('module-content').focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});}
 }
-function moduleList(){return modules[activeSpace].filter(m=>m[0]!=='invites'||canInvite(profile));}
+function moduleList(){return modules[activeSpace].filter(m=>(m[0]!=='invites'||canInvite(profile))&&(activeSpace==='admin'||!settings.disabled.includes(m[0])));}
 function renderWorkspace(){
   if(!hasSpace(activeSpace))return;
   const list=moduleList();if(!list.some(m=>m[0]===activeModule))activeModule='home';$('space-title').textContent=names[activeSpace];
   document.querySelectorAll('[data-space]').forEach(btn=>{btn.hidden=!hasSpace(btn.dataset.space);btn.setAttribute('aria-pressed',String(btn.dataset.space===activeSpace))});
   $('module-nav').replaceChildren(...list.map(navButton));
   let mobile=activeSpace==='visitor'?['home','journal','photos','map']:activeSpace==='traveler'?['home','planning','photos','map']:['home','members','modules','settings'];
-  $('mobile-nav').replaceChildren(...mobile.map(k=>navButton(list.find(m=>m[0]===k))));
+  $('mobile-nav').replaceChildren(...mobile.map(k=>list.find(m=>m[0]===k)).filter(Boolean).map(navButton));
   const box=$('module-content');box.replaceChildren();
+  if(activeSpace==='admin'){
+    if(activeModule==='home'){renderAdminDashboard(box,list,openModule);return}
+    if(activeModule==='settings'){renderSiteSettings(box,renderWorkspace);return}
+    if(activeModule==='modules'){renderModuleSettings(box,renderWorkspace);return}
+    if(activeModule==='services'){renderServices(box);return}
+  }
   if(activeModule==='profile'){renderProfile(box, renderWorkspace);return}
   if(activeModule==='members'){renderMembers(box, renderWorkspace);return}
   if(activeModule==='invites'){renderInvites(box);return}

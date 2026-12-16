@@ -38,6 +38,7 @@ export const modules = {
     ['museum','◇','Mode musée','Finalisation et archivage du voyage.'],
     ['invites','＋','Invitations','Créer et révoquer des liens.'],
     ['profile','◎','Mon profil','Prénom, nom et avatar.'],
+    ['services','⚙','Services et stockage','Connexion, stockage de test et supervision.'],
     ['security','✓','Contrôles des accès','Tests réels des politiques RLS.']
   ]
 };

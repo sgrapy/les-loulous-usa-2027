@@ -15,3 +15,4 @@
 @import "./layout/responsive.css";
 @import "./core/motion.css";
 @import "./modules/accounts.css";
+@import "./modules/admin.css";

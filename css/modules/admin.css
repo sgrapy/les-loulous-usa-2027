@@ -1,0 +1,44 @@
+.admin-stats, .service-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 12px;
+  margin: 12px 0 20px;
+}
+.admin-stat, .service-card {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 16px;
+  border-radius: 12px;
+}
+.admin-stat strong {
+  display: block;
+  font-size: 30px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+.admin-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 20px;
+}
+.admin-shortcuts .btn { white-space: normal; }
+.account-panel h3 { margin-top: 16px; }
+.audit-entry { padding: 9px 0; border-top: 1px solid var(--line); font-size: 13px; overflow-wrap: anywhere; }
+.module-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  gap: 14px;
+}
+.module-setting input { width: 20px; height: 20px; flex-shrink: 0; accent-color: var(--accent); }
+.service-card .form-message[data-result="ok"] { color: var(--ink); font-weight: 700; }
+.service-card .form-message[data-result="fail"] { font-weight: 700; }
+textarea.account-control { width: 100%; resize: vertical; font: inherit; }
+#custom-brand { max-width: 180px; overflow-wrap: anywhere; }
+.footer-links { flex-wrap: wrap; }
+.connection-banner { background: var(--soft); color: var(--ink); padding: 10px 16px; text-align:center; font-size: 14px; }
+@media (max-width:680px) { #custom-brand {max-width: 104px;font-size: 14px;} }

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#183c3b">
 <title>Les loulous aux USA — Road trip 2027</title>
 <link rel="icon" href="./assets/favicon.png" type="image/png">
@@ -77,28 +78,37 @@
     <form class="login-form" id="login-form">
       <label for="email">Adresse e-mail</label><input id="email" name="email" type="email" autocomplete="username" required placeholder="nom@exemple.fr">
       <label for="password">Mot de passe</label><div class="password-field"><input id="password" name="password" type="password" autocomplete="current-password" required><button type="button" class="show-password" id="show-password" aria-label="Afficher le mot de passe" aria-pressed="false">Afficher</button></div>
+      <label class="check"><input type="checkbox" id="remember-session"> Rester connecté sur cet appareil personnel</label>
       <button class="btn" type="submit" id="submit-login">Se connecter <span aria-hidden="true">→</span></button>
       <p class="form-message" id="login-message" role="status" aria-live="polite"></p>
     </form>
+    <div id="pending-membership" class="login-form" hidden>
+      <h3 id="pending-title">Accès au blog</h3><p id="pending-text"></p>
+      <form id="redeem-form" class="login-form">
+        <label for="invite-code">Code d’invitation</label><input id="invite-code" autocomplete="off" spellcheck="false" maxlength="64">
+        <button type="submit" class="btn" id="redeem-button">Rejoindre le blog</button>
+      </form>
+      <p id="redeem-message" role="status"></p><button id="pending-logout" class="btn outline">Se déconnecter</button>
+    </div>
   </section>
 </div>
 
 <div id="member-view" class="member-view" hidden>
   <aside class="sidebar" id="sidebar">
     <div class="side-heading"><p class="eyebrow">LE CARNET DE ROUTE</p><h2 id="space-title">Espace membre</h2></div>
-    <nav id="module-nav" aria-label="Modules disponibles en aperçu"></nav>
-    <div class="side-footer"><button id="side-settings" class="nav-button">☼ <span>Apparence</span></button><a class="nav-button" href="./diagnostic/">⚙ <span>Diagnostic technique</span></a></div>
+    <nav id="module-nav" aria-label="Modules disponibles"></nav>
+    <div class="side-footer"><button id="side-settings" class="nav-button">☼ <span>Apparence</span></button><a class="nav-button" id="side-diagnostic" href="./diagnostic/">⚙ <span>Diagnostic technique</span></a></div>
   </aside>
   <section class="workspace">
-    <div class="preview-notice"><strong>Aperçu de conception — v0.2.0</strong><span>Aucun rôle ni droit métier n'est attribué par cette interface. Toutes les vues sont des maquettes sans données privées.</span></div>
-    <div class="workspace-toolbar"><p id="member-greeting">Bienvenue !</p><div class="space-switch" role="group" aria-label="Choisir l'espace à prévisualiser"><button data-space="visitor" aria-pressed="true">Visiteur</button><button data-space="traveler" aria-pressed="false">Voyageur</button><button data-space="admin" aria-pressed="false">Super-admin</button></div></div>
+    <div class="preview-notice"><strong id="role-notice">Accès membre</strong><span id="access-notice" role="status">Les autres modules restent en cours de développement.</span></div>
+    <div class="workspace-toolbar"><p id="member-greeting">Bienvenue !</p><div class="space-switch" role="group" aria-label="Choisir son espace autorisé"><button data-space="visitor" aria-pressed="true">Visiteur</button><button data-space="traveler" aria-pressed="false">Voyageur</button><button data-space="admin" aria-pressed="false">Super-admin</button></div></div>
     <div id="module-content" tabindex="-1"></div>
   </section>
   <nav class="bottom-nav" id="mobile-nav" aria-label="Raccourcis mobiles"></nav>
 </div>
 </main>
 
-<footer class="footer"><div><strong>Les loulous aux USA</strong><span>Road trip familial · 2027</span></div><div class="footer-links"><a href="./diagnostic/">Diagnostic technique</a><span>v0.2.0</span></div></footer>
+<footer class="footer"><div><strong>Les loulous aux USA</strong><span>Road trip familial · 2027</span></div><div class="footer-links"><a href="./diagnostic/">Diagnostic technique</a><span>v0.3.0</span></div></footer>
 
 <dialog id="appearance" aria-labelledby="appearance-title">
   <div class="dialog-head"><h2 id="appearance-title">Personnaliser l'apparence</h2><button class="icon-btn" data-close="appearance" aria-label="Fermer">×</button></div>

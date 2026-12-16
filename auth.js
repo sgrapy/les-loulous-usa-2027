@@ -1,0 +1,89 @@
+import { CONFIG as C } from './config.js';
+const KEY='loulous.session.v3';
+const parse=(s)=>{try{return JSON.parse(s||'null')}catch{return null}};
+const load=(store)=>{try{return parse(store.getItem(KEY))}catch{return null}};
+const clear=(store)=>{try{store.removeItem(KEY)}catch{}};
+const valid=(s)=>s&&typeof s.access_token==='string'&&typeof s.refresh_token==='string'&&Number.isFinite(s.expires_at);
+const http=async(path,{token,body,method='GET'}={})=>{
+  const r=await fetch(C.url+path,{method,headers:{apikey:C.publishableKey,...(token?{Authorization:'Bearer '+token}:{}),...(body!==undefined?{'Content-Type':'application/json'}:{})},...(body!==undefined?{body:JSON.stringify(body)}:{}),cache:'no-store',signal:AbortSignal.timeout(20000)});
+  let data=null;try{data=await r.json()}catch{}
+  if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;e.code=typeof data?.message==='string'&&/^[A-Z_]{3,60}$/.test(data.message)?data.message:'';throw e}
+  return data;
+};
+const normalize=d=>{
+  const s={access_token:d?.access_token,refresh_token:d?.refresh_token,expires_at:Number(d?.expires_at)||Math.floor(Date.now()/1000)+Number(d?.expires_in)};
+  if(!valid(s))throw new Error('INVALID_SESSION');
+  return s;
+};
+let current=null,remember=false,epoch=0,inflight=null;
+function save(){
+  if(!current)return;
+  // No password is ever written. Persistence is opt-in (trusted devices only).
+  const dest=remember?localStorage:sessionStorage;
+  try{dest.setItem(KEY,JSON.stringify(current))}catch{}
+}
+function reset(){
+  epoch++;current=null;inflight=null;clear(sessionStorage);clear(localStorage);
+}
+async function withLock(fn){
+  if(remember&&navigator.locks?.request) return navigator.locks.request(KEY,fn);
+  return fn();
+}
+async function getToken(){
+  if(!current)throw new Error('NO_SESSION');
+  if(remember){
+    const shared=load(localStorage);
+    if(!valid(shared)){reset();throw new Error('NO_SESSION')}
+    if(shared.refresh_token!==current.refresh_token)current=shared;
+  }
+  if(Date.now()/1000<current.expires_at-60)return current.access_token;
+  if(inflight)return inflight;
+  const stamp=epoch;
+  const task=withLock(async()=>{
+    if(stamp!==epoch||!current)throw new Error('NO_SESSION');
+    if(remember){
+      const shared=load(localStorage);
+      if(!valid(shared))throw new Error('NO_SESSION');
+      current=shared;
+      if(Date.now()/1000<current.expires_at-60)return current.access_token;
+    }
+    const before=current.refresh_token;
+    const d=await http('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:before}});
+    if(stamp!==epoch||!current||(remember&&load(localStorage)?.refresh_token!==before))throw new Error('NO_SESSION');
+    current=normalize(d);save();return current.access_token;
+  });
+  inflight=task;
+  try{return await task}finally{if(inflight===task)inflight=null}
+}
+export const Auth={
+  async signIn(email,password,persist){
+    reset();
+    remember=!!persist&&!!navigator.locks?.request;
+    const stamp=epoch;
+    const data=await http('/auth/v1/token?grant_type=password',{method:'POST',body:{email,password}});
+    const fresh=normalize(data);
+    const user=await http('/auth/v1/user',{token:fresh.access_token});
+    if(stamp!==epoch||typeof user?.id!=='string')throw new Error('INVALID_SESSION');
+    current=fresh;save();return user;
+  },
+  async restore(){
+    const tab=load(sessionStorage),device=load(localStorage);
+    current=valid(tab)?tab:valid(device)?device:null;
+    remember=!valid(tab)&&valid(device);
+    if(!current)return null;
+    return this.user();
+  },
+  async user(){return http('/auth/v1/user',{token:await getToken()})},
+  async select(table,query=''){return http('/rest/v1/'+table+query,{token:await getToken()})},
+  async rpc(fn,body={}){return http('/rest/v1/rpc/'+fn,{method:'POST',token:await getToken(),body})},
+  async anonymousProbe(){return http('/rest/v1/loulous_access_probe?select=scope')},
+  async signOut(scope='local'){
+    const token=current?.access_token;
+    reset();
+    if(token)await http('/auth/v1/logout?scope='+scope,{method:'POST',token});
+  },
+  clear:reset,
+  get remembered(){return remember},
+  get active(){return !!current},
+  get supportsRemember(){return !!navigator.locks?.request}
+};

@@ -1,0 +1,25 @@
+{
+  "name": "les-loulous-usa-2027",
+  "version": "1.0.0",
+  "description": "Blog familial et application de voyage USA 2027",
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "vite --host 127.0.0.1 --port 5173 --strictPort"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://sgrapy@github.com/sgrapy/les-loulous-usa-2027.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/sgrapy/les-loulous-usa-2027/issues"
+  },
+  "homepage": "https://github.com/sgrapy/les-loulous-usa-2027#readme",
+  "devDependencies": {
+    "vite": "^8.4.4"
+  }
+}

@@ -10,6 +10,6 @@ export function planError(e){
  if(e?.code==='PLAN_CONFLICT')return 'Une autre personne a enregistré une modification. Recharge le carnet avant de réessayer ; aucune donnée n’a été écrasée.';
  if(e?.status===403||e?.status===401)return 'Accès refusé ou session expirée.';
  if(e?.status===404)return 'Migration SQL v0.5.0 manquante.';
- if(e?.status)return 'Enregistrement ou lecture non validé par le serveur ('+e.status+').';
+ if(e?.status)return 'Enregistrement ou lecture non validé par le serveur ('+e.status+(e.code?' · '+e.code:'')+').';
  return e?.message||'Connexion indisponible.';
 }

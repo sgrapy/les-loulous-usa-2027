@@ -13,7 +13,7 @@ export function setProfile(value) { profile = value; }
 const message=str=>{$('login-message').textContent=str;};
 let incoming='';
 function publicScreen(notice=''){
- workspace.disposeMap?.();
+ workspace.disposeMap?.();workspace.disposeTrips?.();
  resetMemberSettings();
  $('member-view').hidden=true;$('public-view').hidden=false;$('public-nav').hidden=false;$('login-link').hidden=false;$('logout').hidden=true;
  $('module-content').replaceChildren();$('module-nav').replaceChildren();$('mobile-nav').replaceChildren();$('menu-toggle').setAttribute('aria-controls','public-nav');

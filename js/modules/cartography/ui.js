@@ -47,7 +47,7 @@ export function renderMap(box,space,openModule,engine=loadEngine){
  const selectedStyle=create('p','hint');
  function styleText(){selectedStyle.textContent='Fond affiché : '+styles[prefs.style].actual+(prefs.style==='topographic'?' · Topographie non disponible dans cette version.':'')}
  toolbar.append(styleL,sizeL,fitBtn,fullBtn,retry);retry.hidden=true;
- if(traveler){toolbar.append(add,place,refresh);add.disabled=true;place.disabled=true;if(!settings.disabled.includes('visits'))toolbar.append(button('Bibliothèque de lieux',()=>openModule('visits',true),'btn outline'));}
+ if(traveler){toolbar.append(add,place,refresh);add.disabled=true;place.disabled=true;if(!settings.disabled.includes('trips'))toolbar.append(button('Trajets',()=>openModule('trips',true),'btn outline'));if(!settings.disabled.includes('visits'))toolbar.append(button('Bibliothèque de lieux',()=>openModule('visits',true),'btn outline'));}
  filters.append(searchL);
  if(traveler)filters.append(viewL,kindL,catL,prioL,visitL,favL,statusL,dayL,stageL);
  filters.append(clear);

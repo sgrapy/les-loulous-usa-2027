@@ -16,7 +16,8 @@ function error(message){throw new Error(message);}
 export function normalizeRecord(kind,raw){
  if(!raw||typeof raw!=='object'||Array.isArray(raw))error('Une fiche doit être un objet.');
  const t=templates[kind];
- if(Object.keys(raw).some(k=>!Object.hasOwn(t,k)))error('Champ inconnu dans '+kind+'.');
+ const unknown=Object.keys(raw).filter(k=>!Object.hasOwn(t,k));
+ if(unknown.length)error('Champs inconnus dans '+kind+' : '+unknown.join(', '));
  const r={...t,...raw};
  for(const k of Object.keys(t)){
   if(k==='latitude'||k==='longitude'){

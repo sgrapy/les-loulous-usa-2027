@@ -1,3 +1,5 @@
+import {renderTrips,disposeTrips} from '../modules/trips/ui.js';
+export {disposeTrips};
 import {renderMap,disposeMap} from '../modules/cartography/ui.js';
 export {disposeMap};
 import {renderPreparation} from '../modules/preparation/ui.js';
@@ -51,7 +53,7 @@ function openModule(id,focus=false){
 }
 function moduleList(){return modules[activeSpace].filter(m=>(m[0]!=='invites'||canInvite(profile))&&(activeSpace==='admin'||!settings.disabled.includes(m[0])));}
 function renderWorkspace(){
-  disposeMap();
+  disposeMap();disposeTrips();
   if(!hasSpace(activeSpace))return;
   const list=moduleList();if(!list.some(m=>m[0]===activeModule))activeModule='home';$('space-title').textContent=names[activeSpace];
   document.querySelectorAll('[data-space]').forEach(btn=>{btn.hidden=!hasSpace(btn.dataset.space);btn.setAttribute('aria-pressed',String(btn.dataset.space===activeSpace))});
@@ -65,6 +67,7 @@ function renderWorkspace(){
     if(activeModule==='modules'){renderModuleSettings(box,renderWorkspace);return}
     if(activeModule==='services'){renderServices(box);return}
   }
+  if(activeSpace==='traveler'&&activeModule==='trips'){renderTrips(box);return}
   if(activeModule==='map'&&['visitor','traveler'].includes(activeSpace)){renderMap(box,activeSpace,openModule);return}
   if(activeSpace==='traveler'&&['planning','visits'].includes(activeModule)){renderPreparation(box,activeModule==='visits'?'places':'planning');return}
   if(activeModule==='profile'){renderProfile(box, renderWorkspace);return}

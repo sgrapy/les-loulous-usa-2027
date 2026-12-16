@@ -1,0 +1,218 @@
+.member-view {
+  display:grid;
+  grid-template-columns:248px minmax(0,1fr);
+  max-width:1550px;
+  margin:auto;
+  min-height:calc(100vh - 180px)
+}
+
+.sidebar {
+  display:flex;
+  flex-direction:column;
+  border-right:1px solid var(--line);
+  background:var(--surface);
+  padding:27px 15px;
+  gap:15px
+}
+
+.side-heading {
+  padding:0 10px 10px
+}
+
+.side-heading h2 {
+  font-size:27px
+}
+
+.nav-button {
+  display:flex;
+  align-items:center;
+  gap:11px;
+  min-height:44px;
+  width:100%;
+  border:0;
+  border-radius:8px;
+  background:transparent;
+  color:var(--ink);
+  text-align:left;
+  padding:9px 12px;
+  font-size:14px;
+  font-weight:650
+}
+
+.nav-button:hover,.nav-button[aria-current=page] {
+  background:var(--soft);
+  color:var(--accent)
+}
+
+.nav-button .nav-icon {
+  font-size:18px;
+  width:25px;
+  text-align:center;
+  line-height:1
+}
+
+.side-footer {
+  border-top:1px solid var(--line);
+  margin-top:auto;
+  padding-top:12px
+}
+
+.workspace {
+  padding:clamp(19px,3vw,44px);
+  min-width:0
+}
+
+.preview-notice {
+  display:flex;
+  flex-direction:column;
+  padding:13px 15px;
+  border-left:4px solid var(--accent);
+  background:var(--soft);
+  font-size:13px;
+  border-radius:5px;
+  color:var(--ink)
+}
+
+.preview-notice span {
+  color:var(--muted)
+}
+
+.workspace-toolbar {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  margin:22px 0;
+  flex-wrap:wrap
+}
+
+.workspace-toolbar p {
+  font-size:14px;
+  font-weight:750;
+  color:var(--ink);
+  overflow-wrap:anywhere
+}
+
+.space-switch {
+  display:flex;
+  flex-wrap:wrap;
+  border:1px solid var(--line);
+  background:var(--surface);
+  padding:4px;
+  border-radius:10px;
+  gap:4px
+}
+
+.space-switch button {
+  border:0;
+  background:transparent;
+  color:var(--ink);
+  border-radius:6px;
+  font-size:12px;
+  font-weight:750;
+  padding:9px 11px;
+  min-height:36px
+}
+
+.space-switch button[aria-pressed=true] {
+  background:var(--brand);
+  color:#fff6e4
+}
+
+.module-hero {
+  position:relative;
+  overflow:hidden;
+  border-radius:17px;
+  background:linear-gradient(90deg,#182c26e3,#182c2633),url('../../assets/images/backgrounds/route-ouest.webp') center 53%/cover;
+  color:#fff5e3;
+  padding:clamp(23px,4vw,45px);
+  min-height:205px;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end
+}
+
+.module-hero h2 {
+  font-size:clamp(30px,4vw,50px)
+}
+
+.module-hero p {
+  color:#fff2df;
+  max-width:520px;
+  margin-top:10px
+}
+
+.module-heading {
+  margin:26px 0 16px
+}
+
+.module-heading p {
+  margin-top:8px
+}
+
+.dashboard-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:13px;
+  margin:18px 0
+}
+
+.dashboard-card,.empty-panel {
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:14px;
+  min-width:0;
+  padding:20px;
+  box-shadow:var(--shadow)
+}
+
+.dashboard-card {
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  align-items:flex-start;
+  text-align:left;
+  color:var(--ink);
+  min-height:145px
+}
+
+.dashboard-card:hover {
+  border-color:var(--accent)
+}
+
+.dashboard-card .card-icon,.empty-icon {
+  font-size:27px;
+  color:var(--accent)
+}
+
+.dashboard-card h3 {
+  font:700 20px var(--serif)
+}
+
+.dashboard-card p,.empty-panel p {
+  font-size:13px;
+  color:var(--muted)
+}
+
+.empty-panel {
+  padding:40px 24px;
+  text-align:center
+}
+
+.empty-panel h3 {
+  font:700 26px var(--serif);
+  margin:8px 0
+}
+
+.empty-panel p {
+  max-width:480px;
+  margin:auto
+}
+
+.empty-panel .btn {
+  margin-top:19px
+}
+
+.bottom-nav {
+  display:none
+}

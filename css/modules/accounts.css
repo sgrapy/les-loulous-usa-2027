@@ -1,0 +1,117 @@
+.account-panel {
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:clamp(17px,3vw,30px);
+  box-shadow:var(--shadow);
+  margin-bottom:20px;
+  max-width:920px
+}
+
+.account-form {
+  display:grid;
+  gap:12px;
+  max-width:570px;
+  margin:17px 0
+}
+
+.account-field {
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  font-weight:650;
+  font-size:13px
+}
+
+.account-control {
+  width:100%;
+  border:1px solid var(--line);
+  background:var(--bg);
+  color:var(--ink);
+  border-radius:8px;
+  min-height:44px;
+  padding:9px 11px
+}
+
+.account-field input[type=checkbox] {
+  width:20px;
+  min-height:20px;
+  align-self:flex-start
+}
+
+.account-actions,.invite-result {
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  align-items:flex-start;
+  margin:15px 0
+}
+
+.invite-result:empty {
+  display:none
+}
+
+.invite-result {
+  padding:15px;
+  background:var(--soft);
+  border-radius:12px;
+  overflow-wrap:anywhere;
+  width:100%
+}
+
+.member-row {
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:16px;
+  display:grid;
+  gap:10px;
+  margin:12px 0;
+  overflow-wrap:anywhere
+}
+
+.member-row h3 {
+  font-size:20px
+}
+
+.member-row .btn {
+  justify-self:start
+}
+
+.avatar-preview {
+  font-weight:800;
+  font-size:35px;
+  background:var(--soft);
+  color:var(--ink);
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  width:76px;
+  height:76px;
+  margin-bottom:12px
+}
+
+.login-form[hidden] {
+  display:none!important
+}
+
+.login-form .check {
+  display:flex;
+  align-items:center;
+  gap:10px
+}
+
+.login-form .check input {
+  width:19px;
+  height:19px;
+  min-height:0;
+  padding:0;
+  flex-shrink:0
+}
+
+.account-panel .form-message {
+  padding:8px 0
+}
+
+.space-switch button[hidden] {
+  display:none!important
+}

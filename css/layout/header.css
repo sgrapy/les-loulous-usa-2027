@@ -1,0 +1,85 @@
+.topbar {
+  height:83px;
+  padding:0 clamp(20px,4vw,70px);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:25px;
+  border-bottom:1px solid var(--line);
+  background:var(--surface);
+  position:sticky;
+  top:0;
+  z-index:5
+}
+
+.brand {
+  display:inline-flex;
+  align-items:center;
+  gap:11px;
+  flex-shrink:0;
+  line-height:1.03
+}
+
+.brand-mark {
+  width:44px;
+  height:53px;
+  display:grid;
+  place-content:center;
+  text-align:center;
+  border:2px solid currentColor;
+  border-radius:12px 12px 20px 20px;
+  transform:rotate(-5deg);
+  font-weight:900;
+  letter-spacing:.13em;
+  background:var(--cream);
+  color:#183f3e;
+  box-shadow:2px 2px 0 #b94d38
+}
+
+.brand-mark span {
+  font-size:11px;
+  border-bottom:1px solid
+}
+
+.brand-mark b {
+  font-size:22px;
+  letter-spacing:-.06em
+}
+
+.brand-name {
+  font-family:var(--serif);
+  font-size:20px;
+  font-weight:700;
+  letter-spacing:-.04em
+}
+
+.brand-name>span {
+  display:block;
+  font-size:17px
+}
+
+.brand-name i {
+  font:700 10px var(--sans);
+  color:var(--accent);
+  letter-spacing:.05em
+}
+
+.public-nav,.top-actions {
+  display:flex;
+  align-items:center;
+  gap:27px
+}
+
+.public-nav a {
+  font-size:14px;
+  font-weight:650;
+  color:var(--muted)
+}
+
+.public-nav a:hover,.text-link:hover {
+  color:var(--accent)
+}
+
+.top-actions {
+  gap:10px
+}

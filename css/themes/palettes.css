@@ -1,0 +1,123 @@
+:root[data-theme=pnw] {
+  --bg:#eef1e8;
+  --surface:#f9fbf4;
+  --ink:#24473b;
+  --brand:#315a48;
+  --accent:#546c32;
+  --soft:#dfe9d9;
+  --line:#d2dfd1
+}
+
+:root[data-theme=neon] {
+  --bg:#fff0f8;
+  --surface:#fff9fc;
+  --ink:#39234f;
+  --brand:#3b255c;
+  --accent:#a32b7e;
+  --soft:#f4dce9;
+  --line:#ebcde5
+}
+
+:root[data-theme=coast] {
+  --bg:#eaf3f3;
+  --surface:#f8feff;
+  --ink:#24495c;
+  --brand:#25536c;
+  --accent:#b45d25;
+  --soft:#dbe9e9;
+  --line:#c8dfdf
+}
+
+:root[data-theme=desert] {
+  --bg:#f7ecd9;
+  --surface:#fff9ef;
+  --ink:#493b2c;
+  --brand:#745340;
+  --accent:#a24a25;
+  --soft:#eadbc1;
+  --line:#dac9ae
+}
+
+:root[data-theme=paper] {
+  --bg:#f2eee3;
+  --surface:#fffaf0;
+  --ink:#45433a;
+  --brand:#4c655c;
+  --accent:#905344;
+  --soft:#e6dfce;
+  --line:#ded3bb
+}
+
+:root[data-theme=museum] {
+  --bg:#eae0cb;
+  --surface:#f8edd6;
+  --ink:#513a24;
+  --brand:#614a32;
+  --accent:#8a512f;
+  --soft:#dfcdae;
+  --line:#c6b393;
+  --map-water:#d7c6a9;
+  --map-land:#c7ae83
+}
+
+:root[data-mode=dark] {
+  color-scheme:dark;
+  --bg:#102b2b;
+  --surface:#193b3b;
+  --ink:#f6ead9;
+  --muted:#b9c9c4;
+  --brand:#426a62;
+  --accent:#d57c5a;
+  --accent-ink:#152524;
+  --line:#42635d;
+  --soft:#254943;
+  --map-water:#244b53;
+  --map-land:#526b50;
+  --shadow:0 10px 24px #0002
+}
+
+:root[data-mode=dark][data-theme=neon] {
+  --bg:#241b35;
+  --surface:#332441;
+  --ink:#f8edf7;
+  --muted:#dbc9e1;
+  --brand:#674581;
+  --accent:#f29cda;
+  --soft:#453356;
+  --line:#614a6e
+}
+
+:root[data-mode=dark][data-theme=pnw] {
+  --bg:#172b24;
+  --surface:#254033;
+  --ink:#eef3df;
+  --muted:#c4d2bc;
+  --brand:#55725d;
+  --accent:#c0cf82;
+  --soft:#324e39;
+  --line:#4c6a51
+}
+
+:root[data-mode=dark][data-theme=coast] {
+  --bg:#102f40;
+  --surface:#1d4655;
+  --ink:#edf5f2;
+  --muted:#c0d5df;
+  --brand:#4c8198;
+  --accent:#eea76f;
+  --soft:#2c5366;
+  --line:#416c7e
+}
+
+:root[data-mode=dark][data-theme=desert],:root[data-mode=dark][data-theme=paper],:root[data-mode=dark][data-theme=museum] {
+  --bg:#30251e;
+  --surface:#46372a;
+  --ink:#f8e9cf;
+  --muted:#dbc7ab;
+  --brand:#775c42;
+  --accent:#e5a56e;
+  --soft:#584631;
+  --line:#80694c;
+  --map-water:#51463a;
+  --map-land:#77624a
+}

@@ -1,0 +1,124 @@
+.trip {
+  display:grid;
+  grid-template-columns:.9fr 1.1fr;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:18px;
+  overflow:hidden;
+  min-height:270px;
+  box-shadow:var(--shadow)
+}
+
+.trip-copy {
+  padding:clamp(23px,4vw,46px);
+  align-self:center
+}
+
+.trip-copy h2 {
+  max-width:460px
+}
+
+.trip-copy p:not(.eyebrow) {
+  margin:15px 0 20px;
+  max-width:480px
+}
+
+.text-link {
+  font-weight:800;
+  color:var(--accent);
+  font-size:14px
+}
+
+.map-preview {
+  position:relative;
+  overflow:hidden;
+  background:var(--map-water);
+  min-height:260px;
+  isolation:isolate;
+  color:var(--ink)
+}
+
+.map-land {
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:var(--map-land);
+  clip-path:polygon(43% 0,100% 0,100% 100%,69% 100%,61% 83%,49% 73%,43% 60%,35% 49%,36% 35%,31% 22%,36% 7%);
+  opacity:.85
+}
+
+.map-preview::after {
+  content:'';
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:repeating-linear-gradient(0deg,transparent 0 35px,#56615514 35px 36px),repeating-linear-gradient(90deg,transparent 0 35px,#56615514 35px 36px)
+}
+
+.map-water {
+  position:absolute;
+  left:3%;
+  top:46%;
+  font:italic 11px var(--serif);
+  letter-spacing:.08em;
+  opacity:.65
+}
+
+.map-marker {
+  position:absolute;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font-size:12px;
+  font-weight:750;
+  white-space:nowrap
+}
+
+.map-marker i {
+  width:11px;
+  height:11px;
+  display:block;
+  background:var(--accent);
+  border:2px solid var(--surface);
+  border-radius:50%;
+  box-shadow:0 0 0 1px var(--accent)
+}
+
+.m1 {
+  top:16%;
+  left:44%
+}
+
+.m2 {
+  top:47%;
+  left:40%
+}
+
+.m3 {
+  top:76%;
+  left:52%
+}
+
+.m4 {
+  top:62%;
+  left:73%
+}
+
+.map-north {
+  position:absolute;
+  right:17px;
+  top:12px;
+  font-weight:800;
+  font-size:12px
+}
+
+.map-note {
+  position:absolute;
+  bottom:10px;
+  left:14px;
+  font-size:10px;
+  color:var(--ink);
+  background:var(--surface);
+  padding:3px 8px;
+  border-radius:5px
+}

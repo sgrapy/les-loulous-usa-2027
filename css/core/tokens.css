@@ -1,0 +1,19 @@
+:root {
+  color-scheme:light;
+  --bg:#f3efe6;
+  --surface:#fffdf8;
+  --ink:#193f3e;
+  --muted:#606d65;
+  --brand:#183f3e;
+  --accent:#b94d38;
+  --accent-ink:#fff;
+  --line:#d9d8ca;
+  --soft:#e9e9dc;
+  --map-water:#d8e6e2;
+  --map-land:#ddcfa9;
+  --cream:#fff0d4;
+  --shadow:0 12px 32px #26352b0d;
+  --radius:18px;
+  --serif:Georgia,'Times New Roman',serif;
+  --sans:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif
+}

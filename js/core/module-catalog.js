@@ -1,0 +1,44 @@
+export const modules = {
+  visitor: [
+    ['home','⌂','Accueil','Les nouvelles du voyage et les derniers souvenirs.'],
+    ['journal','✎','Journal de bord','Articles, anecdotes et bilans des journées.'],
+    ['photos','▧','Photos','Albums, galerie et meilleurs souvenirs.'],
+    ['map','⌖','Carte','Étapes et itinéraire publiés.'],
+    ['stats','▥','Statistiques','Le voyage en chiffres.'],
+    ['interactions','♡','Interactions','Commentaires, réactions et sondages.'],
+    ['profile','◎','Mon profil','Prénom, nom et avatar.']
+  ],
+  traveler: [
+    ['home','⌂','Tableau de bord','Programme du jour et raccourcis personnels.'],
+    ['planning','▦','Planning','Journées, visites et calendrier.'],
+    ['trips','↔','Trajets','Itinéraires, départs, arrivées et suivi de conduite.'],
+    ['flights','✈','Vols','Informations utiles aux voyageurs.'],
+    ['stays','▤','Hébergements','Étapes et informations pratiques.'],
+    ['visits','⌖','Activités','Lieux à découvrir, visites et coups de cœur.'],
+    ['journal','✎','Publications','Préparation des articles et des souvenirs.'],
+    ['photos','▧','Photos','Import, albums et gestion des médias.'],
+    ['map','⌖','Carte','Lieux pratiques et étapes.'],
+    ['stats','▥','Statistiques','Compteurs, records et distances.'],
+    ['games','☆','Jeux','Bingo, plaques et défis du voyage.'],
+    ['notes','≡','Notes privées','Notes générales, personnelles ou par étape.'],
+    ['alerts','♧','Notifications','Rappels et informations du voyage.'],
+    ['practical','＋','Infos pratiques','Carnet des destinations et informations d’urgence.'],
+    ['invites','＋','Invitations','Créer et révoquer des liens.'],
+    ['profile','◎','Mon profil','Prénom, nom et avatar.']
+  ],
+  admin: [
+    ['home','⌂','Administration','Vue générale des modules et contrôles.'],
+    ['members','◎','Membres et droits','Invitations, accès et permissions.'],
+    ['modules','▦','Modules','Activation et configuration des fonctions.'],
+    ['journal','✎','Publications','Gestion des contenus et de leur visibilité.'],
+    ['photos','▧','Médias','Gestion des photographies et des albums.'],
+    ['settings','☼','Réglages du site','Nom, identité visuelle et préférences.'],
+    ['sync','↻','Synchronisation','État des appareils et transferts.'],
+    ['backup','⇩','Sauvegardes','Exports et restauration des données.'],
+    ['museum','◇','Mode musée','Finalisation et archivage du voyage.'],
+    ['invites','＋','Invitations','Créer et révoquer des liens.'],
+    ['profile','◎','Mon profil','Prénom, nom et avatar.'],
+    ['security','✓','Contrôles des accès','Tests réels des politiques RLS.']
+  ]
+};
+export const names={visitor:'Espace visiteur',traveler:'Espace voyageurs',admin:'Super-administration'};

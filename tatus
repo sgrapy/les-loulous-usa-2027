@@ -1,0 +1,82 @@
+ app.js                                           | 379 [31m-----------------------[m
+ assets/{ => icons}/favicon.png                   | Bin
+ assets/{ => images/backgrounds}/route-ouest.webp | Bin
+ css/components/buttons.css                       |  56 [32m++++[m
+ css/components/dialogs.css                       |  79 [32m+++++[m
+ css/core/base.css                                |  77 [32m+++++[m
+ css/core/motion.css                              |  13 [32m+[m
+ css/core/tokens.css                              |  19 [32m++[m
+ css/layout/footer.css                            |  25 [32m++[m
+ css/layout/header.css                            |  85 [32m+++++[m
+ css/layout/responsive.css                        | 285 [32m+++++++++++++++++[m
+ css/main.css                                     |  17 [32m+[m
+ css/modules/accounts.css                         | 117 [32m+++++++[m
+ css/pages/countdown.css                          |  72 [32m+++++[m
+ css/pages/destinations.css                       | 125 [32m++++++++[m
+ css/pages/hero.css                               |  97 [32m++++++[m
+ css/pages/login.css                              |  75 [32m+++++[m
+ css/pages/member-home.css                        | 218 [32m+++++++++++++[m
+ css/pages/trip.css                               | 124 [32m++++++++[m
+ css/themes/palettes.css                          | 123 [32m++++++++[m
+ index.html                                       |  10 [32m+[m[31m-[m
+ js/app.js                                        |  12 [32m+[m
+ js/components/account-ui.js                      |  15 [32m+[m
+ js/components/appearance.js                      |  39 [32m+++[m
+ js/components/countdown.js                       |  22 [32m++[m
+ js/components/destinations.js                    |  19 [32m++[m
+ config.js => js/config.js                        |   3 [32m+[m[31m-[m
+ js/core/module-catalog.js                        |  44 [32m+++[m
+ js/core/permissions.js                           |   3 [32m+[m
+ js/core/session.js                               | 104 [32m+++++++[m
+ js/core/validation.js                            |   1 [32m+[m
+ js/core/workspace.js                             |  99 [32m++++++[m
+ js/modules/admin/invitations.js                  |  42 [32m+++[m
+ js/modules/admin/members.js                      |  26 [32m++[m
+ js/modules/admin/security.js                     |  19 [32m++[m
+ js/modules/profile.js                            |  19 [32m++[m
+ auth.js => js/services/auth.js                   |   2 [32m+[m[31m-[m
+ js/utils/dom.js                                  |   2 [32m+[m
+ js/utils/errors.js                               |   8 [32m+[m
+ style.css                                        |  25 [31m--[m
+ 40 files changed, 2089 insertions(+), 411 deletions(-)
+ app.js                                           | 379 [31m-----------------------[m
+ assets/{ => icons}/favicon.png                   | Bin
+ assets/{ => images/backgrounds}/route-ouest.webp | Bin
+ css/components/buttons.css                       |  56 [32m++++[m
+ css/components/dialogs.css                       |  79 [32m+++++[m
+ css/core/base.css                                |  77 [32m+++++[m
+ css/core/motion.css                              |  13 [32m+[m
+ css/core/tokens.css                              |  19 [32m++[m
+ css/layout/footer.css                            |  25 [32m++[m
+ css/layout/header.css                            |  85 [32m+++++[m
+ css/layout/responsive.css                        | 285 [32m+++++++++++++++++[m
+ css/main.css                                     |  17 [32m+[m
+ css/modules/accounts.css                         | 117 [32m+++++++[m
+ css/pages/countdown.css                          |  72 [32m+++++[m
+ css/pages/destinations.css                       | 125 [32m++++++++[m
+ css/pages/hero.css                               |  97 [32m++++++[m
+ css/pages/login.css                              |  75 [32m+++++[m
+ css/pages/member-home.css                        | 218 [32m+++++++++++++[m
+ css/pages/trip.css                               | 124 [32m++++++++[m
+ css/themes/palettes.css                          | 123 [32m++++++++[m
+ index.html                                       |  10 [32m+[m[31m-[m
+ js/app.js                                        |  12 [32m+[m
+ js/components/account-ui.js                      |  15 [32m+[m
+ js/components/appearance.js                      |  39 [32m+++[m
+ js/components/countdown.js                       |  22 [32m++[m
+ js/components/destinations.js                    |  19 [32m++[m
+ config.js => js/config.js                        |   3 [32m+[m[31m-[m
+ js/core/module-catalog.js                        |  44 [32m+++[m
+ js/core/permissions.js                           |   3 [32m+[m
+ js/core/session.js                               | 104 [32m+++++++[m
+ js/core/validation.js                            |   1 [32m+[m
+ js/core/workspace.js                             |  99 [32m++++++[m
+ js/modules/admin/invitations.js                  |  42 [32m+++[m
+ js/modules/admin/members.js                      |  26 [32m++[m
+ js/modules/admin/security.js                     |  19 [32m++[m
+ js/modules/profile.js                            |  19 [32m++[m
+ auth.js => js/services/auth.js                   |   2 [32m+[m[31m-[m
+ js/utils/dom.js                                  |   2 [32m+[m
+ js/utils/errors.js                               |   8 [32m+[m
+ style.css                                        |  25 [31m--[m
+ 40 files changed, 2089 insertions(+), 411 deletions(-)

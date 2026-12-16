@@ -1,3 +1,4 @@
+import {guideRecords,nearbyPlaces} from '../cartography/guide.js';
 import {create} from '../../utils/dom.js';
 import {field,selectField,button,statusNode} from '../../components/account-ui.js';
 import {Auth} from '../../services/auth.js';
@@ -22,7 +23,7 @@ export async function renderTrips(box){
  disposeTrips();let closed=false,map=null,doc=null,revision=0,plan=null,r=null,dirty=false,busy=false,pick=false,proposals=new Map(),walkPreview=null;
  const uid=profile?.id;const live=()=>!closed&&box.isConnected&&profile?.active&&profile?.id===uid&&['administrator','super_admin'].includes(profile.role);
  dispose=()=>{closed=true;visual.dispose();map?.remove();map=null;r=null;doc=null;plan=null};
- const head=el('div','','module-heading');head.append(el('h2','Trajets et variantes'),el('p','Préparer les itinéraires, comparer les trajets et enregistrer les traces. Réservé aux voyageurs.'));
+ const head=el('div','','module-heading');head.append(el('h2','Trajets et variantes'),el('p','Préparer les déplacements entre les villes : itinéraire, pauses, carburant, parkings et découvertes en chemin.'));
  const msg=statusNode(),layout=el('div','','trip-layout'),left=el('section','','account-panel trip-editor'),right=el('section','','account-panel trip-map-panel'),mapEl=el('div','','trip-map'),summary=el('div','','trip-summary'),list=el('div','','trip-actions'),editor=el('div','','trip-form');
  box.append(head,msg,layout);layout.append(left,right);left.append(list,editor);right.append(mapEl);
  const visual=makeVisualPanel(right,uid,{position:(p,f)=>map?.position(p,f),visual:p=>{try{map?.visual(p)}catch{say('Fond indisponible : choisis Liberty.')}},compare:()=>updateMap()});
@@ -92,6 +93,24 @@ export async function renderTrips(box){
  });
  editor.append(el('h3','Étapes ordonnées'));
  function addStop(s){if(r.stops.length>=15)throw Error('15 étapes maximum.');r.stops.push(s);setDirty(true);draw()}
+ const nearby=el('details','','trip-import-panel');nearby.append(el('summary','Préparer les arrêts en chemin (stations, pauses, visites)'));
+ const [rl,rc]=selectField('Rayon autour du trajet',[['5','5 km'],['10','10 km'],['20','20 km'],['50','50 km']],'20');
+ const practical=new Set(['station_service','parking','toilettes','supermarche','fast_food','restaurant','pratique','sante','gare','hebergement']);
+ const [fl,fc]=selectField('Type d’arrêt',[['all','Tous les lieux'],['practical','Arrêts pratiques'],['station_service','Stations-service'],['parking','Parkings'],['tourist','Découvertes touristiques']],'all');
+ const nearList=el('div','','trip-nearby-list');nearby.append(rl,fl,nearList);
+ if(r.stops.length){const [sl,sc]=selectField('Rechercher près d’une étape',r.stops.map((s,i)=>[String(i),s.name]),'0');nearby.append(sl,action('Chercher des stations-service dans Google Maps',guard(()=>{const s=r.stops[Number(sc.value)];if(!s||!confirm('Ouvrir Google Maps et lui transmettre les coordonnées de cette étape ?'))return;const q=new URLSearchParams({api:'1',query:'gas station near '+s.latitude+','+s.longitude});window.open('https://www.google.com/maps/search/?'+q,'_blank','noopener,noreferrer')})));}
+ function refreshNearby(){nearList.replaceChildren();
+  if(r.stops.length<2){nearList.append(el('p','Ajoute d’abord le départ et l’arrivée.'));return;}
+  const actual=r.result&&r.result.source!=='direct',line=actual?r.result.coordinates:r.stops.map(s=>routeCoord(s,r.mode));
+  nearList.append(el('p',actual?'Distance à vol d’oiseau du tracé enregistré, pas un temps de détour.':'Liaison indicative entre les étapes : calcule ou importe le trajet pour obtenir des suggestions plus pertinentes.'));
+  const places=[...(plan?.places||[]),...guideRecords(plan?.places||[])].filter(p=>!r.stops.some(s=>s.name===p.name));
+  const found=nearbyPlaces(places,line,Number(rc.value)).filter(({p})=>fc.value==='all'||fc.value==='practical'&&practical.has(p.category)||fc.value==='tourist'&&!practical.has(p.category)||fc.value===p.category);
+  nearList.append(el('p',found.length+' lieu(x) du guide et du carnet. Pas de recherche en direct de stations-service.'));
+  for(const {p,km} of found.slice(0,40)){const row=el('div','','trip-nearby-item');row.append(el('strong',p.name),el('small',p.city+' · '+km.toFixed(1)+' km du tracé'),action('Insérer avant l’arrivée',guard(()=>{if(r.stops.length>=15)throw Error('15 étapes maximum.');if(!confirm('Ajouter cet arrêt avant l’arrivée ? Le tracé courant devra être recalculé.'))return;r.stops.splice(r.stops.length-1,0,{name:p.name,latitude:p.latitude,longitude:p.longitude});resetTransient();setDirty(true);draw();say('Arrêt ajouté. Ajuste son ordre puis recalcule le trajet.')})));nearList.append(row);}
+  if(found.length>40)nearList.append(el('p','40 premiers résultats ; réduis le rayon ou choisis un type.'));
+  if(!found.length)nearList.append(el('p','Aucun lieu enregistré correspondant. Ajoute une station ou un parking dans le carnet, puis actualise.'));
+ }
+ rc.onchange=fc.onchange=refreshNearby;refreshNearby();editor.append(nearby);
  r.stops.forEach((s,i)=>{const row=el('div','','trip-stop');row.append(el('strong',(i+1)+'. '+s.name),el('small',s.latitude.toFixed(5)+', '+s.longitude.toFixed(5)));for(const [label,d] of [['↑',-1],['↓',1]]){const b=action(label,guard(()=>{const j=i+d;if(j<0||j>=r.stops.length)return;[r.stops[i],r.stops[j]]=[r.stops[j],r.stops[i]];setDirty(true);draw()}));b.disabled=i+d<0||i+d>=r.stops.length;row.append(b)}row.append(action('Retirer',guard(()=>{r.stops.splice(i,1);proposals.delete(s);if(pick===s)pick=false;setDirty(true);draw()})));if(r.mode==='car')drawAccess(row,s,i);editor.append(row)});
  if(r.mode==='car'&&r.stops.length)editor.append(action('Rechercher les accès routiers',guard(async()=>{
   if(!confirm('Rechercher les routes proches des lieux sans transmettre leurs noms ? Aucun lieu ne sera déplacé.'))return;

@@ -42,3 +42,8 @@ body.map-expanded{overflow:hidden}
 .map-canvas.is-placing .maplibregl-canvas{cursor:crosshair!important}
 .map-draft-marker{display:grid;place-items:center;width:40px;height:40px;border:3px dashed #fff;border-radius:50%;background:#c78911;color:white;font-size:25px;font-weight:bold;box-shadow:0 2px 6px #0008;cursor:grab}
 .map-color-teal{background:#11666d}.map-color-blue{background:#315c9b}.map-color-green{background:#267047}.map-color-orange{background:#a14d19}.map-color-purple{background:#7555a8}.map-color-red{background:#b34837}
+.map-advanced{margin:8px 0 14px;border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.map-advanced summary{cursor:pointer;font-weight:650;color:var(--muted)}
+.map-road-sign,.public-map-pin{background:#386130!important;color:#fff!important;border:2px solid #fff!important;box-shadow:0 0 0 1px #263624,0 2px 6px #0005!important;border-radius:5px!important;padding:5px 8px!important;white-space:nowrap;min-width:0!important;min-height:0!important;font:bold 11px/1.2 system-ui,sans-serif!important;letter-spacing:.025em;text-transform:uppercase}
+.map-road-sign.large{font-size:13px!important}
+.map-road-sign:focus-visible{outline:3px solid #ffcc55;outline-offset:3px}

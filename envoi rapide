@@ -1,0 +1,9 @@
+git status
+git add .
+git commit -m "Version 0.3.1"
+git push origin main
+
+ctrl + ù pour ouvrir le terminal intégré dans VS Code.
+ctrl + c pour terminer le serveur de développement en cours d'exécution dans le terminal intégré
+
+npm.cmd run dev pour lancer le serveur de développement en powershell

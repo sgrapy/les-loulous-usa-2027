@@ -1,7 +1,7 @@
-/* v0.6.7 : cache statique du lecteur hors ligne uniquement. */
+/* v0.6.71 : cache statique du lecteur hors ligne uniquement. */
 const ROOT = new URL('./', self.location.href);
 const PREFIX = 'loulous-usa-offline:' + ROOT.pathname + ':';
-const CACHE = PREFIX + '0.6.7';
+const CACHE = PREFIX + '0.6.71';
 const OFFLINE = new URL('offline.html',ROOT).href;
 const STATIC = [OFFLINE, ...['assets/icons/app-192.png','assets/icons/app-512.png','js/offline-view.js','js/services/offline.js','js/modules/preparation/model.js','js/modules/preparation/poi.js','assets/images/maps/roadtrip-2027.webp','css/modules/offline-maps.css','js/modules/offline-maps/packs.js','js/modules/offline-maps/ui.js'].map(x=>new URL(x,ROOT).href)];
 self.addEventListener('install', event => {

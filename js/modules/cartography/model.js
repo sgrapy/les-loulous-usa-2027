@@ -27,7 +27,7 @@ export function makeRecords(plan,traveler){
 export function filterRecords(records,f={}){
  const q=normal(f.search);
  return records.filter(r=>{
-  if(f.kind&&r.kind!==f.kind)return false;
+  if(f.kind&&r.kind!==f.kind&&!(f.kind==='place'&&r.kind==='guide')&&!(f.kind==='stage'&&r.kind==='city'))return false;
   if(f.category&&r.category!==f.category)return false;
   if(f.priority&&r.priority!==f.priority)return false;
   if(f.visitStatus&&r.visit_status!==f.visitStatus)return false;
@@ -39,6 +39,6 @@ export function filterRecords(records,f={}){
  });
 }
 export const recordKey=r=>r.kind+':'+r.id;
-export const kindLabel=r=>r.kind==='destination'?'Destination publique':r.kind==='stage'?'Étape':CATEGORIES[r.category]||'Lieu';
-export const glyph=r=>r.kind==='stage'?'◆':r.kind==='destination'?'★':(customGlyph(r)||POI_GLYPHS[r.category]||'•');
+export const kindLabel=r=>r.kind==='city'?'Ville':r.kind==='guide'?'Incontournable · '+(CATEGORIES[r.category]||'Lieu'):r.kind==='destination'?'Destination publique':r.kind==='stage'?'Étape':CATEGORIES[r.category]||'Lieu';
+export const glyph=r=>r.kind==='city'?'◆':r.kind==='stage'?'◆':r.kind==='destination'?'★':(customGlyph(r)||POI_GLYPHS[r.category]||'•');
 export { CATEGORIES, PRIORITIES, STATUSES };

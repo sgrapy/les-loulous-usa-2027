@@ -1,3 +1,4 @@
+import {PUBLIC_ROUTE} from '../../components/public-route.js';
 import {matchesPlace,POI_GLYPHS,customGlyph} from '../preparation/poi.js';
 import { CATEGORIES, PRIORITIES, STATUSES } from '../preparation/model.js';
 
@@ -9,7 +10,7 @@ export const DESTINATIONS=Object.freeze([
 ].map(x=>Object.freeze({...x,kind:'destination',approximate:true,events:[]})));
 const normal=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
 const stateAliases={wa:['wa','washington'],nv:['nv','nevada'],ca:['ca','californie','california'],or:['or','oregon'],ut:['ut','utah']};
-const cities=[...DESTINATIONS,{city:'Baker City',state:'OR',latitude:44.7749,longitude:-117.8344},{city:'Elko',state:'NV',latitude:40.8324,longitude:-115.7631},{city:'Portland',state:'OR',latitude:45.5152,longitude:-122.6784},{city:'Salt Lake City',state:'UT',latitude:40.7608,longitude:-111.8910}];
+const cities=[...PUBLIC_ROUTE.map(([city,state,longitude,latitude])=>({city,state,longitude,latitude})),...DESTINATIONS,{city:'Baker City',state:'OR',latitude:44.7749,longitude:-117.8344},{city:'Elko',state:'NV',latitude:40.8324,longitude:-115.7631},{city:'Portland',state:'OR',latitude:45.5152,longitude:-122.6784},{city:'Salt Lake City',state:'UT',latitude:40.7608,longitude:-111.8910}];
 export const validPoint=x=>typeof x.latitude==='number'&&Number.isFinite(x.latitude)&&Math.abs(x.latitude)<=85.051129&&typeof x.longitude==='number'&&Number.isFinite(x.longitude)&&Math.abs(x.longitude)<=180;
 export function stagePoint(stage){
  const city=cities.find(c=>normal(c.city)===normal(stage.city)&&stateAliases[normal(c.state)]?.includes(normal(stage.state)));

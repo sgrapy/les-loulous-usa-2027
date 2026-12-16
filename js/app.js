@@ -1,3 +1,4 @@
+import {initPublicMap} from './components/public-map.js';
 import { initAppearance } from './components/appearance.js';
 import { initDestinations } from './components/destinations.js';
 import { initCountdown } from './components/countdown.js';
@@ -9,6 +10,7 @@ import * as workspace from './core/workspace.js';
 // Initialisation explicite : composants publics, navigation, puis session.
 initAppearance();
 initDestinations();
+initPublicMap();
 initCountdown();
 initPwa();
 void loadPublicSettings();

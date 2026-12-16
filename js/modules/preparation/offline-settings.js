@@ -1,3 +1,4 @@
+import {renderMapPacks} from '../offline-maps/ui.js';
 import {create} from '../../utils/dom.js';
 import {field,button,statusNode} from '../../components/account-ui.js';
 import {profile} from '../../core/session.js';
@@ -16,5 +17,5 @@ export function renderOfflineSettings(box,snapshot){
   }catch(e){status.textContent='Copie non enregistrée : '+e.message;}finally{save.disabled=false}
  });
  card.append(create('h3','','Consultation hors connexion'),create('p','','Copie locale chiffrée, en lecture seule, valable 7 jours. Choisis une phrase longue et unique, différente du mot de passe du compte. Aucun jeton ni média n’est inclus.'),create('p','hint','Sur un appareil hors ligne, une suspension distante ne peut pas retirer la copie. La déconnexion explicite efface la copie locale. Renouvelle-la avant ton départ.'),create('p','hint',readOfflineSnapshot()?'Une copie locale existe.':'Aucune copie locale.'),label,label2,save,link,button('Effacer la copie locale',()=>{clearOfflineSnapshot();status.textContent='Copie effacée.'},'btn outline'),status);
- box.append(card);
+ box.append(card);renderMapPacks(box,{download:true});
 }

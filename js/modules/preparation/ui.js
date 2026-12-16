@@ -29,7 +29,7 @@ function prefs(){try{const v=localStorage.getItem('loulous.plan.view');return Ob
 export async function renderPreparation(box,initial='planning'){
  if(!canTravel())return;
  const panel=create('section','prep-panel'),heading=create('div','module-heading');
- heading.append(text('h2','Préparation du voyage'),text('p','6–23 juillet 2027 · Planning partagé entre les voyageurs.'));
+ heading.append(text('h2','Préparation du voyage'),text('p','Juillet 2027 · Planning partagé entre les voyageurs.'));
  box.append(heading,panel);
  let snapshot=null,tab=initial,date=DAYS.includes(dateNow())?dateNow():DAYS[0],view=prefs(),busy=false,activeEditor=false;
  let query='',category='',priority='',visitStatus='',favorite='';
@@ -197,6 +197,7 @@ export async function renderPreparation(box,initial='planning'){
   const next=action('Suivant →',()=>{if(!mayNavigate())return;date=DAYS[Math.min(DAYS.length-1,DAYS.indexOf(date)+1)];draw();});
   prev.disabled=date===DAYS[0];next.disabled=date===DAYS.at(-1);
   nav.append(viewLabel,prev,action('Aujourd’hui',()=>{if(!mayNavigate())return;const today=dateNow();date=DAYS.includes(today)?today:today<DAYS[0]?DAYS[0]:DAYS.at(-1);view='day';draw();if(!DAYS.includes(today))status.textContent='Aujourd’hui est hors voyage : affichage de la journée la plus proche.';}),next,action('Ajouter une activité',()=>edit('events',null,{date}),true));
+  nav.append(action('Préremplir le voyage 2027',()=>switchTab('import')));
   content.append(nav,text('p','Heures locales à chaque destination · pas de conversion automatique de fuseau.','hint'));
   if(view==='day'){
    const dateStrip=create('div','prep-dates');DAYS.forEach(d=>dateStrip.append(dateButton(d)));content.append(dateStrip,dayBlock(date));
@@ -223,7 +224,7 @@ export async function renderPreparation(box,initial='planning'){
   const c=create('div','prep-card'),input=create('input','account-control');input.type='file';input.accept='.json,.csv';input.setAttribute('aria-label','Fichier de lieux ou planning');
   const msg=statusNode(),preview=create('div','prep-import-preview');
   let pending=null,readSequence=0;
-  const apply=action('Importer les nouvelles fiches',async()=>{if(pending){apply.disabled=true;await commit(pending.document,msg);apply.disabled=false;}},true);apply.disabled=true;
+  const apply=action('Importer les nouvelles fiches',async()=>{if(pending&&confirm('Ajouter les fiches à ton carnet partagé ? Aucune fiche existante ne sera écrasée.')){apply.disabled=true;await commit(pending.document,msg);apply.disabled=false;}},true);apply.disabled=true;
   input.onchange=async()=>{
    const seq=++readSequence;pending=null;apply.disabled=true;preview.replaceChildren();msg.textContent='';
    const file=input.files?.[0];if(!file)return;
@@ -233,10 +234,19 @@ export async function renderPreparation(box,initial='planning'){
     if(!live()||seq!==readSequence)return;
     pending=merged;const c=merged.counts;
     preview.append(text('p',c.places+' lieu(x), '+c.stages+' étape(s), '+c.events+' activité(s) à ajouter. '+c.skipped+' fiche(s) identique(s) ignorée(s).'));
+    const existing=snapshot.document;
+    const added=merged.document.stages.filter(s=>!existing.stages.some(p=>p.id===s.id));
+    if(added.length){const table=create('div','prep-import-preview');table.append(text('h4','Étapes ajoutées'));
+     for(const s of added){table.append(text('p',dateLabel(s.start_date,{day:'numeric',month:'short'})+' → '+dateLabel(s.end_date,{day:'numeric',month:'short'})+' · '+s.name));
+      if(existing.stages.some(x=>x.city&&x.city.toLowerCase()===s.city.toLowerCase()&&x.start_date<=s.end_date&&x.end_date>=s.start_date))table.append(text('p','Attention : une étape de la même ville et période existe déjà. Vérifie avant de confirmer.','prep-warning'));
+     }preview.append(table);}
     apply.disabled=c.places+c.stages+c.events===0;
    }catch(e){if(seq===readSequence)msg.textContent=planError(e);}
   };
   const actions=create('div','prep-actions');actions.append(action('Modèle JSON',()=>downloadText('modele-preparation-USA.json',JSON.stringify(jsonTemplate,null,2))),action('Modèle CSV lieux',()=>downloadText('modele-lieux-USA.csv','id;name;city;state;category;priority;address;latitude;longitude;url;notes;description;history;anecdotes;practical;opening_hours;price;visit_duration;reservation_url;source;verified_at;visit_status;favorite;marker_symbol;marker_color\n', 'text/csv;charset=utf-8')),action('Exporter mon carnet JSON',()=>{if(confirm('Le fichier exporté contient des données privées non chiffrées. Télécharger sur cet appareil personnel ?'))downloadText('carnet-USA-2027.json',JSON.stringify(snapshot.document,null,2));}));
+  const seed=create('section','prep-card');
+  seed.append(text('h3','Préremplir ton voyage'),text('p','Choisis le fichier JSON privé de ton itinéraire fourni avec la version. Vérifie l’aperçu puis confirme. Conserve ce fichier hors du dépôt public GitHub : les dates et informations détaillées doivent rester privées.'));
+  content.append(seed);
   c.append(text('h3','Importer et exporter'),text('p','JSON : lieux, étapes et activités. CSV : uniquement les lieux. Import par identifiant, aperçu avant enregistrement ; aucun écrasement automatique.','hint'),actions,input,preview,apply,msg);content.append(c);
  }
  await reload();

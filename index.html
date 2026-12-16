@@ -38,7 +38,7 @@
     <img class="hero-photo" src="./assets/images/backgrounds/route-ouest.webp" alt="Route à travers un paysage désertique de l'Ouest américain au coucher du soleil, illustration photographique générée" fetchpriority="high">
     <div class="hero-overlay"></div>
     <div class="hero-content">
-      <div class="hero-tag"><span class="star" aria-hidden="true">✦</span> 6 – 23 JUILLET 2027</div>
+      <div class="hero-tag"><span class="star" aria-hidden="true">✦</span> JUILLET 2027</div>
       <h1 id="hero-title">L'Amérique<br><em>en famille.</em></h1>
       <p id="site-intro">Un road trip dans l'Ouest américain, des grands espaces aux villes mythiques. Suis nos aventures, de la première étape aux derniers souvenirs.</p>
       <div class="hero-actions"><a class="btn cream" href="#connexion">Entrer dans l'aventure <span aria-hidden="true">→</span></a><a class="hero-secondary" href="#destinations">Découvrir les destinations <span aria-hidden="true">↓</span></a></div>
@@ -63,18 +63,15 @@
       <article class="destination coast"><span class="destination-art" aria-hidden="true">☀<i>✳</i><b>≈</b></span><div><span>CALIFORNIE</span><h3>Los Angeles</h3><p>Sunset, palmiers et cinéma.</p></div><button class="destination-button" data-destination="la" aria-label="Découvrir Los Angeles">↗</button></article>
       <article class="destination bridge"><span class="destination-art" aria-hidden="true">☁<i>╱╲</i><b>≈</b></span><div><span>CALIFORNIE</span><h3>San Francisco</h3><p>La baie et son pont légendaire.</p></div><button class="destination-button" data-destination="sf" aria-label="Découvrir San Francisco">↗</button></article>
     </div>
-    <p class="muted hint">Les destinations présentées ne constituent pas encore un itinéraire daté ou validé.</p>
+    <p class="muted hint">Les grandes destinations de notre voyage. Le programme détaillé reste réservé aux voyageurs.</p>
   </section>
   <section class="section trip" id="voyage">
     <div class="trip-copy"><p class="eyebrow">LE CARNET DE ROUTE</p><h2>Une aventure à partager.</h2><p>Un espace pour suivre le voyage au fil des jours, retrouver les photos et raconter les moments qui comptent. Le journal de bord sera accessible uniquement aux membres invités.</p><a class="text-link" href="#connexion">Accéder au carnet →</a></div>
-    <div class="map-preview" role="img" aria-label="Schéma non à l'échelle de la côte ouest des États-Unis, avec Seattle au nord, San Francisco puis Los Angeles au sud, Las Vegas à l'est de Los Angeles">
-      <span class="map-water">OCÉAN PACIFIQUE</span><span class="map-land"></span>
-      <span class="map-marker m1"><i></i>Seattle</span>
-      <span class="map-marker m2"><i></i>San Francisco</span>
-      <span class="map-marker m3"><i></i>Los Angeles</span>
-      <span class="map-marker m4"><i></i>Las Vegas</span>
-      <span class="map-north">↑ N</span><span class="map-note">Schéma indicatif · non à l'échelle</span>
-    </div>
+    <figure class="map-preview">
+      <img id="public-map-image" src="./assets/images/maps/roadtrip-2027.webp" alt="Carte géographique approximative de la boucle dans l’Ouest américain, de Seattle à Las Vegas, la Californie puis retour à Seattle par l’Oregon." loading="lazy" width="1400" height="1400">
+      <div id="public-map-canvas" hidden aria-label="Carte interactive de la boucle"></div>
+      <figcaption>Boucle prévue · liaisons indicatives entre villes, sans adresses privées. <button id="public-map-open" type="button" class="btn small outline">Afficher la carte interactive</button><span id="public-map-status" role="status"></span></figcaption>
+    </figure>
   </section>
   <section class="login-section" id="connexion" aria-labelledby="login-title">
     <div class="login-intro"><p class="eyebrow">ESPACE PRIVÉ</p><h2 id="login-title">On part ensemble ?</h2><p>Connecte-toi avec ton compte pour accéder à l'espace réservé aux proches et aux voyageurs.</p><p class="login-note">L'accès est sur invitation. Aucune inscription publique.</p></div>
@@ -111,7 +108,7 @@
 </div>
 </main>
 
-<footer class="footer"><div><strong id="site-name">Les loulous aux USA</strong><span>Road trip familial · 2027</span></div><div class="footer-links"><button type="button" class="btn small outline" id="install-app">Installer l’application</button><button type="button" class="btn small outline" id="update-app" hidden>Mettre à jour</button><a href="./offline.html">Carnet hors connexion</a><a href="./diagnostic/">Diagnostic technique</a><span>v0.6.5</span></div></footer>
+<footer class="footer"><div><strong id="site-name">Les loulous aux USA</strong><span>Road trip familial · 2027</span></div><div class="footer-links"><button type="button" class="btn small outline" id="install-app">Installer l’application</button><button type="button" class="btn small outline" id="update-app" hidden>Mettre à jour</button><a href="./offline.html">Carnet hors connexion</a><a href="./diagnostic/">Diagnostic technique</a><span>v0.6.6</span></div></footer>
 
 <dialog id="appearance" aria-labelledby="appearance-title">
   <div class="dialog-head"><h2 id="appearance-title">Personnaliser l'apparence</h2><button class="icon-btn" data-close="appearance" aria-label="Fermer">×</button></div>

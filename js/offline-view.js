@@ -1,3 +1,4 @@
+import {renderMapPacks} from './modules/offline-maps/ui.js';
 import {readOfflineSnapshot,clearOfflineSnapshot,decryptSnapshot,OFFLINE_KEY} from './services/offline.js';
 import {normalizePlan,DAYS,dateLabel,dayItems,CATEGORIES,STATUSES} from './modules/preparation/model.js';
 const $=id=>document.getElementById(id);
@@ -31,3 +32,5 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&plan)lock(
 window.addEventListener('pagehide',()=>lock());
 setInterval(()=>{if(plan&&Date.now()>=expiry){clearOfflineSnapshot();lock('Copie expirée.')}},1000);
 if(!readOfflineSnapshot())$('status').textContent='Aucune copie locale disponible.';
+
+renderMapPacks(document.getElementById('map-packs'));

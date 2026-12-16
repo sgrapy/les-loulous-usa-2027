@@ -30,95 +30,13 @@
 }
 
 .map-preview {
-  position:relative;
-  overflow:hidden;
-  background:var(--map-water);
-  min-height:260px;
-  isolation:isolate;
-  color:var(--ink)
+  margin:0; display:flex; flex-direction:column; justify-content:center;
+  background:#e9e9dc; min-width:0; overflow:hidden;
 }
+.map-preview img {display:block;width:100%;height:auto;object-fit:contain}
+.map-preview figcaption {color:#465a58;background:#e9e9dc;padding:9px 14px;font-size:12px}
 
-.map-land {
-  position:absolute;
-  inset:0;
-  z-index:-1;
-  background:var(--map-land);
-  clip-path:polygon(43% 0,100% 0,100% 100%,69% 100%,61% 83%,49% 73%,43% 60%,35% 49%,36% 35%,31% 22%,36% 7%);
-  opacity:.85
-}
-
-.map-preview::after {
-  content:'';
-  position:absolute;
-  inset:0;
-  z-index:-1;
-  background:repeating-linear-gradient(0deg,transparent 0 35px,#56615514 35px 36px),repeating-linear-gradient(90deg,transparent 0 35px,#56615514 35px 36px)
-}
-
-.map-water {
-  position:absolute;
-  left:3%;
-  top:46%;
-  font:italic 11px var(--serif);
-  letter-spacing:.08em;
-  opacity:.65
-}
-
-.map-marker {
-  position:absolute;
-  display:flex;
-  align-items:center;
-  gap:6px;
-  font-size:12px;
-  font-weight:750;
-  white-space:nowrap
-}
-
-.map-marker i {
-  width:11px;
-  height:11px;
-  display:block;
-  background:var(--accent);
-  border:2px solid var(--surface);
-  border-radius:50%;
-  box-shadow:0 0 0 1px var(--accent)
-}
-
-.m1 {
-  top:16%;
-  left:44%
-}
-
-.m2 {
-  top:47%;
-  left:40%
-}
-
-.m3 {
-  top:76%;
-  left:52%
-}
-
-.m4 {
-  top:62%;
-  left:73%
-}
-
-.map-north {
-  position:absolute;
-  right:17px;
-  top:12px;
-  font-weight:800;
-  font-size:12px
-}
-
-.map-note {
-  position:absolute;
-  bottom:10px;
-  left:14px;
-  font-size:10px;
-  color:var(--ink);
-  background:var(--surface);
-  padding:3px 8px;
-  border-radius:5px
-}
+#public-map-canvas{height:clamp(340px,46vw,620px);width:100%;position:relative}
+.public-map-pin{background:#fff;color:#203e40;font-size:10px;font-weight:700;border:1px solid #216e70;border-radius:4px;padding:2px 4px;box-shadow:0 1px 3px #0003}
+.map-preview figcaption .btn{display:block;margin-top:8px;color:#203e40;border-color:#799295}
+#public-map-status{display:block;margin-top:4px}

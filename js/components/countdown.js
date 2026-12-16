@@ -9,7 +9,7 @@ function countdown(){
   if(now>=target){
     $('clock').hidden=true;
     $('count-title').textContent=now<end?'Le voyage a commencé !':'Les souvenirs restent.';
-    $('count-detail').textContent=now<end?'Du 6 au 23 juillet 2027':'Road trip USA · juillet 2027';
+    $('count-detail').textContent=now<end?'Road trip USA · juillet 2027':'Road trip USA · juillet 2027';
   } else {
     $('clock').hidden=false;
     $('count-title').textContent='La route nous attend.';

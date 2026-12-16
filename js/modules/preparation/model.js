@@ -1,5 +1,5 @@
 import {ALL_CATEGORIES,POI_DEFAULTS,POI_LIMITS,VISIT_STATUSES,MARKER_SYMBOLS,MARKER_COLORS,isDate} from './poi.js';
-export const DAYS=Array.from({length:18},(_,i)=>'2027-07-'+String(i+6).padStart(2,'0'));
+export const DAYS=Array.from({length:26},(_,i)=>'2027-07-'+String(i+6).padStart(2,'0'));
 export const CATEGORIES=ALL_CATEGORIES;
 export const PRIORITIES={incontournable:'Incontournable',souhaite:'Souhaité',optionnel:'Optionnel'};
 export const STATUSES={a_confirmer:'À confirmer',prevu:'Prévu',fait:'Fait',annule:'Annulé'};
@@ -34,7 +34,7 @@ export function normalizeRecord(kind,raw){
   if(!Object.hasOwn(VISIT_STATUSES,r.visit_status)||!['oui','non'].includes(r.favorite)||!Object.hasOwn(MARKER_SYMBOLS,r.marker_symbol)||!Object.hasOwn(MARKER_COLORS,r.marker_color))error('Statut, favori ou marqueur invalide.');
   if(r.verified_at&&!isDate(r.verified_at))error('Date de vérification invalide.');
  }else if(kind==='stages'){
-  if(!DAYS.includes(r.start_date)||!DAYS.includes(r.end_date)||r.start_date>r.end_date)error('Dates d’étape invalides (6–23 juillet 2027).');
+  if(!DAYS.includes(r.start_date)||!DAYS.includes(r.end_date)||r.start_date>r.end_date)error('Dates d’étape invalides (6–31 juillet 2027).');
  }else{
   if(!DAYS.includes(r.date)||!Object.hasOwn(CATEGORIES,r.category)||!Object.hasOwn(STATUSES,r.status))error('Date, catégorie ou statut invalide.');
   const time=/^([01][0-9]|2[0-3]):[0-5][0-9]$/;

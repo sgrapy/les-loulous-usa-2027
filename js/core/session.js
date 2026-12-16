@@ -1,3 +1,4 @@
+import {disposePublicMap} from '../components/public-map.js';
 import {clearVaults,hasVault} from '../modules/gps/vault.js';
 import {clearOfflineSnapshot} from '../services/offline.js';
 import { Auth } from '../services/auth.js';
@@ -41,7 +42,7 @@ async function loadProfile(){
   if(stamp!==generation||session?.id!==uid)return;
   acceptSettings(config);
  }catch{if(stamp!==generation)return;}
- incoming='';workspace.showMember();
+ incoming='';disposePublicMap();workspace.showMember();
 }
 async function login(email,password,persist){
  const stamp=++generation;

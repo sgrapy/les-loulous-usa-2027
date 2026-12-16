@@ -75,7 +75,7 @@ function renderWorkspace(){
   if(activeSpace==='traveler'&&activeModule==='gps'){renderGPS(box);return}
   if(activeSpace==='traveler'&&activeModule==='trips'){renderTrips(box);return}
   if(activeModule==='map'&&['visitor','traveler'].includes(activeSpace)){renderMap(box,activeSpace,openModule);return}
-  if(activeSpace==='traveler'&&['planning','visits'].includes(activeModule)){renderPreparation(box,activeModule==='visits'?'places':'planning');return}
+  if(activeSpace==='traveler'&&['planning','visits','stays','flights'].includes(activeModule)){renderPreparation(box,activeModule==='visits'?'places':activeModule);return}
   if(activeModule==='profile'){renderProfile(box, renderWorkspace);return}
   if(activeModule==='members'){renderMembers(box, renderWorkspace);return}
   if(activeModule==='invites'){renderInvites(box);return}

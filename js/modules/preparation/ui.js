@@ -1,3 +1,5 @@
+import {isDayMeta,isDayTask,isProgramEvent} from './daily.js';
+import {renderDailyImport} from './daily-ui.js';
 import {addPOIFields,appendPOIDetails} from './poi-ui.js';
 import {VISIT_STATUSES,matchesPlace} from './poi.js';
 import {create} from '../../utils/dom.js';
@@ -37,7 +39,8 @@ export async function renderPreparation(box,initial='planning'){
  const reloadButton=action('Actualiser',()=>reload(true));
  const head=create('div','prep-top');head.append(status,reloadButton);
  panel.append(head,content,editBox);
- const live=()=>panel.isConnected&&canTravel();
+ const userId=profile?.id;
+ const live=()=>panel.isConnected&&canTravel()&&profile?.id===userId;
  async function reload(ask=false){
   if(busy||!live())return;
   if(ask&&activeEditor&&!confirm('Abandonner la modification non enregistrée ?'))return;
@@ -66,11 +69,13 @@ export async function renderPreparation(box,initial='planning'){
   if(!snapshot||!live())return;
   content.replaceChildren();editBox.replaceChildren();activeEditor=false;
   const tabs=create('div','prep-tabs');
-  for(const [id,title] of [['planning','Planning'],['stages','Étapes'],['places','Lieux'],['import','Import / export'],['offline','Hors connexion']]){
+  for(const [id,title] of [['planning','Planning'],['daily','Fiches journalières'],['stays','Hébergements'],['flights','Vols'],['stages','Étapes'],['places','Lieux'],['import','Import / export'],['offline','Hors connexion']]){
    const b=action(title,()=>switchTab(id),tab===id);b.setAttribute('aria-pressed',String(tab===id));tabs.append(b);
   }
   content.append(tabs);
   if(tab==='planning')drawPlanning();
+  else if(tab==='daily')renderDailyImport(content,{date,snapshot:()=>snapshot,live:()=>live()&&tab==='daily',commit:async(doc,msg,first,revision)=>{if(!snapshot||snapshot.revision!==revision){msg.textContent='Le carnet a changé. Prévisualise à nouveau.';return false;}date=first;view='day';tab='planning';const ok=await commit(doc,msg);if(!ok)tab='daily';return ok;}});
+  else if(tab==='stays'||tab==='flights')drawLogistics(tab);
   else if(tab==='places')drawPlaces();
   else if(tab==='stages')drawStages();
   else if(tab==='import')drawImport();
@@ -98,7 +103,7 @@ export async function renderPreparation(box,initial='planning'){
    input('name','Nom de l’étape',{required:true,maxLength:120});input('city','Ville',{maxLength:120});input('state','État / région',{maxLength:120});
    for(const [k,l] of [['start_date','Premier jour'],['end_date','Dernier jour']])input(k,l,{type:'date',required:true,min:DAYS[0],max:DAYS.at(-1)});
   }else{
-   input('title','Titre de l’activité',{required:true,maxLength:120});input('date','Date',{type:'date',required:true,min:DAYS[0],max:DAYS.at(-1)});
+   input('title','Titre de l’activité',{required:true,maxLength:120});input('date','Date',{type:'date',required:true,min:DAYS[0],max:DAYS.at(-1),disabled:record&&(isDayMeta(record)||isDayTask(record))});
    input('start','Début (heure locale)',{type:'time'});input('end','Fin (heure locale)',{type:'time'});
    select('category','Catégorie',choices(CATEGORIES));select('status','Statut',choices(STATUSES));
    select('place_id','Lieu associé',[['','Aucun'],...snapshot.document.places.map(p=>[p.id,p.name+' · '+p.city])]);
@@ -171,7 +176,7 @@ export async function renderPreparation(box,initial='planning'){
   if(!list.children.length)list.append(text('p','Aucune étape enregistrée.','hint'));content.append(list);
  }
  function dateButton(d,showCount=true){
-  const n=dayItems(snapshot.document,d).length,b=action(dateLabel(d,{weekday:'short',day:'numeric'})+(showCount?' · '+n:''),()=>{if(!mayNavigate())return;date=d;view='day';draw();},d===date);
+  const n=dayItems(snapshot.document,d).filter(isProgramEvent).length,b=action(dateLabel(d,{weekday:'short',day:'numeric'})+(showCount?' · '+n:''),()=>{if(!mayNavigate())return;date=d;view='day';draw();},d===date);
   return b;
  }
  function eventCard(e,conflicts){
@@ -180,13 +185,30 @@ export async function renderPreparation(box,initial='planning'){
   if(place||stage)c.append(text('p',[place?.name,stage?.name].filter(Boolean).join(' · ')));
   if(conflicts.has(e.id))c.append(text('p','Chevauchement horaire','prep-warning'));
   if(e.notes)c.append(text('p',e.notes,'prep-notes'));
-  const row=controls('events',e);if(place){const map=mapLink(place);if(map)row.append(map);}c.append(row);return c;
+  const row=controls('events',e);if(e.status!=='annule')row.append(action(e.status==='fait'?'Rétablir comme prévu':'Marquer comme réalisée',()=>toggleDone(e)));if(place){const map=mapLink(place);if(map)row.append(map);}c.append(row);return c;
+ }
+ async function toggleDone(e){if(busy||!mayNavigate())return false;const doc=structuredClone(snapshot.document),row=doc.events.find(x=>x.id===e.id);if(!row)return false;row.status=row.status==='fait'?(isDayTask(row)?'a_confirmer':'prevu'):'fait';return commit(doc);}
+ function drawLogistics(kind){
+  const lodging=kind==='stays',category=lodging?'hebergement':'aeroport',suffix=lodging?'-lodging':'-flight';
+  content.append(text('h3',lodging?'Hébergements du voyage':'Vols et aéroports'),text('p','Informations privées importées depuis les fiches journalières. Aucun billet ni réservation n’est généré.','hint'),action('Importer une fiche journalière',()=>switchTab('daily'),true));
+  const rows=snapshot.document.events.filter(e=>isDayMeta(e)&&e.id.endsWith(suffix)).sort((a,b)=>a.date.localeCompare(b.date));
+  for(const e of rows){const c=create('article','prep-card');c.append(text('h3',dateLabel(e.date)),text('p',e.notes,'prep-notes'),controls('events',e),action('Voir la journée',()=>{if(!mayNavigate())return;date=e.date;view='day';tab='planning';draw();}));content.append(c);}
+  const locations=snapshot.document.places.filter(p=>p.category===category);for(const p of locations){const c=create('article','prep-card');c.append(text('h3',p.name),text('p',[p.city,p.address].filter(Boolean).join(' · ')),controls('places',p));content.append(c);}
+  if(!rows.length&&!locations.length)content.append(text('p','Aucune information enregistrée pour le moment.','hint'));
  }
  function dayBlock(d,full=true){
-  const events=dayItems(snapshot.document,d),conflicts=overlaps(events),block=create('section','prep-day');
+  const items=dayItems(snapshot.document,d),events=items.filter(isProgramEvent),meta=items.filter(isDayMeta),tasks=items.filter(isDayTask),conflicts=overlaps(events),block=create('section','prep-day');
+
   const head=create('div','prep-day-head');head.append(text('h3',dateLabel(d)),action('+ Activité',()=>edit('events',null,{date:d}),true));block.append(head);
   const stages=snapshot.document.stages.filter(s=>d>=s.start_date&&d<=s.end_date);if(stages.length)block.append(text('p',stages.map(s=>s.name).join(' · '),'hint'));
-  if(full){for(const e of events)block.append(eventCard(e,conflicts));}
+  if(full){
+   const title=meta.find(x=>x.id.endsWith('-title'));
+   if(title){const hero=create('div','daily-heading');hero.append(text('h3',title.title),controls('events',title));block.append(hero);}
+   const info=meta.filter(e=>!e.id.endsWith('-title'));if(info.length){const grid=create('div','daily-grid');for(const e of info){const c=create('article','prep-card daily-info');c.append(text('h4',e.title),text('p',e.notes,'prep-notes'),controls('events',e));grid.append(c);}block.append(grid);}
+   if(tasks.length){const checklist=create('section','prep-card daily-checklist');checklist.append(text('h3','À préparer · '+tasks.filter(x=>x.status==='fait').length+'/'+tasks.length));for(const e of tasks){const line=create('div','daily-task');const [l,check]=field(e.title,'input',{type:'checkbox',checked:e.status==='fait'});check.onchange=async()=>{check.disabled=true;const ok=await toggleDone(e);if(!ok)check.checked=e.status==='fait';check.disabled=false;};line.append(l);if(e.notes)line.append(text('p',e.notes,'hint'));line.append(controls('events',e));checklist.append(line);}block.append(checklist);}
+   if(events.length)block.append(text('h3','Programme'));
+   for(const e of events)block.append(eventCard(e,conflicts));
+  }
   else {for(const e of events)block.append(text('p',(e.start?e.start+' · ':'')+e.title+(e.status==='annule'?' (annulé)':'')));}
   if(!events.length)block.append(text('p','Aucune activité prévue.','hint'));return block;
  }
@@ -197,7 +219,7 @@ export async function renderPreparation(box,initial='planning'){
   const next=action('Suivant →',()=>{if(!mayNavigate())return;date=DAYS[Math.min(DAYS.length-1,DAYS.indexOf(date)+1)];draw();});
   prev.disabled=date===DAYS[0];next.disabled=date===DAYS.at(-1);
   nav.append(viewLabel,prev,action('Aujourd’hui',()=>{if(!mayNavigate())return;const today=dateNow();date=DAYS.includes(today)?today:today<DAYS[0]?DAYS[0]:DAYS.at(-1);view='day';draw();if(!DAYS.includes(today))status.textContent='Aujourd’hui est hors voyage : affichage de la journée la plus proche.';}),next,action('Ajouter une activité',()=>edit('events',null,{date}),true));
-  nav.append(action('Préremplir le voyage 2027',()=>switchTab('import')));
+  nav.append(action('Importer une fiche journalière',()=>switchTab('daily'),true),action('Préremplir le voyage 2027',()=>switchTab('import')));
   content.append(nav,text('p','Heures locales à chaque destination · pas de conversion automatique de fuseau.','hint'));
   if(view==='day'){
    const dateStrip=create('div','prep-dates');DAYS.forEach(d=>dateStrip.append(dateButton(d)));content.append(dateStrip,dayBlock(date));
@@ -213,7 +235,7 @@ export async function renderPreparation(box,initial='planning'){
   }else if(view==='summary'){
    const table=create('table','prep-table'),h=create('thead',''),hr=create('tr','');
    for(const label of ['Journée','Étapes','Activités','Durée renseignée'])hr.append(text('th',label));h.append(hr);table.append(h);const body=create('tbody','');
-   for(const d of DAYS){const ev=dayItems(snapshot.document,d).filter(e=>e.status!=='annule'),r=create('tr',''),cell=create('td','');cell.append(dateButton(d,false));r.append(cell,text('td',snapshot.document.stages.filter(s=>d>=s.start_date&&d<=s.end_date).map(s=>s.name).join(', ')||'—'),text('td',String(ev.length)),text('td',minutes(ev.reduce((n,e)=>n+(duration(e)||0),0))));body.append(r);}
+   for(const d of DAYS){const ev=dayItems(snapshot.document,d).filter(e=>isProgramEvent(e)&&e.status!=='annule'),r=create('tr',''),cell=create('td','');cell.append(dateButton(d,false));r.append(cell,text('td',snapshot.document.stages.filter(s=>d>=s.start_date&&d<=s.end_date).map(s=>s.name).join(', ')||'—'),text('td',String(ev.length)),text('td',minutes(ev.reduce((n,e)=>n+(duration(e)||0),0))));body.append(r);}
    table.append(body);const wrap=create('div','prep-table-wrap');wrap.append(table);content.append(wrap);
   }else{
    const list=create('div',view==='timeline'?'prep-timeline':'prep-list');

@@ -9,7 +9,11 @@ function lock(message='Copie verrouillée.'){generation++;plan=null;expiry=0;$('
 function day(){if(!plan)return;if(Date.now()>=expiry){clearOfflineSnapshot();lock('Copie expirée.');return}
  const d=$('date').value;const items=dayItems(plan,d);$('day').replaceChildren(node('h2',dateLabel(d)));
  for(const s of plan.stages.filter(s=>d>=s.start_date&&d<=s.end_date))$('day').append(node('p','Étape : '+s.name));
- for(const e of items)$('day').append(card(e.title,[[e.start,e.end].filter(Boolean).join(' – '),CATEGORIES[e.category]+' · '+STATUSES[e.status],plan.places.find(p=>p.id===e.place_id)?.name,e.notes]));
+ const meta=items.filter(e=>e.id.startsWith('daymeta-')),tasks=items.filter(e=>e.id.startsWith('daytask-')),program=items.filter(e=>!e.id.startsWith('daymeta-')&&!e.id.startsWith('daytask-'));
+ for(const e of meta.sort((a,b)=>Number(b.id.endsWith('-title'))-Number(a.id.endsWith('-title'))))$('day').append(card(e.title,[e.notes]));
+ if(tasks.length){$('day').append(node('h3','À préparer · '+tasks.filter(e=>e.status==='fait').length+'/'+tasks.length));for(const e of tasks)$('day').append(card((e.status==='fait'?'✓ ':'□ ')+e.title,[e.notes]));}
+ if(program.length)$('day').append(node('h3','Programme'));
+ for(const e of program)$('day').append(card(e.title,[[e.start,e.end].filter(Boolean).join(' – '),CATEGORIES[e.category]+' · '+STATUSES[e.status],plan.places.find(p=>p.id===e.place_id)?.name,e.notes]));
  if(!items.length)$('day').append(node('p','Aucune activité prévue.'));
 }
 for(const d of DAYS){const o=node('option',dateLabel(d));o.value=d;$('date').append(o);}

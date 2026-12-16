@@ -3,7 +3,7 @@ export const modules = {
     ['home','⌂','Accueil','Les nouvelles du voyage et les derniers souvenirs.'],
     ['journal','✎','Journal de bord','Articles, anecdotes et bilans des journées.'],
     ['photos','▧','Photos','Albums, galerie et meilleurs souvenirs.'],
-    ['map','⌖','Carte','Étapes et itinéraire publiés.'],
+    ['map','⌖','Carte','Destinations publiques du voyage.'],
     ['stats','▥','Statistiques','Le voyage en chiffres.'],
     ['interactions','♡','Interactions','Commentaires, réactions et sondages.'],
     ['profile','◎','Mon profil','Prénom, nom et avatar.']
@@ -17,7 +17,7 @@ export const modules = {
     ['visits','⌖','Bibliothèque de lieux','Lieux à découvrir, visites et coups de cœur.'],
     ['journal','✎','Publications','Préparation des articles et des souvenirs.'],
     ['photos','▧','Photos','Import, albums et gestion des médias.'],
-    ['map','⌖','Carte','Lieux pratiques et étapes.'],
+    ['map','⌖','Carte','Carte interactive des lieux et étapes du carnet.'],
     ['stats','▥','Statistiques','Compteurs, records et distances.'],
     ['games','☆','Jeux','Bingo, plaques et défis du voyage.'],
     ['notes','≡','Notes privées','Notes générales, personnelles ou par étape.'],

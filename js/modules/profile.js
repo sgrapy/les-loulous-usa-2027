@@ -1,3 +1,4 @@
+import {renderMapPrefs} from './cartography/preferences.js';
 import { Auth } from '../services/auth.js';
 import { $, create } from '../utils/dom.js';
 import { readable } from '../utils/errors.js';
@@ -15,5 +16,6 @@ export function renderProfile(box, renderWorkspace){
  f.append(firstL,lastL,avatarL,save,status);card.append(f);
  f.onsubmit=async e=>{e.preventDefault();save.disabled=true;try{const p=await Auth.rpc('loulous_update_profile',{p_first:first.value,p_last:last.value,p_avatar:avatar.value});if(!session||p.id!==session.id)return;setProfile(p);renderWorkspace();$('access-notice').textContent='Profil enregistré.'}catch(err){status.textContent=readable(err)}finally{save.disabled=false}};
  const actions=create('div','account-actions');actions.append(button('Déconnecter tous mes appareils',()=>{if(confirm('Fermer toutes tes sessions de connexion ?'))logout('global')},'btn outline'));
+ renderMapPrefs(card,profile.id);
  card.append(actions,create('p','hint','La révocation invalide le renouvellement des sessions ; les jetons déjà émis expirent selon la configuration Supabase. Les véritables photos de profil seront ajoutées au module médias.'));
 }

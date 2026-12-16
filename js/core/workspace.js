@@ -1,3 +1,4 @@
+import {renderPreparation} from '../modules/preparation/ui.js';
 import { $, create } from '../utils/dom.js';
 import { profile } from './session.js';
 import { ROLE_LABEL, allowedSpace, canInvite } from './permissions.js';
@@ -61,6 +62,7 @@ function renderWorkspace(){
     if(activeModule==='modules'){renderModuleSettings(box,renderWorkspace);return}
     if(activeModule==='services'){renderServices(box);return}
   }
+  if(activeSpace==='traveler'&&['planning','visits'].includes(activeModule)){renderPreparation(box,activeModule==='visits'?'places':'planning');return}
   if(activeModule==='profile'){renderProfile(box, renderWorkspace);return}
   if(activeModule==='members'){renderMembers(box, renderWorkspace);return}
   if(activeModule==='invites'){renderInvites(box);return}

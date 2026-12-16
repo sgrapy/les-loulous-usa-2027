@@ -1,3 +1,4 @@
+import {clearOfflineSnapshot} from '../services/offline.js';
 import { Auth } from '../services/auth.js';
 import { $ } from '../utils/dom.js';
 import { readable } from '../utils/errors.js';
@@ -18,6 +19,7 @@ function publicScreen(notice=''){
  $('login-form').hidden=false;$('pending-membership').hidden=true;workspace.closeMenu();message(notice);
 }
 function pendingScreen(){
+ clearOfflineSnapshot();
  publicScreen();$('login-form').hidden=true;$('pending-membership').hidden=false;$('logout').hidden=false;
  $('pending-title').textContent=profile&&!profile.active?'Compte suspendu':'Compte authentifié, accès non accordé';
  $('pending-text').textContent=profile&&!profile.active?'Contacte un super-administrateur. Une invitation ne peut pas réactiver ton compte.':'Saisis ton code d’invitation ou demande l’accès à un administrateur.';
@@ -31,6 +33,7 @@ async function loadProfile(){
  profile=Array.isArray(rows)&&rows.length===1&&rows[0].id===uid?rows[0]:null;
  if(profile&&(!Object.hasOwn(ROLE_LABEL,profile.role)||typeof profile.active!=='boolean'))throw new Error('INVALID_PROFILE');
  if(!profile?.active){pendingScreen();return}
+ if(profile.role==='visitor')clearOfflineSnapshot();
  try {
   const config=await fetchMemberSettings();
   if(stamp!==generation||session?.id!==uid)return;
@@ -46,7 +49,7 @@ async function login(email,password,persist){
  await loadProfile();
 }
 export async function logout(scope='local'){
- generation++;session=null;profile=null;incoming='';publicScreen('Tu es déconnecté.');location.hash='connexion';
+ clearOfflineSnapshot();generation++;session=null;profile=null;incoming='';publicScreen('Tu es déconnecté.');location.hash='connexion';
  try{await Auth.signOut(scope)}catch{message('Session locale fermée ; révocation distante non confirmée.');}
 }
 async function refreshAccess(){
@@ -62,6 +65,7 @@ async function refreshAccess(){
   const changed=JSON.stringify(next)!==JSON.stringify(profile);
   if(changed){
    profile=next;
+   if(profile?.role==='visitor')clearOfflineSnapshot();
    if(!profile?.active||!Object.hasOwn(ROLE_LABEL,profile.role))pendingScreen();
    else{workspace.onAccessChanged()}
   }
@@ -116,7 +120,7 @@ export function initSession(workspaceApi) {
   };
   setInterval(()=>{if(!document.hidden)refreshAccess()},60000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshAccess()});
-  window.addEventListener('storage',e=>{if(e.key==='loulous.session.v3'&&Auth.remembered&&e.newValue===null&&session){generation++;Auth.clear();session=null;profile=null;publicScreen('Session terminée sur cet appareil.')}});
+  window.addEventListener('storage',e=>{if(e.key==='loulous.session.v3'&&Auth.remembered&&e.newValue===null&&session){clearOfflineSnapshot();generation++;Auth.clear();session=null;profile=null;publicScreen('Session terminée sur cet appareil.')}});
   window.addEventListener('offline',()=>{
     if(session||signInPending||Auth.active){
       generation++;Auth.clear();session=null;profile=null;incoming='';

@@ -10,11 +10,11 @@ export const modules = {
   ],
   traveler: [
     ['home','⌂','Tableau de bord','Programme du jour et raccourcis personnels.'],
-    ['planning','▦','Planning','Journées, visites et calendrier.'],
+    ['planning','▦','Préparation et planning','Journées, étapes, calendrier et imports.'],
     ['trips','↔','Trajets','Itinéraires, départs, arrivées et suivi de conduite.'],
     ['flights','✈','Vols','Informations utiles aux voyageurs.'],
     ['stays','▤','Hébergements','Étapes et informations pratiques.'],
-    ['visits','⌖','Activités','Lieux à découvrir, visites et coups de cœur.'],
+    ['visits','⌖','Bibliothèque de lieux','Lieux à découvrir, visites et coups de cœur.'],
     ['journal','✎','Publications','Préparation des articles et des souvenirs.'],
     ['photos','▧','Photos','Import, albums et gestion des médias.'],
     ['map','⌖','Carte','Lieux pratiques et étapes.'],

@@ -1,21 +1,9 @@
 <!doctype html>
-<html lang="fr">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#183c3b">
-<title>Les loulous aux USA — Hors connexion</title>
-<link rel="icon" href="./assets/icons/app-192.png">
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#15373a"><title>Les loulous · Carnet hors connexion</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#f3efe6;color:#183c3b;display:grid;place-items:center;padding:24px;font:16px/1.6 system-ui,sans-serif}
-main{width:min(100%,520px);border:1px solid #d9d8ca;background:#fffdf8;padding:32px;border-radius:20px}
-img{width:80px;height:80px;border-radius:12px}h1{font-size:clamp(28px,6vw,42px);line-height:1.15}p{color:#465a55}
-a{display:inline-block;background:#183c3b;color:white;padding:12px 18px;font-weight:700;border-radius:8px;text-decoration:none}
-@media(prefers-color-scheme:dark){body{background:#102b2b;color:#f6ead9}main{background:#193b3b;border-color:#42635d}p{color:#c6d6d1}a{background:#f6ead9;color:#183c3b}}
-</style>
-</head><body><main>
-<img src="./assets/icons/app-192.png" alt="">
-<p>Les loulous aux USA · 2027</p>
-<h1>Pas de connexion.</h1>
-<p>Le carnet privé et les photos ne sont pas encore disponibles sans Internet. Le cache hors connexion de l’application ne contient aucune donnée personnelle.</p>
-<a href="./">Réessayer la connexion</a>
-</main></body></html>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f7;color:#15373a;font:16px/1.5 system-ui,sans-serif}header{background:#15373a;color:white;padding:2rem max(1.2rem,calc((100% - 760px)/2))}h1{font-size:clamp(1.5rem,5vw,2.4rem);margin:.3rem 0}main{max-width:760px;margin:auto;padding:1.2rem}section,article{background:white;border:1px solid #d5dddd;border-radius:12px;padding:1rem;margin-bottom:1rem}button,input,select{font:inherit;padding:.65rem;border:1px solid #799295;border-radius:7px;max-width:100%}button{background:#155c61;color:white;cursor:pointer}input{width:100%;margin:.5rem 0}a{color:#155c61}p{overflow-wrap:anywhere}button+button{margin-left:.5rem}h2,h3{margin:.5rem 0}#status{font-weight:600}[hidden]{display:none!important}.muted{color:#53696a}
+</style></head><body><header><small>LES LOULOUS AUX USA · 2027</small><h1>Carnet hors connexion</h1><p>Consultation locale · lecture seule · v0.5.0</p></header><main>
+<section id="unlock"><p>Sur ton appareil personnel, ouvre une copie créée à l’avance dans l’espace Préparation. Une connexion est nécessaire pour créer ou renouveler cette copie.</p><form id="unlock-form"><label>Phrase secrète locale<input id="phrase" type="password" maxlength="256" required autocomplete="off"></label><button>Déverrouiller</button></form></section>
+<p id="status" role="status"></p><section id="viewer" hidden><div id="info"></div><label>Journée <select id="date"></select></label><div id="day"></div><h2>Étapes</h2><div id="stages"></div><h2>Lieux</h2><div id="places"></div><button id="lock">Verrouiller</button></section>
+<section><button id="erase" type="button">Effacer la copie locale</button><p><a href="./index.html">Revenir au site et se reconnecter</a></p><p class="muted">Les photos et les fonctions de modification ne sont pas disponibles ici. Une copie hors ligne n’est pas synchronisée automatiquement.</p></section>
+</main><script type="module" src="./js/offline-view.js"></script></body></html>

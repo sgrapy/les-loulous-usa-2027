@@ -5,7 +5,10 @@ import {profile} from '../../core/session.js';
 import {loadPlan} from '../../services/plan.js';
 import {DAYS,dateLabel} from '../preparation/model.js';
 import {MODES,newRoute,normalize,coord,routeCoord,point,distance,accessData,normalizeProposals,fromDay,stats,resultFromLine} from './model.js';
-import {parseTrace,exportTrace} from './formats.js';
+import {exportTrace} from './formats.js';
+import {mapsImporter} from './maps-ui.js';
+import {calculateByLegs} from './long-route.js';
+import {readDraftBundle,mergeDrafts,pendingUSARoutes,calculateBatch} from './bundle.js';
 import {makeTripMap} from './map.js';
 import {makeVisualPanel} from './visual-ui.js';
 let dispose=null;
@@ -14,7 +17,7 @@ const action=(t,f)=>button(t,f,'btn outline');
 const el=(tag,t,cls='')=>create(tag,cls,t);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const time=n=>Math.floor(n/60)+' h '+String(n%60).padStart(2,'0');
-const error=e=>e.status===404?'Migration SQL v0.6.2 ou fonction route-calculate non installée.':({ORS_NOT_CONFIGURED:'Clé ORS_API_KEY absente dans Supabase.',ROUTE_LIMIT:'Quota quotidien ou délai entre calculs atteint. Réessaie dans quelques secondes ou demain.',ROUTE_CONFLICT:'Conflit de révision : recharge avant de ressaisir.',ORS_NO_ROUTE:'Aucun trajet entre les points accessibles. Vérifie les accès et les options.',ORS_KEY_REJECTED:'Clé ORS non acceptée par le fournisseur.',ORS_TIMEOUT:'Le fournisseur n’a pas répondu dans le délai. Réessaie plus tard.',ORS_INVALID_RESPONSE:'Réponse du fournisseur incorrecte.',ORS_FAILED:'Le fournisseur n’a pas pu calculer ce trajet. Vérifie les étapes et désactive les alternatives si nécessaire.',ACCESS_DENIED:'Accès refusé.'}[e.code]||e.message||'Erreur réseau.');
+const error=e=>e.status===404?'Migration SQL v0.6.2 ou fonction route-calculate non installée.':({ORS_NOT_CONFIGURED:'Clé ORS_API_KEY absente dans Supabase.',ROUTE_LIMIT:'Quota quotidien ou délai entre calculs atteint. Réessaie dans quelques secondes ou demain.',ROUTE_CONFLICT:'Conflit de révision : recharge avant de ressaisir.',ORS_NO_ROUTE:'Aucun trajet entre les points accessibles. Vérifie les accès et les options.',ORS_KEY_REJECTED:'Clé ORS non acceptée par le fournisseur.',ORS_TIMEOUT:'Le fournisseur n’a pas répondu dans le délai. Réessaie plus tard.',ORS_INVALID_RESPONSE:'Réponse du fournisseur incorrecte.',ORS_FAILED:'Le fournisseur n’a pas pu calculer ce trajet. Vérifie les étapes, désactive les alternatives ou calcule par tronçons.',ACCESS_DENIED:'Accès refusé.'}[e.code]||e.message||'Erreur réseau.');
 export async function renderTrips(box){
  disposeTrips();let closed=false,map=null,doc=null,revision=0,plan=null,r=null,dirty=false,busy=false,pick=false,proposals=new Map(),walkPreview=null;
  const uid=profile?.id;const live=()=>!closed&&box.isConnected&&profile?.active&&profile?.id===uid&&['administrator','super_admin'].includes(profile.role);
@@ -46,12 +49,47 @@ export async function renderTrips(box){
  const [routeLabel,routeSel]=selectField('Itinéraires enregistrés',[['','Brouillon'],...doc.routes.map(x=>[x.id,x.date.slice(5)+' · '+x.name+(x.result?' · '+(x.result.distance_m/1000).toFixed(1)+' km':'')])],doc.routes.some(x=>x.id===r.id)?r.id:'');
  routeSel.onchange=()=>{if(busy||!mayLeave()){routeSel.value=doc.routes.some(x=>x.id===r.id)?r.id:'';return}r=clone(doc.routes.find(x=>x.id===routeSel.value)||newRoute());resetTransient();dirty=false;draw()};
  list.append(routeLabel,action('Nouveau',guard(()=>{if(mayLeave()){r=newRoute();resetTransient();dirty=false;draw()}})),action('Dupliquer en variante',guard(()=>{r={...clone(r),id:crypto.randomUUID(),name:(r.name+' — variante').slice(0,120)};resetTransient();dirty=true;draw()})),action('Actualiser',guard(reload)));
+ // Import collectif explicite : révision RPC identique à la sauvegarde individuelle.
+ const bulk=el('details','','trip-import-panel');bulk.append(el('summary','Préremplir les trajets du voyage'));
+ bulk.append(el('p','Importe le JSON privé fourni avec la version. Les trajets déjà présents, même modifiés, ne sont jamais remplacés.'));
+ const [bl,bf]=field('Fichier de brouillons JSON','input',{type:'file',accept:'.json'}),bp=el('div','','trip-import-preview');bulk.append(bl,bp);let bundleSeq=0;
+ bf.onchange=guard(async()=>{
+  const seq=++bundleSeq,base=doc;bp.replaceChildren();const file=bf.files?.[0];if(!file)return;
+  if(file.size>200000)throw Error('Fichier trop volumineux.');
+  const incoming=readDraftBundle(await file.text());if(!live()||seq!==bundleSeq||doc!==base)return;
+  const preview=mergeDrafts(doc,incoming);
+  bp.append(el('p',preview.added.length+' nouveaux trajets · '+preview.skipped+' identifiants déjà présents (conservés).'));
+  for(const x of preview.added){bp.append(el('p',x.date.slice(5)+' · '+x.name+(doc.routes.some(y=>y.date===x.date)?' — autre trajet présent ce jour':'')));}
+  if(preview.added.length)bp.append(button('Importer les brouillons',guard(async()=>{
+   if(doc!==base||!mayLeave()||!confirm('Enregistrer ces brouillons privés sans écraser les trajets existants ?'))return;
+   lock(true);try{const data=await Auth.rpc('loulous_routes_save',{p_document:preview.document,p_revision:revision});if(!live())return;doc=normalize(data.document);revision=data.revision;r=clone(doc.routes.find(x=>x.id===preview.added[0].id)||doc.routes[0]);resetTransient();dirty=false;draw();say(preview.added.length+' brouillons importés.');}finally{lock(false)}
+  })));
+ });
+ const pending=pendingUSARoutes(doc);
+ if(pending.length)bulk.append(action('Calculer les '+pending.length+' trajets USA en attente',guard(async()=>{
+  if(dirty)throw Error('Enregistre ou abandonne d’abord le brouillon ouvert.');
+  if(!confirm('Envoyer les coordonnées des '+pending.length+' trajets privés à OpenRouteService ? Une pause de 3,3 s entre appels. Seuls les résultats complets seront proposés à l’enregistrement.'))return;
+  lock(true);try{
+   const {completed,failed}=await calculateBatch(pending,b=>Auth.routeCalculate(b),{alive:live,onProgress:(i,n,name)=>say('Calcul '+i+'/'+n+' · '+name)});
+   if(!live())return;
+   const report=completed.length+' trajet(s) calculé(s), '+failed.length+' en échec, '+(pending.length-completed.length-failed.length)+' non tentés.'+(failed.length?' '+failed.map(x=>x.name+' : '+x.message).join(' ; '):'');
+   if(!completed.length||!confirm(report+' Enregistrer les résultats complets ?')){say(report+' Aucun résultat enregistré.');return;}
+   const map=new Map(completed.map(x=>[x.id,x])),next=normalize({...doc,routes:doc.routes.map(x=>map.get(x.id)||x)});
+   const data=await Auth.rpc('loulous_routes_save',{p_document:next,p_revision:revision});if(!live())return;doc=normalize(data.document);revision=data.revision;r=clone(doc.routes.find(x=>x.id===r.id)||doc.routes[0]);resetTransient();dirty=false;draw();say(report+' Résultats complets enregistrés.');
+  }finally{lock(false)}
+ })));
+ list.append(bulk);
  function input(label,key,type='text',opts={}){const [l,c]=field(label,'input',{type,value:r[key],...opts});c.oninput=()=>{r[key]=type==='number'?Number(c.value):c.value;setDirty()};editor.append(l);return c}
  input('Nom','name','text',{maxLength:120});const [dl,ds]=selectField('Journée',DAYS.map(x=>[x,dateLabel(x)]),r.date);ds.onchange=()=>{r.date=ds.value;setDirty()};editor.append(dl);
  const [ml,ms]=selectField('Transport',Object.entries(MODES),r.mode);ms.onchange=()=>{r.mode=ms.value;r.avoid=[];resetTransient();setDirty(true);draw()};editor.append(ml);
  const [pl,ps]=selectField('Calcul routier',[['fastest','Le plus rapide'],['shortest','Le plus court']],r.preference);ps.onchange=()=>{r.preference=ps.value;setDirty(true)};editor.append(pl);pl.hidden=!['car','walk'].includes(r.mode);
  if(r.mode==='car')for(const [v,t] of [['highways','Éviter autoroutes'],['tollways','Éviter péages'],['ferries','Éviter ferries']]){const [l,c]=field(t,'input',{type:'checkbox',checked:r.avoid.includes(v)});c.onchange=()=>{r.avoid=c.checked?[...r.avoid,v]:r.avoid.filter(x=>x!==v);setDirty(true)};editor.append(l)}
  input('Départ (heure locale)','departure','time');input('Visites (minutes)','visit_min','number',{min:0,max:1440});input('Repas et pauses (minutes)','break_min','number',{min:0,max:1440});
+ const sourceRoute=r;
+ mapsImporter(editor,{r,plan,live:()=>live()&&!busy&&r===sourceRoute,say,
+  applyStops:(stops,mode)=>{resetTransient();r.stops=stops;if(mode&&mode!==r.mode){r.mode=mode;r.avoid=[];}setDirty(true);draw();say('Étapes importées. Calcule le trajet ou importe un tracé autorisé.');},
+  applyTrace:x=>{resetTransient();r.stops=[x.coordinates[0],x.coordinates.at(-1)].map((p,i)=>({name:i?'Arrivée importée':'Départ importé',longitude:p[0],latitude:p[1]}));r.result=x;setDirty();draw();say('Trace importée. Durée inconnue ; enregistre pour la conserver.');}
+ });
  editor.append(el('h3','Étapes ordonnées'));
  function addStop(s){if(r.stops.length>=15)throw Error('15 étapes maximum.');r.stops.push(s);setDirty(true);draw()}
  r.stops.forEach((s,i)=>{const row=el('div','','trip-stop');row.append(el('strong',(i+1)+'. '+s.name),el('small',s.latitude.toFixed(5)+', '+s.longitude.toFixed(5)));for(const [label,d] of [['↑',-1],['↓',1]]){const b=action(label,guard(()=>{const j=i+d;if(j<0||j>=r.stops.length)return;[r.stops[i],r.stops[j]]=[r.stops[j],r.stops[i]];setDirty(true);draw()}));b.disabled=i+d<0||i+d>=r.stops.length;row.append(b)}row.append(action('Retirer',guard(()=>{r.stops.splice(i,1);proposals.delete(s);if(pick===s)pick=false;setDirty(true);draw()})));if(r.mode==='car')drawAccess(row,s,i);editor.append(row)});
@@ -75,9 +113,16 @@ export async function renderTrips(box){
  const [nl,n]=field('Nom du point','input',{maxLength:120}),[ll,lat]=field('Latitude','input',{type:'number',step:'any'}),[ol,lon]=field('Longitude','input',{type:'number',step:'any'});editor.append(nl,ll,ol,action('Ajouter les coordonnées',guard(()=>{const s={name:n.value.trim()||'Étape '+(r.stops.length+1),latitude:lat.value===''?NaN:Number(lat.value),longitude:lon.value===''?NaN:Number(lon.value)};if(!point(coord(s)))throw Error('Coordonnées invalides.');addStop(s)})),action(pick==='new'?'Annuler le placement':'Ajouter par clic sur la carte',guard(()=>{pick=pick==='new'?false:'new';draw()})));
  const [al,alt]=field('Demander des alternatives (2 points, trajet court)','input',{type:'checkbox'});if(r.mode==='car'){alt.disabled=r.stops.length!==2;editor.append(al);}
  if(['car','walk'].includes(r.mode))editor.append(button('Calculer le trajet',guard(async()=>{normalize({schema_version:1,routes:[r]});if(r.stops.length<2)throw Error('Deux étapes au minimum.');if(r.mode==='car'&&alt.checked&&r.stops.length!==2)throw Error('Alternatives : deux points uniquement.');if(!confirm('Envoyer uniquement les coordonnées et options de trajet à OpenRouteService ?'))return;lock(true);say('Calcul en cours…');try{const data=await Auth.routeCalculate({coordinates:r.stops.map(s=>routeCoord(s,r.mode)),mode:r.mode,preference:r.preference,avoid:r.avoid,alternatives:r.mode==='car'&&alt.checked});if(!live())return;const candidates=data.routes;if(!Array.isArray(candidates)||!candidates.length)throw Error('Aucune proposition.');const chosen=candidates.length===1?0:Number(prompt(candidates.map((x,i)=>i+1+' : '+(x.distance_m/1000).toFixed(1)+' km · '+time(Math.ceil(x.duration_s/60))).join('\n')+'\nNuméro à appliquer (Annuler pour conserver le tracé)','1'))-1;if(!Number.isInteger(chosen)||!candidates[chosen]){say('Calcul non appliqué.');return}const trial={...r,result:candidates[chosen]};normalize({schema_version:1,routes:[trial]});r=trial;dirty=true;draw();say('Proposition appliquée au brouillon. Enregistre pour la conserver.')}finally{lock(false)}})));
+ if(['car','walk'].includes(r.mode))editor.append(action('Calculer par tronçons (longue distance)',guard(async()=>{
+  normalize({schema_version:1,routes:[r]});if(r.stops.length<3)throw Error('Ajoute au moins une étape intermédiaire réelle pour diviser le trajet.');
+  if(!confirm('Calculer chaque tronçon via OpenRouteService ? Un appel par paire d’étapes, avec une pause entre les appels.'))return;
+  lock(true);try{
+   const x=await calculateByLegs({coordinates:r.stops.map(s=>routeCoord(s,r.mode)),mode:r.mode,preference:r.preference,avoid:r.avoid},b=>Auth.routeCalculate(b),{alive:live,onProgress:(i,n)=>say('Calcul du tronçon '+i+'/'+n+'…')});
+   if(!live())return;const trial={...r,result:x};normalize({schema_version:1,routes:[trial]});r=trial;dirty=true;draw();say('Tous les tronçons calculés. Enregistre pour les conserver.');
+  }catch(e){if(live())say(e.message+' Vérifie les accès de ce tronçon ou ajoute un arrêt intermédiaire.');}finally{lock(false)}
+ })));
  editor.append(action('Tracer en ligne droite (indicatif)',guard(()=>{if(r.stops.length<2)throw Error('Deux étapes au minimum.');r.result=resultFromLine(r.stops.map(coord),'direct');setDirty();draw()})));
- const [fl,f]=field('Importer GPX, KML ou GeoJSON','input',{type:'file',accept:'.gpx,.kml,.geojson,.json'});f.onchange=guard(async()=>{const file=f.files?.[0];if(!file)return;if(file.size>2000000)throw Error('2 Mo maximum.');const original=r;const x=parseTrace(file.name,await file.text());if(!live()||r!==original||busy)return;if(!confirm('Importer ce tracé dans le brouillon ? Les étapes seront remplacées par ses extrémités.'))return;resetTransient();r.stops=[x.coordinates[0],x.coordinates.at(-1)].map((p,i)=>({name:i?'Arrivée importée':'Départ importé',longitude:p[0],latitude:p[1]}));r.result=x;setDirty();draw()});editor.append(fl);
- const nav=guard(()=>{if(r.stops.length<2)throw Error('Deux étapes requises.');if(!confirm('Transmettre les coordonnées à Google Maps ?'))return;const q=new URLSearchParams({api:'1',origin:routeCoord(r.stops[0],r.mode).reverse().join(','),destination:routeCoord(r.stops.at(-1),r.mode).reverse().join(','),travelmode:r.mode==='walk'?'walking':'driving'});if(r.stops.length>2)q.set('waypoints',r.stops.slice(1,-1).map(s=>routeCoord(s,r.mode).reverse().join(',')).join('|'));window.open('https://www.google.com/maps/dir/?'+q,'_blank','noopener,noreferrer')});
+ const nav=guard(()=>{if(r.stops.length<2)throw Error('Deux étapes requises.');if(r.stops.length>11)throw Error('Google Maps accepte au plus 9 étapes intermédiaires dans ce lien : divise le trajet.');if(!confirm('Transmettre les coordonnées à Google Maps ?'))return;const q=new URLSearchParams({api:'1',origin:routeCoord(r.stops[0],r.mode).reverse().join(','),destination:routeCoord(r.stops.at(-1),r.mode).reverse().join(','),travelmode:r.mode==='walk'?'walking':'driving'});if(r.stops.length>2)q.set('waypoints',r.stops.slice(1,-1).map(s=>routeCoord(s,r.mode).reverse().join(',')).join('|'));window.open('https://www.google.com/maps/dir/?'+q,'_blank','noopener,noreferrer')});
  if(['car','walk'].includes(r.mode))editor.append(action('Ouvrir les étapes dans Google Maps',nav));
  if(r.mode==='car')editor.append(action('Ouvrir l’arrivée dans Waze',guard(()=>{if(!r.stops.length)throw Error('Aucune arrivée.');if(confirm('Transmettre les coordonnées de l’arrivée à Waze ?'))window.open('https://waze.com/ul?ll='+encodeURIComponent(routeCoord(r.stops.at(-1),r.mode).reverse().join(','))+'&navigate=yes','_blank','noopener,noreferrer')})));
  editor.append(button('Enregistrer',guard(()=>commit())),action('Supprimer',guard(()=>{if(doc.routes.some(x=>x.id===r.id)&&confirm('Supprimer définitivement cet itinéraire ?'))return commit(true)})));

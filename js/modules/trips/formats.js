@@ -19,3 +19,22 @@ export function exportTrace(r,ext){const c=r.result?.coordinates;if(!c?.every(po
  if(ext==='kml')return '<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Placemark><name>'+xml(r.name)+'</name><LineString><coordinates>'+c.map(p=>p.join(',')).join(' ')+'</coordinates></LineString></Placemark></kml>';
  throw Error('Format inconnu.');
 }
+
+// Les tracés indépendants ne sont jamais soudés artificiellement.
+export function parseTraceChoices(name,text){
+ if(text.length>2000000)throw Error('Fichier trop volumineux (2 Mo).');
+ const ext=name.split('.').at(-1).toLowerCase();
+ if(ext!=='kml'&&ext!=='kmz')return [{name:'Tracé',result:parseTrace(name,text)}];
+ if(/<!DOCTYPE|<!ENTITY/i.test(text))throw Error('XML non accepté.');
+ const doc=new DOMParser().parseFromString(text,'application/xml');
+ if(doc.getElementsByTagName('parsererror').length)throw Error('XML incorrect.');
+ const nodes=(el,n)=>[...el.getElementsByTagNameNS('*',n)];
+ const lines=nodes(doc,'LineString');if(!lines.length)throw Error('Aucun tracé dans ce KML. Les repères seuls ou NetworkLink ne contiennent pas de géométrie routière.');
+ if(lines.length>100)throw Error('Trop de tracés : exporte seulement le calque souhaité.');
+ return lines.map((line,i)=>{
+  let p=line.parentElement;while(p&&p.localName!=='Placemark')p=p.parentElement;
+  const title=p?nodes(p,'name')[0]?.textContent?.trim().slice(0,120):null;
+  const c=(nodes(line,'coordinates')[0]?.textContent||'').trim().split(/\s+/).map(s=>s.split(',').slice(0,2).map(v=>v.trim()?Number(v):NaN));
+  return {name:(title||'Tracé')+' · '+(i+1),result:resultFromLine(c)};
+ });
+}

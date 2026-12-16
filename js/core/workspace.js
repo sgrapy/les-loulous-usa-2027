@@ -1,3 +1,5 @@
+import {renderGPS,disposeGPS,gpsOpen,mayLeaveGPS} from '../modules/gps/ui.js';
+export {disposeGPS,gpsOpen};
 import {renderTrips,disposeTrips} from '../modules/trips/ui.js';
 export {disposeTrips};
 import {renderMap,disposeMap} from '../modules/cartography/ui.js';
@@ -47,13 +49,14 @@ export function showMember(preserve=false){
   window.scrollTo({top:0,behavior:'instant'});
 }
 function openModule(id,focus=false){
+  if(gpsOpen()&&(globalThis.navigator?.onLine===false||!mayLeaveGPS()))return;
   if(!hasSpace(activeSpace)||!moduleList().some(m=>m[0]===id))return;
   activeModule=id;renderWorkspace();closeMenu();
   if(focus){$('module-content').focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});}
 }
-function moduleList(){return modules[activeSpace].filter(m=>(m[0]!=='invites'||canInvite(profile))&&(activeSpace==='admin'||!settings.disabled.includes(m[0])));}
+function moduleList(){return modules[activeSpace].filter(m=>(m[0]!=='invites'||canInvite(profile))&&(activeSpace==='admin'||!settings.disabled.includes(m[0]==='gps'?'trips':m[0])));}
 function renderWorkspace(){
-  disposeMap();disposeTrips();
+  disposeMap();disposeTrips();disposeGPS();
   if(!hasSpace(activeSpace))return;
   const list=moduleList();if(!list.some(m=>m[0]===activeModule))activeModule='home';$('space-title').textContent=names[activeSpace];
   document.querySelectorAll('[data-space]').forEach(btn=>{btn.hidden=!hasSpace(btn.dataset.space);btn.setAttribute('aria-pressed',String(btn.dataset.space===activeSpace))});
@@ -67,6 +70,7 @@ function renderWorkspace(){
     if(activeModule==='modules'){renderModuleSettings(box,renderWorkspace);return}
     if(activeModule==='services'){renderServices(box);return}
   }
+  if(activeSpace==='traveler'&&activeModule==='gps'){renderGPS(box);return}
   if(activeSpace==='traveler'&&activeModule==='trips'){renderTrips(box);return}
   if(activeModule==='map'&&['visitor','traveler'].includes(activeSpace)){renderMap(box,activeSpace,openModule);return}
   if(activeSpace==='traveler'&&['planning','visits'].includes(activeModule)){renderPreparation(box,activeModule==='visits'?'places':'planning');return}
@@ -112,6 +116,7 @@ export function initWorkspace() {
   $('public-nav').addEventListener('click',e=>{if(e.target.closest('a'))closeMenu();});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
   document.querySelectorAll('[data-space]').forEach(b=>b.onclick=()=>{
+    if(gpsOpen()&&(globalThis.navigator?.onLine===false||!mayLeaveGPS()))return;
     if(!hasSpace(b.dataset.space))return;activeSpace=b.dataset.space;activeModule='home';closeMenu();renderWorkspace();$('module-content').focus({preventScroll:true});
   });
   document.querySelector('.brand').addEventListener('click',e=>{if(profile?.active){e.preventDefault();openModule('home',true);}});

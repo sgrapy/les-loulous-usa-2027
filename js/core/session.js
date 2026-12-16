@@ -1,3 +1,4 @@
+import {clearVaults,hasVault} from '../modules/gps/vault.js';
 import {clearOfflineSnapshot} from '../services/offline.js';
 import { Auth } from '../services/auth.js';
 import { $ } from '../utils/dom.js';
@@ -13,14 +14,14 @@ export function setProfile(value) { profile = value; }
 const message=str=>{$('login-message').textContent=str;};
 let incoming='';
 function publicScreen(notice=''){
- workspace.disposeMap?.();workspace.disposeTrips?.();
+ workspace.disposeMap?.();workspace.disposeTrips?.();workspace.disposeGPS?.();
  resetMemberSettings();
  $('member-view').hidden=true;$('public-view').hidden=false;$('public-nav').hidden=false;$('login-link').hidden=false;$('logout').hidden=true;
  $('module-content').replaceChildren();$('module-nav').replaceChildren();$('mobile-nav').replaceChildren();$('menu-toggle').setAttribute('aria-controls','public-nav');
  $('login-form').hidden=false;$('pending-membership').hidden=true;workspace.closeMenu();message(notice);
 }
 function pendingScreen(){
- clearOfflineSnapshot();
+ clearOfflineSnapshot();clearVaults();
  publicScreen();$('login-form').hidden=true;$('pending-membership').hidden=false;$('logout').hidden=false;
  $('pending-title').textContent=profile&&!profile.active?'Compte suspendu':'Compte authentifié, accès non accordé';
  $('pending-text').textContent=profile&&!profile.active?'Contacte un super-administrateur. Une invitation ne peut pas réactiver ton compte.':'Saisis ton code d’invitation ou demande l’accès à un administrateur.';
@@ -34,7 +35,7 @@ async function loadProfile(){
  profile=Array.isArray(rows)&&rows.length===1&&rows[0].id===uid?rows[0]:null;
  if(profile&&(!Object.hasOwn(ROLE_LABEL,profile.role)||typeof profile.active!=='boolean'))throw new Error('INVALID_PROFILE');
  if(!profile?.active){pendingScreen();return}
- if(profile.role==='visitor')clearOfflineSnapshot();
+ if(profile.role==='visitor'){clearOfflineSnapshot();clearVaults();}
  try {
   const config=await fetchMemberSettings();
   if(stamp!==generation||session?.id!==uid)return;
@@ -50,11 +51,12 @@ async function login(email,password,persist){
  await loadProfile();
 }
 export async function logout(scope='local'){
- clearOfflineSnapshot();generation++;session=null;profile=null;incoming='';publicScreen('Tu es déconnecté.');location.hash='connexion';
+ if(profile?.id&&hasVault(profile.id)&&!confirm('La déconnexion efface le brouillon GPS chiffré de cet appareil. Si nécessaire, annule et exporte le GPX avant de te déconnecter. Continuer ?'))return;
+ clearOfflineSnapshot();clearVaults();generation++;session=null;profile=null;incoming='';publicScreen('Tu es déconnecté.');location.hash='connexion';
  try{await Auth.signOut(scope)}catch{message('Session locale fermée ; révocation distante non confirmée.');}
 }
 async function refreshAccess(){
- if(!session||signInPending||checkPending)return;
+ if(!session||signInPending||checkPending||(workspace.gpsOpen?.()&&globalThis.navigator?.onLine===false))return;
  const stamp=generation;checkPending=true;
  try{
   const actor=await Auth.user();
@@ -66,7 +68,7 @@ async function refreshAccess(){
   const changed=JSON.stringify(next)!==JSON.stringify(profile);
   if(changed){
    profile=next;
-   if(profile?.role==='visitor')clearOfflineSnapshot();
+   if(profile?.role==='visitor'){clearOfflineSnapshot();clearVaults();}
    if(!profile?.active||!Object.hasOwn(ROLE_LABEL,profile.role))pendingScreen();
    else{workspace.onAccessChanged()}
   }
@@ -121,8 +123,10 @@ export function initSession(workspaceApi) {
   };
   setInterval(()=>{if(!document.hidden)refreshAccess()},60000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshAccess()});
-  window.addEventListener('storage',e=>{if(e.key==='loulous.session.v3'&&Auth.remembered&&e.newValue===null&&session){clearOfflineSnapshot();generation++;Auth.clear();session=null;profile=null;publicScreen('Session terminée sur cet appareil.')}});
+  window.addEventListener('storage',e=>{if(e.key==='loulous.session.v3'&&Auth.remembered&&e.newValue===null&&session){clearOfflineSnapshot();clearVaults();generation++;Auth.clear();session=null;profile=null;publicScreen('Session terminée sur cet appareil.')}});
+  window.addEventListener('online',()=>{if(workspace.gpsOpen?.())void refreshAccess()});
   window.addEventListener('offline',()=>{
+    if(workspace.gpsOpen?.()&&profile?.active&&['administrator','super_admin'].includes(profile.role))return;
     if(session||signInPending||Auth.active){
       generation++;Auth.clear();session=null;profile=null;incoming='';
       publicScreen('Connexion perdue. Reconnecte-toi quand Internet revient.');

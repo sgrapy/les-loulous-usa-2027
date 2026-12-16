@@ -12,6 +12,7 @@ export const modules = {
     ['home','⌂','Tableau de bord','Programme du jour et raccourcis personnels.'],
     ['planning','▦','Préparation et planning','Journées, étapes, calendrier et imports.'],
     ['trips','↔','Trajets','Itinéraires, départs, arrivées et suivi de conduite.'],
+    ['gps','◉','GPS et trajet réalisé','Suivi GPS privé et comparaison avec le trajet prévu.'],
     ['flights','✈','Vols','Informations utiles aux voyageurs.'],
     ['stays','▤','Hébergements','Étapes et informations pratiques.'],
     ['visits','⌖','Bibliothèque de lieux','Lieux à découvrir, visites et coups de cœur.'],

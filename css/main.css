@@ -19,3 +19,5 @@
 @import "./modules/preparation.css";
 @import "./modules/cartography.css";
 @import "./modules/trips.css";
+
+@import "./modules/gps.css";

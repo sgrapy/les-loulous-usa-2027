@@ -1,194 +1,231 @@
-import { CONFIG as C } from "./config.js";
-
+import { CONFIG as C } from './config.js';
 const $ = id => document.getElementById(id);
-let session = null, busy = false, previewURL = null, previewName = "", previewKey = "";
-let fileRows = [];
-const log = (message) => {
-  const box = $("log");
-  box.textContent += "\n" + new Date().toLocaleTimeString("fr-FR") + " — " + message;
-  box.scrollTop = box.scrollHeight;
+const root = document.documentElement;
+const colorQuery = matchMedia('(prefers-color-scheme: dark)');
+const themes = ['road','pnw','neon','coast','desert','paper','museum'];
+const defaults = {mode:'auto',theme:'road',motion:false};
+let preferences = {...defaults};
+try {
+  const saved = JSON.parse(localStorage.getItem('loulous.appearance.v1') || '{}');
+  if (['auto','light','dark'].includes(saved.mode)) preferences.mode = saved.mode;
+  if (themes.includes(saved.theme)) preferences.theme = saved.theme;
+  if (typeof saved.motion === 'boolean') preferences.motion = saved.motion;
+} catch {}
+function applyAppearance(save = true) {
+  root.dataset.theme = preferences.theme;
+  root.dataset.mode = preferences.mode === 'auto' ? (colorQuery.matches?'dark':'light') : preferences.mode;
+  root.dataset.reduceMotion = String(preferences.motion);
+  for (const radio of document.querySelectorAll('input[name=mode]')) radio.checked = radio.value === preferences.mode;
+  $('theme').value = preferences.theme;
+  $('reduce-motion').checked = preferences.motion;
+  if (save) try {localStorage.setItem('loulous.appearance.v1', JSON.stringify(preferences));} catch {}
+}
+applyAppearance(false);
+colorQuery.addEventListener('change',()=>applyAppearance(false));
+$('appearance-toggle').onclick = () => $('appearance').showModal();
+$('side-settings').onclick = () => $('appearance').showModal();
+for (const el of document.querySelectorAll('[data-close]')) el.onclick=()=>$(el.dataset.close).close();
+document.querySelectorAll('input[name=mode]').forEach(el=>el.onchange=()=>{preferences.mode=el.value;applyAppearance();});
+$('theme').onchange=()=>{preferences.theme=$('theme').value;applyAppearance();};
+$('reduce-motion').onchange=()=>{preferences.motion=$('reduce-motion').checked;applyAppearance();};
+$('reset-appearance').onclick=()=>{preferences={...defaults};applyAppearance();};
+const destinations = {
+  seattle:{title:'Seattle',theme:'pnw',description:'Direction le Nord-Ouest américain : les forêts de conifères, la baie, les cafés et les paysages verdoyants de l’État de Washington.'},
+  vegas:{title:'Las Vegas',theme:'neon',description:'Au cœur du Nevada, les enseignes lumineuses contrastent avec les paysages désertiques qui entourent la ville.'},
+  la:{title:'Los Angeles',theme:'coast',description:'Une escale californienne entre plages du Pacifique, cinéma, palmiers et collines de Hollywood.'},
+  sf:{title:'San Francisco',theme:'coast',description:'Une ville de collines et de rues en pente, au bord de la baie et du Golden Gate.'}
 };
-const indicator = (prefix, state, message) => {
-  $(prefix+"Dot").className = "dot " + state;
-  $(prefix+"State").textContent = message;
-};
-const setBusy = (on) => {
-  busy = on;
-  document.querySelectorAll("button,input").forEach(el => {if (el.id !== "copyLog") el.disabled = on;});
-  $("upload").disabled = on || !$("photo").files.length;
-};
-const guarded = async (label, fn, onFail) => {
-  if (busy) return;
-  setBusy(true);
-  try { await fn(); }
-  catch(e) { log(label + " : " + (e instanceof Error ? e.message : "échec inconnu")); if (onFail) onFail(); }
-  finally { setBusy(false); }
-};
-const headers = (authenticated = true) => ({
-  apikey: C.publishableKey,
-  ...(authenticated && session ? {Authorization:"Bearer "+session.access_token} : {})
+let selectedDestination = null;
+document.querySelectorAll('[data-destination]').forEach(el => el.onclick = ()=>{
+  selectedDestination=destinations[el.dataset.destination];
+  $('destination-title').textContent=selectedDestination.title;
+  $('destination-text').textContent=selectedDestination.description;
+  $('destination-dialog').showModal();
 });
-async function parseResponse(res) {
-  let data;
-  try { data = await res.json(); } catch { data = null; }
-  return data;
-}
-async function edge(action, params = {}, authenticated = true) {
-  if (authenticated && !session) throw new Error("Connecte-toi d'abord.");
-  const res = await fetch(C.url+"/functions/v1/"+C.functionName, {
-    method:"POST", headers:{...headers(authenticated),"Content-Type":"application/json"},
-    body:JSON.stringify({action,...params}), cache:"no-store"
-  });
-  const result = await parseResponse(res);
-  if (!res.ok) {
-    // Seuls nos codes courts et le statut HTTP sont journalisés, jamais la réponse brute.
-    const code = typeof result?.code === "string" && /^[A-Z0-9_]{1,60}$/.test(result.code) ? " ("+result.code+")" : "";
-    const error = new Error("HTTP "+res.status+code);
-    error.status = res.status;
-    throw error;
-  }
-  if (!result?.ok) throw new Error("Réponse inattendue de la fonction.");
-  return result;
-}
-function clearPreview() {
-  if (previewURL) URL.revokeObjectURL(previewURL);
-  previewURL = null; previewKey = ""; previewName = "";
-  $("preview").removeAttribute("src"); $("previewPanel").hidden = true;
-}
-function sessionUI() {
-  $("loginPanel").hidden = !!session; $("testPanel").hidden = !session;
-  $("sessionStatus").textContent = session ? "Connecté" : "Non connecté";
-  if (!session) {
-    clearPreview(); fileRows = []; $("files").replaceChildren(); $("photo").value="";
-    $("fileStatus").textContent = "Aucune image sélectionnée.";
-    indicator("auth","","À tester"); indicator("sql","","À tester"); indicator("b2","","À tester");
+$('destination-theme').onclick=()=>{if(selectedDestination){preferences.theme=selectedDestination.theme;applyAppearance();} $('destination-dialog').close();};
+function countdown(){
+  const now=Date.now(), target=Date.parse(C.departure), end=Date.parse(C.returnDate);
+  const remaining=Math.max(0, Math.floor((target-now)/1000));
+  const digits=[Math.floor(remaining/86400),Math.floor(remaining%86400/3600),Math.floor(remaining%3600/60),remaining%60];
+  ['days','hours','minutes','seconds'].forEach((id,i)=>{$(id).textContent=String(digits[i]).padStart(2,'0');});
+  if(now>=target){
+    $('clock').hidden=true;
+    $('count-title').textContent=now<end?'Le voyage a commencé !':'Les souvenirs restent.';
+    $('count-detail').textContent=now<end?'Du 6 au 23 juillet 2027':'Road trip USA · juillet 2027';
+  } else {
+    $('clock').hidden=false;
+    $('count-title').textContent='La route nous attend.';
+    $('count-detail').textContent='Départ le 6 juillet 2027';
   }
 }
-$("loginForm").addEventListener("submit", event => {
-  event.preventDefault();
-  guarded("Connexion", async () => {
-    const email = $("email").value.trim(), password = $("password").value;
-    try {
-      const res = await fetch(C.url+"/auth/v1/token?grant_type=password", {
-        method:"POST",headers:{...headers(false),"Content-Type":"application/json"},
-        body:JSON.stringify({email,password}),cache:"no-store"
-      });
-      const data = await parseResponse(res);
-      if (!res.ok || !data?.access_token) throw new Error("HTTP "+res.status+" — vérifie l'adresse, le mot de passe et la confirmation du compte.");
-      session = data;
-      // Vérification du jeton par le service Auth, pas seulement de la réponse de connexion.
-      const user = await fetch(C.url+"/auth/v1/user",{headers:headers(),cache:"no-store"});
-      if (!user.ok) {session=null;throw new Error("Jeton non validé par Auth.");}
-      sessionUI(); indicator("auth","ok","Connexion validée");
-      log("Supabase Auth : connexion et jeton validés.");
-    } finally { $("password").value = ""; }
-  },()=>{session=null;sessionUI();indicator("auth","fail","Connexion échouée");});
-});
-$("logout").onclick=()=>guarded("Déconnexion",async()=>{
+countdown(); setInterval(countdown,1000);
+
+let session=null, expiryTimer=null, signInPending=false;
+const message=(str)=>{$('login-message').textContent=str;};
+const publicHeaders=()=>({apikey:C.publishableKey});
+const authHeaders=(token)=>({...publicHeaders(),Authorization:'Bearer '+token});
+const api=(path, options={})=>fetch(C.url+path,{...options,cache:'no-store',signal:options.signal||AbortSignal.timeout(18000)});
+const json=async res=>{try{return await res.json();}catch{return null;}};
+function loginError(status) {
+  if(status===400||status===401||status===403) return 'Connexion refusée. Vérifie ton adresse, ton mot de passe et la confirmation de ton compte.';
+  if(status===429) return 'Trop de tentatives. Réessaie dans quelques minutes.';
+  return 'Connexion indisponible (HTTP '+status+'). Réessaie plus tard.';
+}
+$('show-password').onclick=()=>{
+  const visible=$('password').type==='password';
+  $('password').type=visible?'text':'password';
+  $('show-password').textContent=visible?'Masquer':'Afficher';
+  $('show-password').setAttribute('aria-pressed',String(visible));
+  $('show-password').setAttribute('aria-label',visible?'Masquer le mot de passe':'Afficher le mot de passe');
+};
+$('login-form').addEventListener('submit',async e=>{
+  e.preventDefault(); if(signInPending)return;
+  signInPending=true; $('submit-login').disabled=true; message('Connexion en cours…');
   try {
-    const res=await fetch(C.url+"/auth/v1/logout?scope=local",{method:"POST",headers:headers()});
-    log(res.ok?"Session révoquée côté Supabase.":"Session locale fermée ; révocation distante non confirmée (HTTP "+res.status+").");
-  } catch {log("Session locale fermée ; révocation distante non confirmée.");}
-  finally {session=null;sessionUI();}
+    const res=await api('/auth/v1/token?grant_type=password',{method:'POST',headers:{...publicHeaders(),'Content-Type':'application/json'},body:JSON.stringify({email:$('email').value.trim(),password:$('password').value})});
+    const data=await json(res);
+    if(!res.ok) throw new Error(loginError(res.status));
+    if(typeof data?.access_token!=='string') throw new Error('Réponse de connexion inattendue.');
+    const check=await api('/auth/v1/user',{headers:authHeaders(data.access_token)});
+    const user=await json(check);
+    if(!check.ok||typeof user?.id!=='string') throw new Error('La session n’a pas pu être vérifiée. Reconnecte-toi.');
+    const expiresAt = Number(data.expires_at) ? Number(data.expires_at)*1000 : Date.now()+Number(data.expires_in||3600)*1000;
+    if(!Number.isFinite(expiresAt)||expiresAt<=Date.now()) throw new Error('La session a expiré. Reconnecte-toi.');
+    // Le jeton d'accès est seulement conservé en mémoire. Aucun refresh token n'est stocké.
+    session={token:data.access_token,expiresAt};
+    clearTimeout(expiryTimer);
+    expiryTimer=setTimeout(()=>endSession('Ta session a expiré. Connecte-toi à nouveau.'),Math.min(2147483647,expiresAt-Date.now()));
+    $('email').value=''; message('');
+    showMember();
+  } catch(err) {
+    // Ne jamais inclure les réponses brutes ou des jetons dans l'interface.
+    session=null; message(err.name==='TypeError'||err.name==='TimeoutError'||err.name==='AbortError'?'Le service est inaccessible. Vérifie ta connexion Internet.':err.message||'La connexion n’a pas abouti.');
+  } finally {
+    $('password').value='';$('password').type='password';$('show-password').textContent='Afficher';$('show-password').setAttribute('aria-pressed','false');$('show-password').setAttribute('aria-label','Afficher le mot de passe');signInPending=false;$('submit-login').disabled=false;
+  }
 });
-$("sql").onclick=()=>guarded("PostgreSQL",async()=>{
-  const path=C.url+"/rest/v1/infrastructure_test?select=message";
-  const member=await fetch(path,{headers:headers(),cache:"no-store"});
-  const data=await parseResponse(member);
-  if (!member.ok || !Array.isArray(data) || data.length!==1 || data[0].message!=="SQL opérationnel") throw new Error("Lecture de la ligne de test non validée (HTTP "+member.status+"). Vérifie le script SQL.");
-  const anonymous=await fetch(path,{headers:headers(false),cache:"no-store"});
-  const anonymousData=await parseResponse(anonymous);
-  if (!([401,403].includes(anonymous.status) || (anonymous.ok && Array.isArray(anonymousData) && anonymousData.length===0))) throw new Error("Le refus de lecture anonyme n'est pas confirmé.");
-  indicator("sql","ok","RLS validé");log("SQL : ligne de test lisible avec le compte ; aucune donnée accessible sans connexion.");
-},()=>indicator("sql","fail","Échec"));
-$("ping").onclick=()=>guarded("Backblaze",async()=>{
-  await edge("ping");indicator("b2","ok","Connexion validée");log("Backblaze : clé et accès au bucket validés.");
-  await listFiles();
-},()=>indicator("b2","fail","Échec"));
-$("anonymous").onclick=()=>guarded("Accès anonyme",async()=>{
-  try { await edge("ping",{},false); }
-  catch(e) { if ([401,403].includes(e.status)) {log("Accès anonyme à la fonction refusé : HTTP "+e.status+".");return;} throw e; }
-  throw new Error("ALERTE : la fonction a accepté une requête sans jeton.");
+$('logout').onclick=async()=>{
+  if(!session)return;
+  const token=session.token;
+  endSession('Tu es déconnecté de cette page.');
+  try {
+    const res=await api('/auth/v1/logout?scope=local',{method:'POST',headers:authHeaders(token)});
+    if(!res.ok&&!session) message('Session locale fermée ; révocation distante non confirmée.');
+  } catch {if(!session)message('Session locale fermée ; révocation distante non confirmée.');}
+};
+function endSession(notice=''){
+  session=null;clearTimeout(expiryTimer);
+  $('member-view').hidden=true;$('public-view').hidden=false;$('public-nav').hidden=false;$('login-link').hidden=false;$('logout').hidden=true;$('module-content').replaceChildren();$('module-nav').replaceChildren();$('mobile-nav').replaceChildren();
+  $('menu-toggle').setAttribute('aria-controls','public-nav');
+  closeMenu();message(notice);location.hash='connexion';
+}
+document.addEventListener('visibilitychange',()=>{if(session&&Date.now()>=session.expiresAt)endSession('Ta session a expiré. Reconnecte-toi.');});
+
+const modules = {
+  visitor: [
+    ['home','⌂','Accueil','Les nouvelles du voyage et les derniers souvenirs.'],
+    ['journal','✎','Journal de bord','Articles, anecdotes et bilans des journées.'],
+    ['photos','▧','Photos','Albums, galerie et meilleurs souvenirs.'],
+    ['map','⌖','Carte','Étapes et itinéraire publiés.'],
+    ['stats','▥','Statistiques','Le voyage en chiffres.'],
+    ['interactions','♡','Interactions','Commentaires, réactions et sondages.']
+  ],
+  traveler: [
+    ['home','⌂','Tableau de bord','Programme du jour et raccourcis personnels.'],
+    ['planning','▦','Planning','Journées, visites et calendrier.'],
+    ['trips','↔','Trajets','Itinéraires, départs, arrivées et suivi de conduite.'],
+    ['flights','✈','Vols','Informations utiles aux voyageurs.'],
+    ['stays','▤','Hébergements','Étapes et informations pratiques.'],
+    ['visits','⌖','Activités','Lieux à découvrir, visites et coups de cœur.'],
+    ['journal','✎','Publications','Préparation des articles et des souvenirs.'],
+    ['photos','▧','Photos','Import, albums et gestion des médias.'],
+    ['map','⌖','Carte','Lieux pratiques et étapes.'],
+    ['stats','▥','Statistiques','Compteurs, records et distances.'],
+    ['games','☆','Jeux','Bingo, plaques et défis du voyage.'],
+    ['notes','≡','Notes privées','Notes générales, personnelles ou par étape.'],
+    ['alerts','♧','Notifications','Rappels et informations du voyage.'],
+    ['practical','＋','Infos pratiques','Carnet des destinations et informations d’urgence.']
+  ],
+  admin: [
+    ['home','⌂','Administration','Vue générale des modules et contrôles.'],
+    ['members','◎','Membres et droits','Invitations, accès et permissions.'],
+    ['modules','▦','Modules','Activation et configuration des fonctions.'],
+    ['journal','✎','Publications','Gestion des contenus et de leur visibilité.'],
+    ['photos','▧','Médias','Gestion des photographies et des albums.'],
+    ['settings','☼','Réglages du site','Nom, identité visuelle et préférences.'],
+    ['sync','↻','Synchronisation','État des appareils et transferts.'],
+    ['backup','⇩','Sauvegardes','Exports et restauration des données.'],
+    ['museum','◇','Mode musée','Finalisation et archivage du voyage.']
+  ]
+};
+const names={visitor:'Espace visiteur',traveler:'Espace voyageurs',admin:'Super-administration'};
+let activeSpace='visitor', activeModule='home';
+const create=(tag,cls,content)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(content!==undefined)el.textContent=content;return el;};
+function navButton(module){
+  const [id,icon,label]=module;
+  const b=create('button','nav-button');b.type='button';b.dataset.module=id;
+  const i=create('span','nav-icon',icon);i.setAttribute('aria-hidden','true');b.append(i,create('span','',label));
+  if(activeModule===id)b.setAttribute('aria-current','page');
+  b.onclick=()=>openModule(id,true);return b;
+}
+function closeMenu(){
+  $('public-nav').classList.remove('open');$('sidebar').classList.remove('open');
+  $('menu-toggle').setAttribute('aria-expanded','false');
+  $('menu-toggle').setAttribute('aria-label','Ouvrir le menu');
+}
+$('menu-toggle').onclick=()=>{
+  const el=session?$('sidebar'):$('public-nav');
+  const on=!el.classList.contains('open');closeMenu();if(on){el.classList.add('open');$('menu-toggle').setAttribute('aria-expanded','true');$('menu-toggle').setAttribute('aria-label','Fermer le menu');}
+};
+$('public-nav').addEventListener('click',e=>{if(e.target.closest('a'))closeMenu();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
+function showMember(){
+  $('public-view').hidden=true;$('member-view').hidden=false;$('public-nav').hidden=true;$('login-link').hidden=true;$('logout').hidden=false;
+  $('menu-toggle').setAttribute('aria-controls','sidebar');
+  closeMenu();
+  activeSpace='visitor';activeModule='home'; renderWorkspace();
+  // Le hash public ne sert pas à accorder des droits ou à charger des données.
+  history.replaceState(null,'',location.pathname+location.search);
+  window.scrollTo({top:0,behavior:'instant'});
+}
+document.querySelectorAll('[data-space]').forEach(b=>b.onclick=()=>{
+  if(!session)return;activeSpace=b.dataset.space;activeModule='home';closeMenu();renderWorkspace();$('module-content').focus({preventScroll:true});
 });
-function bytes(n){return n<1024? n+" o":n<1048576?(n/1024).toFixed(1)+" Kio":(n/1048576).toFixed(2)+" Mio";}
-function renderFiles(){
-  const ul=$("files");ul.replaceChildren();
-  if(!fileRows.length){const li=document.createElement("li");li.className="empty";li.textContent="Aucun fichier de test.";ul.append(li);}
-  for(const f of fileRows){
-    const li=document.createElement("li"),label=document.createElement("span"),buttons=document.createElement("div");
-    label.textContent=f.key.split("/").pop()+" · "+bytes(f.size);
-    buttons.className="file-buttons";
-    for(const [text,handler,danger] of [["Afficher",()=>showImage(f.key),false],["Supprimer",()=>deleteImage(f.key),true]]){
-      const b=document.createElement("button");b.type="button";b.textContent=text;b.className=danger?"danger":"secondary";b.disabled=busy;b.onclick=handler;buttons.append(b);
-    }
-    li.append(label,buttons);ul.append(li);
+function openModule(id,focus=false){
+  if(!session||!modules[activeSpace].some(m=>m[0]===id))return;
+  activeModule=id;renderWorkspace();closeMenu();
+  if(focus){$('module-content').focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});}
+}
+function renderWorkspace(){
+  if(!session)return;
+  const list=modules[activeSpace];$('space-title').textContent=names[activeSpace];
+  document.querySelectorAll('[data-space]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.space===activeSpace)));
+  $('module-nav').replaceChildren(...list.map(navButton));
+  let mobile=activeSpace==='visitor'?['home','journal','photos','map']:activeSpace==='traveler'?['home','planning','photos','map']:['home','members','modules','settings'];
+  $('mobile-nav').replaceChildren(...mobile.map(k=>navButton(list.find(m=>m[0]===k))));
+  const box=$('module-content');box.replaceChildren();
+  if(activeModule==='home'){
+    const hero=create('div','module-hero');
+    const title=activeSpace==='visitor'?'Le voyage commence ici.':activeSpace==='traveler'?'Prêts pour la prochaine étape ?':'Les coulisses du voyage.';
+    const desc=activeSpace==='visitor'?'Retrouve ici les souvenirs qui seront partagés pendant le voyage.':activeSpace==='traveler'?'Organisation, photos, itinéraires : un espace pour préparer et vivre le road trip.':'Les futurs outils de configuration, de gestion et de contrôle.';
+    hero.append(create('h2','',title),create('p','',desc));box.append(hero);
+    const heading=create('div','module-heading');heading.append(create('h2','','Les modules'),create('p','','Sélectionne un module pour découvrir sa future place dans l’application.'));box.append(heading);
+    const grid=create('div','dashboard-grid');
+    for(const entry of list.slice(1)){
+      const b=create('button','dashboard-card');b.type='button';
+      const icon=create('span','card-icon',entry[1]);icon.setAttribute('aria-hidden','true');
+      b.append(icon,create('h3','',entry[2]),create('p','',entry[3]));b.onclick=()=>openModule(entry[0],true);grid.append(b);
+    }box.append(grid);
+  }else{
+    const entry=list.find(m=>m[0]===activeModule);
+    const head=create('div','module-heading');head.append(create('h2','',entry[2]),create('p','',entry[3]));box.append(head);
+    const empty=create('div','empty-panel');
+    const icon=create('div','empty-icon',entry[1]);icon.setAttribute('aria-hidden','true');
+    empty.append(icon,create('h3','','À venir'),create('p','','Cette vue présente uniquement la structure du futur module. Les données, formulaires, autorisations et actions seront développés dans les prochaines versions.'));
+    if(activeModule==='settings'){const b=create('button','btn','Essayer les thèmes graphiques');b.onclick=()=>$('appearance').showModal();empty.append(b);}
+    else if(activeModule==='museum'){const b=create('button','btn outline','Prévisualiser la palette sépia');b.onclick=()=>{preferences.theme='museum';applyAppearance();};empty.append(b);}
+    else{const b=create('button','btn outline','Revenir à l’accueil');b.onclick=()=>openModule('home',true);empty.append(b);}
+    box.append(empty);
   }
 }
-async function listFiles(){
-  const data=await edge("list");
-  fileRows=data.files;renderFiles();
-  log(fileRows.length+" fichier(s) de test dans Backblaze.");
-}
-$("refresh").onclick=()=>guarded("Liste",listFiles);
-$("photo").onchange=()=>{
-  const f=$("photo").files[0];
-  $("fileStatus").textContent=f ? f.name+" · "+bytes(f.size) : "Aucune image sélectionnée.";
-  $("upload").disabled=busy||!f;
-};
-function putFile(url, file){
-  return new Promise((resolve,reject)=>{
-    const x=new XMLHttpRequest();x.open("PUT",url);x.setRequestHeader("Content-Type",file.type);x.timeout=120000;
-    x.upload.onprogress=e=>{if(e.lengthComputable)$("progress").value=Math.round(e.loaded/e.total*100);};
-    x.onload=()=>x.status>=200&&x.status<300?resolve():reject(new Error("Envoi B2 HTTP "+x.status+"."));
-    x.onerror=()=>reject(new Error("Transfert inaccessible : vérifier CORS, Internet et plafond Backblaze."));
-    x.ontimeout=()=>reject(new Error("Délai de transfert dépassé."));x.send(file);
-  });
-}
-$("upload").onclick=()=>guarded("Envoi photo",async()=>{
-  const f=$("photo").files[0];
-  if(!f||!["image/jpeg","image/png","image/webp"].includes(f.type)||f.size<=0||f.size>C.maxBytes)throw new Error("Sélectionne un JPEG, PNG ou WebP non vide de 5 Mio maximum.");
-  try{const img=await createImageBitmap(f);img.close();}catch{throw new Error("Le fichier ne semble pas être une image lisible.");}
-  const ticket=await edge("upload",{type:f.type,size:f.size});
-  $("progress").hidden=false;$("progress").value=0;
-  try{
-    await putFile(ticket.url,f);$("progress").value=100;
-    const verified=await edge("verify",{key:ticket.key,size:f.size,type:f.type});
-    if(!verified.verified)throw new Error("Taille ou type non conforme à l'envoi attendu.");
-    log("Envoi direct B2 et vérification serveur validés ("+bytes(f.size)+").");
-    indicator("b2","ok","Envoi validé");
-    await listFiles();
-    $("photo").value="";$("fileStatus").textContent="Envoi terminé. Sélectionne un fichier dans la liste pour l'afficher.";
-  }finally{$("progress").hidden=true;}
-},()=>indicator("b2","fail","Envoi non validé"));
-function showImage(key){guarded("Lecture photo",async()=>{
-  clearPreview();
-  const data=await edge("read",{key});
-  const res=await fetch(data.url,{cache:"no-store"});
-  if(!res.ok)throw new Error("Lecture B2 HTTP "+res.status+".");
-  const blob=await res.blob();
-  if(!["image/jpeg","image/png","image/webp"].includes(blob.type)||blob.size>C.maxBytes)throw new Error("Image reçue non conforme.");
-  if(blob.size!==data.size)throw new Error("Taille reçue non conforme.");
-  previewURL=URL.createObjectURL(blob);previewName=key.split("/").pop();previewKey=key;
-  $("preview").src=previewURL;$("previewCaption").textContent=previewName+" · "+bytes(blob.size);$("previewPanel").hidden=false;
-  try{await $("preview").decode();}catch{clearPreview();throw new Error("L'image reçue ne peut pas être affichée.");}
-  log("Lecture signée et affichage validés.");
-  const privacy=await edge("private",{key});
-  if(!privacy.private)throw new Error("ALERTE : la confidentialité du bucket n'est pas confirmée.");
-  log("Lecture sans signature refusée par Backblaze (HTTP "+privacy.status+").");
-});}
-$("download").onclick=()=>{
-  if(!previewURL)return;
-  const a=document.createElement("a");a.href=previewURL;a.download=previewName;a.click();log("Téléchargement de l'image lancé.");
-};
-function deleteImage(key){
-  if(!confirm("Supprimer définitivement toutes les versions de ce fichier de test ?"))return;
-  guarded("Suppression",async()=>{
-    const result=await edge("delete",{key});
-    if(!result.deleted)throw new Error("Suppression non confirmée.");
-    if(previewKey===key)clearPreview();
-    log("Suppression définitive confirmée : "+result.versions+" version(s) ou marqueur(s) supprimé(s).");
-    await listFiles();
-  });
-}
-$("copyLog").onclick=async()=>{try{await navigator.clipboard.writeText($("log").textContent);log("Journal copié.");}catch{log("Copie indisponible : sélectionne le texte manuellement.");}};
-sessionUI();
+document.querySelector('.brand').addEventListener('click',e=>{if(session){e.preventDefault();openModule('home',true);}});

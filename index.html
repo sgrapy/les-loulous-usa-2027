@@ -1,64 +1,113 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" data-theme="road" data-mode="light">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex,nofollow">
-  <title>Les loulous aux USA — Test technique</title>
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./app.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#183c3b">
+<title>Les loulous aux USA — Road trip 2027</title>
+<link rel="icon" href="./assets/favicon.png" type="image/png">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.js"></script>
 </head>
 <body>
-  <header class="top">
-    <div><p class="brand">LES LOULOUS AUX USA</p><h1>Test de l'infrastructure <span>v0.1.0</span></h1></div>
-    <div class="status" id="sessionStatus">Non connecté</div>
-  </header>
-  <main>
-    <p class="intro">Validation de GitHub Pages, Supabase et Backblaze avant le développement du blog. Utilise une photo de test non personnelle.</p>
-    <section class="cards" aria-label="Services">
-      <article><span class="dot ok"></span> GitHub Pages <small>Interface chargée</small></article>
-      <article><span class="dot" id="authDot"></span> Supabase Auth <small id="authState">À tester</small></article>
-      <article><span class="dot" id="sqlDot"></span> PostgreSQL <small id="sqlState">À tester</small></article>
-      <article><span class="dot" id="b2Dot"></span> Backblaze B2 <small id="b2State">À tester</small></article>
-    </section>
-    <section class="panel" id="loginPanel">
-      <h2>Connexion au compte de test</h2>
-      <form id="loginForm">
-        <label for="email">Adresse e-mail</label>
-        <input id="email" type="email" autocomplete="username" required>
-        <label for="password">Mot de passe</label>
-        <input id="password" type="password" autocomplete="current-password" required>
-        <button type="submit" class="primary">Se connecter</button>
-      </form>
-      <p class="hint">Aucune inscription ouverte. La session de test reste uniquement en mémoire et disparaît au rechargement.</p>
-    </section>
-    <section class="panel" id="testPanel" hidden>
-      <div class="section-head"><h2>Vérifier les services</h2><button id="logout" type="button" class="secondary">Se déconnecter</button></div>
-      <div class="actions">
-        <button id="sql" type="button">Tester SQL + RLS</button>
-        <button id="ping" type="button">Tester Backblaze</button>
-        <button id="anonymous" type="button">Tester le refus sans connexion</button>
-      </div>
-      <h2>Photographie de test</h2>
-      <label for="photo">Choisir une image JPEG, PNG ou WebP (5 Mio max.)</label>
-      <input id="photo" type="file" accept="image/jpeg,image/png,image/webp">
-      <button id="upload" type="button" class="primary" disabled>Envoyer vers Backblaze</button>
-      <progress id="progress" max="100" value="0" hidden></progress>
-      <p id="fileStatus" class="hint" role="status">Aucune image sélectionnée.</p>
-      <div class="section-head"><h3>Fichiers de test</h3><button id="refresh" type="button" class="secondary">Actualiser</button></div>
-      <p class="hint">Seuls les fichiers du dossier de test de ton compte apparaissent ici.</p>
-      <ul id="files" class="files"></ul>
-      <div id="previewPanel" hidden>
-        <figure><img id="preview" alt="Photographie de test récupérée depuis Backblaze"><figcaption id="previewCaption"></figcaption></figure>
-        <button id="download" type="button" class="secondary">Télécharger l'image</button>
-      </div>
-    </section>
-    <section class="panel">
-      <div class="section-head"><h2>Journal des opérations</h2><button id="copyLog" type="button" class="secondary">Copier</button></div>
-      <pre id="log" role="log" aria-live="polite">Prêt.</pre>
-      <p class="hint">Le journal ne contient ni mots de passe, ni jetons, ni liens signés.</p>
-    </section>
-  </main>
-  <footer>Les loulous aux USA · environnement de validation temporaire</footer>
+<a class="skip" href="#main">Aller au contenu</a>
+<header class="topbar">
+  <a class="brand" href="#accueil" aria-label="Les loulous aux USA, accueil">
+    <span class="brand-mark" aria-hidden="true"><span>US</span><b>27</b></span>
+    <span class="brand-name">Les loulous<span>aux USA <i>2027</i></span></span>
+  </a>
+  <nav id="public-nav" class="public-nav" aria-label="Navigation principale">
+    <a href="#accueil">Accueil</a><a href="#destinations">Destinations</a><a href="#voyage">Le voyage</a>
+  </nav>
+  <div class="top-actions">
+    <button class="icon-btn" id="appearance-toggle" aria-label="Personnaliser l'apparence" title="Apparence">☼</button>
+    <a id="login-link" class="btn small" href="#connexion">Se connecter <span aria-hidden="true">↗</span></a>
+    <button id="logout" class="btn small outline" hidden>Déconnexion</button>
+    <button class="icon-btn mobile-toggle" id="menu-toggle" aria-label="Ouvrir le menu" aria-controls="public-nav" aria-expanded="false">☰</button>
+  </div>
+</header>
+
+<main id="main">
+<div id="public-view">
+  <section class="hero" id="accueil" aria-labelledby="hero-title">
+    <img class="hero-photo" src="./assets/route-ouest.webp" alt="Route à travers un paysage désertique de l'Ouest américain au coucher du soleil, illustration photographique générée" fetchpriority="high">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <div class="hero-tag"><span class="star" aria-hidden="true">✦</span> 6 – 23 JUILLET 2027</div>
+      <h1 id="hero-title">L'Amérique<br><em>en famille.</em></h1>
+      <p>Un road trip dans l'Ouest américain, des grands espaces aux villes mythiques. Suis nos aventures, de la première étape aux derniers souvenirs.</p>
+      <div class="hero-actions"><a class="btn cream" href="#connexion">Entrer dans l'aventure <span aria-hidden="true">→</span></a><a class="hero-secondary" href="#destinations">Découvrir les destinations <span aria-hidden="true">↓</span></a></div>
+    </div>
+    <div class="hero-credit">OUEST AMÉRICAIN · VISUEL D'AMBIANCE</div>
+  </section>
+  <section class="countdown" aria-label="Compte à rebours avant le voyage">
+    <div class="count-intro"><span class="eyebrow">LE GRAND DÉPART</span><h2 id="count-title">La route nous attend.</h2><p id="count-detail">Départ le 6 juillet 2027</p></div>
+    <div class="clock" id="clock" aria-label="Temps restant">
+      <div><strong id="days">—</strong><span>JOURS</span></div>
+      <div><strong id="hours">—</strong><span>HEURES</span></div>
+      <div><strong id="minutes">—</strong><span>MIN</span></div>
+      <div><strong id="seconds">—</strong><span>SEC</span></div>
+    </div>
+    <span class="count-decoration" aria-hidden="true">✳</span>
+  </section>
+  <section class="section" id="destinations">
+    <div class="section-heading"><div><p class="eyebrow">CAP SUR L'OUEST</p><h2>Les grandes destinations</h2></div><p>Quatre villes emblématiques, et tant de paysages à découvrir entre elles.</p></div>
+    <div class="destination-grid">
+      <article class="destination pnw"><span class="destination-art" aria-hidden="true">☁<i>▲</i><b>▲</b></span><div><span>WASHINGTON</span><h3>Seattle</h3><p>Forêts, océan et skyline.</p></div><button class="destination-button" data-destination="seattle" aria-label="Découvrir Seattle">↗</button></article>
+      <article class="destination neon"><span class="destination-art" aria-hidden="true">✧<i>✦</i><b>✧</b></span><div><span>NEVADA</span><h3>Las Vegas</h3><p>Lumières au cœur du désert.</p></div><button class="destination-button" data-destination="vegas" aria-label="Découvrir Las Vegas">↗</button></article>
+      <article class="destination coast"><span class="destination-art" aria-hidden="true">☀<i>✳</i><b>≈</b></span><div><span>CALIFORNIE</span><h3>Los Angeles</h3><p>Sunset, palmiers et cinéma.</p></div><button class="destination-button" data-destination="la" aria-label="Découvrir Los Angeles">↗</button></article>
+      <article class="destination bridge"><span class="destination-art" aria-hidden="true">☁<i>╱╲</i><b>≈</b></span><div><span>CALIFORNIE</span><h3>San Francisco</h3><p>La baie et son pont légendaire.</p></div><button class="destination-button" data-destination="sf" aria-label="Découvrir San Francisco">↗</button></article>
+    </div>
+    <p class="muted hint">Les destinations présentées ne constituent pas encore un itinéraire daté ou validé.</p>
+  </section>
+  <section class="section trip" id="voyage">
+    <div class="trip-copy"><p class="eyebrow">LE CARNET DE ROUTE</p><h2>Une aventure à partager.</h2><p>Un espace pour suivre le voyage au fil des jours, retrouver les photos et raconter les moments qui comptent. Le journal de bord sera accessible uniquement aux membres invités.</p><a class="text-link" href="#connexion">Accéder au carnet →</a></div>
+    <div class="map-preview" role="img" aria-label="Schéma non à l'échelle de la côte ouest des États-Unis, avec Seattle au nord, San Francisco puis Los Angeles au sud, Las Vegas à l'est de Los Angeles">
+      <span class="map-water">OCÉAN PACIFIQUE</span><span class="map-land"></span>
+      <span class="map-marker m1"><i></i>Seattle</span>
+      <span class="map-marker m2"><i></i>San Francisco</span>
+      <span class="map-marker m3"><i></i>Los Angeles</span>
+      <span class="map-marker m4"><i></i>Las Vegas</span>
+      <span class="map-north">↑ N</span><span class="map-note">Schéma indicatif · non à l'échelle</span>
+    </div>
+  </section>
+  <section class="login-section" id="connexion" aria-labelledby="login-title">
+    <div class="login-intro"><p class="eyebrow">ESPACE PRIVÉ</p><h2 id="login-title">On part ensemble ?</h2><p>Connecte-toi avec ton compte pour accéder à l'espace réservé aux proches et aux voyageurs.</p><p class="login-note">L'accès est sur invitation. Aucune inscription publique.</p></div>
+    <form class="login-form" id="login-form">
+      <label for="email">Adresse e-mail</label><input id="email" name="email" type="email" autocomplete="username" required placeholder="nom@exemple.fr">
+      <label for="password">Mot de passe</label><div class="password-field"><input id="password" name="password" type="password" autocomplete="current-password" required><button type="button" class="show-password" id="show-password" aria-label="Afficher le mot de passe" aria-pressed="false">Afficher</button></div>
+      <button class="btn" type="submit" id="submit-login">Se connecter <span aria-hidden="true">→</span></button>
+      <p class="form-message" id="login-message" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+</div>
+
+<div id="member-view" class="member-view" hidden>
+  <aside class="sidebar" id="sidebar">
+    <div class="side-heading"><p class="eyebrow">LE CARNET DE ROUTE</p><h2 id="space-title">Espace membre</h2></div>
+    <nav id="module-nav" aria-label="Modules disponibles en aperçu"></nav>
+    <div class="side-footer"><button id="side-settings" class="nav-button">☼ <span>Apparence</span></button><a class="nav-button" href="./diagnostic/">⚙ <span>Diagnostic technique</span></a></div>
+  </aside>
+  <section class="workspace">
+    <div class="preview-notice"><strong>Aperçu de conception — v0.2.0</strong><span>Aucun rôle ni droit métier n'est attribué par cette interface. Toutes les vues sont des maquettes sans données privées.</span></div>
+    <div class="workspace-toolbar"><p id="member-greeting">Bienvenue !</p><div class="space-switch" role="group" aria-label="Choisir l'espace à prévisualiser"><button data-space="visitor" aria-pressed="true">Visiteur</button><button data-space="traveler" aria-pressed="false">Voyageur</button><button data-space="admin" aria-pressed="false">Super-admin</button></div></div>
+    <div id="module-content" tabindex="-1"></div>
+  </section>
+  <nav class="bottom-nav" id="mobile-nav" aria-label="Raccourcis mobiles"></nav>
+</div>
+</main>
+
+<footer class="footer"><div><strong>Les loulous aux USA</strong><span>Road trip familial · 2027</span></div><div class="footer-links"><a href="./diagnostic/">Diagnostic technique</a><span>v0.2.0</span></div></footer>
+
+<dialog id="appearance" aria-labelledby="appearance-title">
+  <div class="dialog-head"><h2 id="appearance-title">Personnaliser l'apparence</h2><button class="icon-btn" data-close="appearance" aria-label="Fermer">×</button></div>
+  <p>Ces préférences restent sur cet appareil.</p>
+  <fieldset><legend>Mode d'affichage</legend><div class="choices"><label><input type="radio" name="mode" value="auto"> Automatique</label><label><input type="radio" name="mode" value="light"> Clair</label><label><input type="radio" name="mode" value="dark"> Sombre</label></div></fieldset>
+  <label for="theme">Univers graphique</label><select id="theme"><option value="road">Route 66 · rétro</option><option value="pnw">Nord-Ouest · forêts</option><option value="neon">Las Vegas · néon</option><option value="coast">Californie · océan</option><option value="desert">Far West · désert</option><option value="paper">Carnet de voyage</option><option value="museum">Sépia · aperçu musée</option></select>
+  <label class="check"><input id="reduce-motion" type="checkbox"> Réduire les animations</label>
+  <div class="dialog-actions"><button class="btn outline" id="reset-appearance">Réinitialiser</button><button class="btn" data-close="appearance">Terminé</button></div>
+</dialog>
+<dialog id="destination-dialog" aria-labelledby="destination-title"><div class="dialog-head"><h2 id="destination-title"></h2><button class="icon-btn" data-close="destination-dialog" aria-label="Fermer">×</button></div><p id="destination-text"></p><div class="dialog-actions"><button class="btn outline" id="destination-theme">Essayer ce thème</button><button class="btn" data-close="destination-dialog">Fermer</button></div></dialog>
 </body>
 </html>

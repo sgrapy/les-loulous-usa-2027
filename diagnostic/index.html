@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Les loulous aux USA — Test technique</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div><p class="brand">LES LOULOUS AUX USA</p><h1>Test de l'infrastructure <span>v0.1.0</span></h1></div>
+    <div class="status" id="sessionStatus">Non connecté</div>
+  </header>
+  <main>
+    <p><a href="../" style="color:inherit">← Retour au site</a></p>
+    <p class="intro">Validation de GitHub Pages, Supabase et Backblaze avant le développement du blog. Utilise une photo de test non personnelle.</p>
+    <section class="cards" aria-label="Services">
+      <article><span class="dot ok"></span> GitHub Pages <small>Interface chargée</small></article>
+      <article><span class="dot" id="authDot"></span> Supabase Auth <small id="authState">À tester</small></article>
+      <article><span class="dot" id="sqlDot"></span> PostgreSQL <small id="sqlState">À tester</small></article>
+      <article><span class="dot" id="b2Dot"></span> Backblaze B2 <small id="b2State">À tester</small></article>
+    </section>
+    <section class="panel" id="loginPanel">
+      <h2>Connexion au compte de test</h2>
+      <form id="loginForm">
+        <label for="email">Adresse e-mail</label>
+        <input id="email" type="email" autocomplete="username" required>
+        <label for="password">Mot de passe</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+        <button type="submit" class="primary">Se connecter</button>
+      </form>
+      <p class="hint">Aucune inscription ouverte. La session de test reste uniquement en mémoire et disparaît au rechargement.</p>
+    </section>
+    <section class="panel" id="testPanel" hidden>
+      <div class="section-head"><h2>Vérifier les services</h2><button id="logout" type="button" class="secondary">Se déconnecter</button></div>
+      <div class="actions">
+        <button id="sql" type="button">Tester SQL + RLS</button>
+        <button id="ping" type="button">Tester Backblaze</button>
+        <button id="anonymous" type="button">Tester le refus sans connexion</button>
+      </div>
+      <h2>Photographie de test</h2>
+      <label for="photo">Choisir une image JPEG, PNG ou WebP (5 Mio max.)</label>
+      <input id="photo" type="file" accept="image/jpeg,image/png,image/webp">
+      <button id="upload" type="button" class="primary" disabled>Envoyer vers Backblaze</button>
+      <progress id="progress" max="100" value="0" hidden></progress>
+      <p id="fileStatus" class="hint" role="status">Aucune image sélectionnée.</p>
+      <div class="section-head"><h3>Fichiers de test</h3><button id="refresh" type="button" class="secondary">Actualiser</button></div>
+      <p class="hint">Seuls les fichiers du dossier de test de ton compte apparaissent ici.</p>
+      <ul id="files" class="files"></ul>
+      <div id="previewPanel" hidden>
+        <figure><img id="preview" alt="Photographie de test récupérée depuis Backblaze"><figcaption id="previewCaption"></figcaption></figure>
+        <button id="download" type="button" class="secondary">Télécharger l'image</button>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="section-head"><h2>Journal des opérations</h2><button id="copyLog" type="button" class="secondary">Copier</button></div>
+      <pre id="log" role="log" aria-live="polite">Prêt.</pre>
+      <p class="hint">Le journal ne contient ni mots de passe, ni jetons, ni liens signés.</p>
+    </section>
+  </main>
+  <footer>Les loulous aux USA · environnement de validation temporaire</footer>
+</body>
+</html>

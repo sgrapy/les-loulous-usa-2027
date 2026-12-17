@@ -1,4 +1,4 @@
-import { $ } from '../utils/dom.js';
+import { $ } from '../utils/dom.js?v=0.6.12';
 
 const root = document.documentElement;
 const colorQuery = matchMedia('(prefers-color-scheme: dark)');

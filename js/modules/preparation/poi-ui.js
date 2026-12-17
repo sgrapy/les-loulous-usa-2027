@@ -1,7 +1,7 @@
-import {create} from '../../utils/dom.js';
-import {field,selectField,button,statusNode} from '../../components/account-ui.js';
-import {defaults,newId,normalizeRecord,CATEGORIES,PRIORITIES} from './model.js';
-import {VISIT_STATUSES,MARKER_SYMBOLS,MARKER_COLORS,POI_LIMITS} from './poi.js';
+import {create} from '../../utils/dom.js?v=0.6.12';
+import {field,selectField,button,statusNode} from '../../components/account-ui.js?v=0.6.12';
+import {defaults,newId,normalizeRecord,CATEGORIES,PRIORITIES} from './model.js?v=0.6.12';
+import {VISIT_STATUSES,MARKER_SYMBOLS,MARKER_COLORS,POI_LIMITS} from './poi.js?v=0.6.12';
 
 export function addPOIFields(input,select){
  select('visit_status','Statut du lieu',Object.entries(VISIT_STATUSES));

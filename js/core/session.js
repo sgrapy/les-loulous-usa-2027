@@ -1,12 +1,12 @@
-import {disposePublicMap} from '../components/public-map.js';
-import {clearVaults,hasVault} from '../modules/gps/vault.js';
-import {clearOfflineSnapshot,readOfflineSnapshot} from '../services/offline.js';
-import { Auth } from '../services/auth.js';
-import { $ } from '../utils/dom.js';
-import { readable } from '../utils/errors.js';
-import { ROLE_LABEL } from './permissions.js';
-import { acceptSettings, fetchMemberSettings, resetMemberSettings, settings } from '../services/settings.js';
-import { invitationPattern } from './validation.js';
+import {disposePublicMap} from '../components/public-map.js?v=0.6.12';
+import {clearVaults,hasVault} from '../modules/gps/vault.js?v=0.6.12';
+import {clearOfflineSnapshot,readOfflineSnapshot} from '../services/offline.js?v=0.6.12';
+import { Auth } from '../services/auth.js?v=0.6.12';
+import { $ } from '../utils/dom.js?v=0.6.12';
+import { readable } from '../utils/errors.js?v=0.6.12';
+import { ROLE_LABEL } from './permissions.js?v=0.6.12';
+import { acceptSettings, fetchMemberSettings, resetMemberSettings, settings } from '../services/settings.js?v=0.6.12';
+import { invitationPattern } from './validation.js?v=0.6.12';
 
 export let session = null, profile = null;
 let signInPending = false, checkPending = false, generation = 0;

@@ -1,10 +1,20 @@
-/* v0.6.11 : cache statique du carnet hors ligne uniquement. */
+/* v0.6.12 : instantané statique versionné. Aucune donnée privée dans le cache. */
 const ROOT = new URL('./', self.location.href);
+const VERSION = '0.6.12';
 const PREFIX = 'loulous-usa-offline:' + ROOT.pathname + ':';
-const CACHE = PREFIX + '0.6.11';
-const OFFLINE = new URL('offline.html',ROOT).href;
-const STATIC = [OFFLINE, ...['assets/icons/app-192.png','assets/icons/app-512.png','js/offline-view.js','js/services/offline.js','js/modules/preparation/model.js','js/modules/preparation/offline-merge.js','js/modules/preparation/poi.js','assets/images/maps/roadtrip-2027.webp','css/modules/offline-maps.css','css/modules/offline-carnet.css','js/modules/offline-maps/packs.js','js/modules/offline-maps/ui.js'].map(x=>new URL(x,ROOT).href)];
+const CACHE = PREFIX + VERSION;
+const asset = path => new URL(path+'?v='+VERSION,ROOT).href;
+const OFFLINE = asset('offline.html');
+const STATIC = [OFFLINE, ...[
+  'assets/icons/app-192.png','assets/icons/app-512.png','assets/icons/app-maskable-512.png',
+  'assets/icons/apple-touch-180.png','assets/icons/favicon.png','assets/images/brand/logo-web.webp',
+  'js/offline-view.js','js/services/offline.js','js/modules/preparation/model.js',
+  'js/modules/preparation/offline-merge.js','js/modules/preparation/poi.js',
+  'assets/images/maps/roadtrip-2027.webp','css/modules/offline-maps.css',
+  'css/modules/offline-carnet.css','js/modules/offline-maps/packs.js','js/modules/offline-maps/ui.js'
+].map(asset)];
 self.addEventListener('install', event => {
+  // Instantané complet avant activation ; ne pas forcer une bascule en cours d'édition.
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(STATIC.map(url=>new Request(url,{cache:'reload',credentials:'omit'})))));
 });
 self.addEventListener('activate', event => {
@@ -18,15 +28,19 @@ self.addEventListener('message',event=>{
 });
 self.addEventListener('fetch',event=>{
   const req=event.request,url=new URL(req.url);
-  // Ne jamais intercepter Auth, API, B2, liens signés, autres pages, diagnostic, ou POST.
+  // Flux externes, API, liens signés et mutations jamais mis en cache.
   if(req.method!=='GET'||url.origin!==ROOT.origin||req.headers.has('authorization'))return;
-  if(req.mode==='navigate'&&(url.pathname===ROOT.pathname||url.pathname===ROOT.pathname+'index.html')){
-    event.respondWith(fetch(req).catch(async()=>{
+  const entry=url.pathname===ROOT.pathname||url.pathname===ROOT.pathname+'index.html';
+  const offlineEntry=url.pathname===ROOT.pathname+'offline.html';
+  if(req.mode==='navigate'&&(entry||offlineEntry)){
+    // En ligne, récupérer le document actuel. Hors ligne, un seul instantané cohérent.
+    event.respondWith(fetch(req,{cache:'no-cache'}).catch(async()=>{
       const cache=await caches.open(CACHE);
       return (await cache.match(OFFLINE))||new Response('Connexion nécessaire.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
     }));
     return;
   }
+  // Une URL d'une autre version (ou sans version) ne doit jamais recevoir un vieux module.
   if(STATIC.includes(url.href)){
     event.respondWith((async()=>{
       const cache=await caches.open(CACHE);

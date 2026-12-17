@@ -1,8 +1,8 @@
-import { create } from '../../utils/dom.js';
-import { section, statusNode, button } from '../../components/account-ui.js';
-import { profile } from '../../core/session.js';
-import { Auth } from '../../services/auth.js';
-import { settings, settingsAvailable, OPTIONAL_MODULES } from '../../services/settings.js';
+import { create } from '../../utils/dom.js?v=0.6.12';
+import { section, statusNode, button } from '../../components/account-ui.js?v=0.6.12';
+import { profile } from '../../core/session.js?v=0.6.12';
+import { Auth } from '../../services/auth.js?v=0.6.12';
+import { settings, settingsAvailable, OPTIONAL_MODULES } from '../../services/settings.js?v=0.6.12';
 
 const format = n => Number.isInteger(n) && n>=0 ? n.toLocaleString('fr-FR') : '—';
 const stat=(label,n)=>{

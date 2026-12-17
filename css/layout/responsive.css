@@ -28,11 +28,8 @@
     padding:0 12px
   }
   .brand-mark {
-    width:36px;
-    height:44px
-  }
-  .brand-mark b {
-    font-size:18px
+    width:43px;
+    height:49px
   }
   .brand-name {
     font-size:17px
@@ -75,10 +72,17 @@
     padding:12px 0
   }
   .hero {
+    flex-direction:column;
     height:auto;
     min-height:470px;
     border-radius:18px;
-    align-items:flex-end
+    align-items:stretch
+  }
+  .hero-brand {
+    order:-1;
+    width:min(45%,175px);
+    align-self:center;
+    margin:24px 0 0
   }
   .hero-photo {
     object-position:58% center
@@ -87,7 +91,7 @@
     background:linear-gradient(0deg,#101d1bf0 0%,#1d2828a6 50%,#18201d23 100%)
   }
   .hero-content {
-    padding:25px 24px 44px
+    padding:18px 24px 44px
   }
   .hero h1 {
     font-size:clamp(54px,11vw,74px)

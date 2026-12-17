@@ -13,6 +13,7 @@
   isolation:isolate;
   display:flex;
   align-items:center;
+  justify-content:space-between;
   color:#fff4df;
   background:#68452f
 }
@@ -36,7 +37,9 @@
 
 .hero-content {
   padding:clamp(30px,5vw,76px);
-  max-width:700px
+  max-width:700px;
+  min-width:0;
+  flex:1 1 auto
 }
 
 .hero-tag {
@@ -94,4 +97,13 @@
   letter-spacing:.16em;
   font-size:9px;
   color:#f6e8d2
+}
+
+.hero-brand {
+  width:clamp(170px,29vw,390px);
+  height:auto;
+  object-fit:contain;
+  flex:0 0 auto;
+  margin-right:clamp(24px,5vw,76px);
+  filter:drop-shadow(0 6px 12px #07192366)
 }

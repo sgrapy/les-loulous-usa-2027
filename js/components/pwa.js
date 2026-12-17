@@ -1,4 +1,4 @@
-import { $ } from '../utils/dom.js';
+import { $ } from '../utils/dom.js?v=0.6.12';
 
 export function initPwa(){
   if(typeof navigator==='undefined')return;
@@ -31,6 +31,7 @@ export function initPwa(){
     $('update-app').hidden=false;
     $('update-app').onclick=()=>{
       if(!registration.waiting)return;
+      if(!confirm('Enregistre tes modifications avant de mettre à jour. Le carnet chiffré et les cartes téléchargées seront conservés. Continuer ?'))return;
       updating=true;
       registration.waiting.postMessage('ACTIVATE_LOULOUS_UPDATE');
     };

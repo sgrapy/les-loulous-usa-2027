@@ -21,29 +21,11 @@
 }
 
 .brand-mark {
-  width:44px;
-  height:53px;
-  display:grid;
-  place-content:center;
-  text-align:center;
-  border:2px solid currentColor;
-  border-radius:12px 12px 20px 20px;
-  transform:rotate(-5deg);
-  font-weight:900;
-  letter-spacing:.13em;
-  background:var(--cream);
-  color:#183f3e;
-  box-shadow:2px 2px 0 #b94d38
-}
-
-.brand-mark span {
-  font-size:11px;
-  border-bottom:1px solid
-}
-
-.brand-mark b {
-  font-size:22px;
-  letter-spacing:-.06em
+  width:60px;
+  height:64px;
+  object-fit:contain;
+  flex-shrink:0;
+  display:block
 }
 
 .brand-name {

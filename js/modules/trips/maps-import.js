@@ -1,4 +1,4 @@
-import {point,coord} from './model.js';
+import {point,coord} from './model.js?v=0.6.12';
 const hostOK=h=>/^(?:www\.|maps\.)?google\.(?:com|fr|co\.uk|ca|de|es|it|be|ch)$/.test(h);
 const clean=s=>s.trim().replace(/\s+/g,' ');
 const canonical=s=>clean(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();

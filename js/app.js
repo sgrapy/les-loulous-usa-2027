@@ -1,12 +1,12 @@
-import {initPublicGeo} from './modules/geo-sharing/shared.js';
-import {initPublicMap} from './components/public-map.js';
-import { initAppearance } from './components/appearance.js';
-import { initDestinations } from './components/destinations.js';
-import { initCountdown } from './components/countdown.js';
-import { initSession } from './core/session.js';
-import { initPwa } from './components/pwa.js';
-import { loadPublicSettings } from './services/settings.js';
-import * as workspace from './core/workspace.js';
+import {initPublicGeo} from './modules/geo-sharing/shared.js?v=0.6.12';
+import {initPublicMap} from './components/public-map.js?v=0.6.12';
+import { initAppearance } from './components/appearance.js?v=0.6.12';
+import { initDestinations } from './components/destinations.js?v=0.6.12';
+import { initCountdown } from './components/countdown.js?v=0.6.12';
+import { initSession } from './core/session.js?v=0.6.12';
+import { initPwa } from './components/pwa.js?v=0.6.12';
+import { loadPublicSettings } from './services/settings.js?v=0.6.12';
+import * as workspace from './core/workspace.js?v=0.6.12';
 
 // Initialisation explicite : composants publics, navigation, puis session.
 initAppearance();

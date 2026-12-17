@@ -1,4 +1,4 @@
-import {simplify,point,distance} from './model.js';
+import {simplify,point,distance} from './model.js?v=0.6.12';
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 export async function calculateByLegs({coordinates,mode,preference,avoid},call,{onProgress=()=>{},alive=()=>true,pause=wait}={}){
  if(!Array.isArray(coordinates)||coordinates.length<2||coordinates.length>15||!coordinates.every(point))throw Error('2 à 15 étapes valides nécessaires.');

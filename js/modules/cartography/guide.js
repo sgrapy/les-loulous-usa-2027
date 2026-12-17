@@ -67,8 +67,22 @@ export const samePlace=(a,b)=>a.id===b.id||(norm(a.name)===norm(b.name)&&norm(a.
 export function guideRecords(places=[]){return GUIDE.filter(g=>!places.some(p=>samePlace(p,g))).map(p=>({...p,kind:'guide',events:[],approximate:true}));}
 export const isCity=(r,c)=>norm(r.city)===norm(c[0]);
 const closeToCity=(p,c)=>Number.isFinite(p.latitude)&&Number.isFinite(p.longitude)&&Math.hypot((p.latitude-c[3])*111.195,(p.longitude-c[2])*111.195*Math.cos(c[3]*Math.PI/180))<=30;
-export function routeMatch(group,routes=[]){const a=group.cities[0],b=group.cities.at(-1);return routes.filter(r=>r.stops?.length>=2&&(norm(r.stops[0].name)===norm(a[0])||closeToCity(r.stops[0],a))&&(norm(r.stops.at(-1).name)===norm(b[0])||closeToCity(r.stops.at(-1),b))).sort((a,b)=>Number(!!b.result&&b.result.source!=='direct')-Number(!!a.result&&a.result.source!=='direct'))[0]||null;}
-export function routeLine(group,routes=[]){const r=routeMatch(group,routes);if(r?.result?.source!=='direct'&&r?.result?.coordinates?.length>1)return {line:r.result.coordinates,actual:true};return {line:r?.stops?.length>=2?r.stops.map(s=>[s.longitude,s.latitude]):group.cities.map(c=>[c[2],c[3]]),actual:false};}
+// Match all required cities in order, not just endpoints; prefer the road geometry.
+export function routeMatch(group,routes=[]){
+ const cities=group.cities;
+ function matches(r){
+  if(r.mode&&r.mode!=='car'||r.stops?.length<cities.length||!r.stops?.length)return false;
+  const stops=r.stops;
+  if(!closeToCity(stops[0],cities[0])||!closeToCity(stops.at(-1),cities.at(-1)))return false;
+  let i=1;for(const c of cities.slice(1,-1)){while(i<stops.length-1&&!closeToCity(stops[i],c))i++;if(i>=stops.length-1)return false;i++;}
+  return true;
+ }
+ return routes.filter(matches).sort((a,b)=>Number(!!b.result&&b.result.source!=='direct')-Number(!!a.result&&a.result.source!=='direct')||String(a.date||'').localeCompare(String(b.date||''))||String(a.id||'').localeCompare(String(b.id||'')))[0]||null;
+}
+export function routeLine(group,routes=[]){
+ const r=routeMatch(group,routes);if(r?.result?.source!=='direct'&&r?.result?.coordinates?.length>1)return {line:r.result.coordinates,actual:true,route:r};
+ return {line:r?.stops?.length>=2?r.stops.map(s=>{const p=r.mode==='car'&&s.access?s.access:s;return [p.longitude,p.latitude]}):group.cities.map(c=>[c[2],c[3]]),actual:false,route:r};
+}
 // Local equirectangular approximation, distance from point to polyline, NOT driving detour.
 export function corridorKm(p,line){if(!Number.isFinite(p.latitude)||!Number.isFinite(p.longitude)||!line?.length)return Infinity;let min=Infinity;const scale=Math.cos(p.latitude*Math.PI/180)*111.195;for(let i=1;i<line.length;i++){const a=line[i-1],b=line[i],x=(a[0]-p.longitude)*scale,y=(a[1]-p.latitude)*111.195,dx=(b[0]-a[0])*scale,dy=(b[1]-a[1])*111.195,t=Math.max(0,Math.min(1,-(x*dx+y*dy)/(dx*dx+dy*dy||1)));min=Math.min(min,Math.hypot(x+t*dx,y+t*dy));}return min;}
 export function nearbyPlaces(records,line,radius=20){return records.filter(p=>!['city','stage','destination'].includes(p.kind)).map(p=>({p,km:corridorKm(p,line)})).filter(x=>x.km<=radius).sort((a,b)=>a.km-b.km);}

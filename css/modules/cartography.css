@@ -47,3 +47,14 @@ body.map-expanded{overflow:hidden}
 .map-road-sign,.public-map-pin{background:#386130!important;color:#fff!important;border:2px solid #fff!important;box-shadow:0 0 0 1px #263624,0 2px 6px #0005!important;border-radius:5px!important;padding:5px 8px!important;white-space:nowrap;min-width:0!important;min-height:0!important;font:bold 11px/1.2 system-ui,sans-serif!important;letter-spacing:.025em;text-transform:uppercase}
 .map-road-sign.large{font-size:13px!important}
 .map-road-sign:focus-visible{outline:3px solid #ffcc55;outline-offset:3px}
+.map-layout.map-only{grid-template-columns:minmax(0,1fr)}
+.map-sidebar[hidden],.map-day-panel[hidden]{display:none}
+.map-day-panel{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;display:grid;gap:8px}
+.map-day-nav,.map-day-events{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.map-day-nav .account-field{flex:1 1 180px;margin:0}
+.map-day-events .btn{min-height:44px;text-align:left;overflow-wrap:anywhere;white-space:normal}
+.map-day-overview h3{margin:.25rem 0}.map-progress{width:100%;height:12px;accent-color:var(--accent)}
+.map-day-route .account-field{max-width:500px}
+.map-measure-pin{display:grid;place-items:center;background:#8c48c7;color:white;font-weight:700;width:32px;height:32px;border:2px solid white;border-radius:50%;box-shadow:0 2px 6px #0006}
+.map-legend{font-size:.82rem;color:var(--muted);margin:7px 0}
+@media(max-width:800px){.map-day-nav .btn{min-height:44px;flex:1 1 120px}.map-day-events{max-height:12rem;overflow:auto}.map-day-events .btn{width:100%}.map-shell.is-expanded .map-canvas{height:65dvh}}

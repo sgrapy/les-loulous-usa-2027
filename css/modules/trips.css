@@ -7,3 +7,6 @@
 .trip-nearby-list{display:grid;gap:8px;margin-top:8px}
 .trip-nearby-item{display:grid;gap:5px;border:1px solid var(--line);border-radius:8px;padding:8px}
 .trip-nearby-item small{color:var(--muted)}
+.trip-quick-controls{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.75rem 0}
+.trip-quick-controls p{flex-basis:100%;margin:0}
+.trip-draggable-pin{cursor:grab}.trip-draggable-pin:active{cursor:grabbing}.trip-quick-pin{background:#a36512!important}

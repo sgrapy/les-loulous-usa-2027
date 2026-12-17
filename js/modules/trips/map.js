@@ -1,17 +1,20 @@
 import {loadEngine,mapStyle} from '../cartography/providers.js';
 import {coord,point} from './model.js';
 import {VEHICLES,normalizeTripPrefs} from './playback.js';
-export async function makeTripMap(el,onClick,alive,initial,onError=()=>{}){
+export async function makeTripMap(el,onClick,alive,initial,onError=()=>{},onMove=()=>false){
  const lib=await loadEngine();if(!alive())return null;
  let prefs=normalizeTripPrefs(initial),styleId=prefs.style;
- const map=new lib.Map({container:el,style:mapStyle(styleId),center:[-115,39],zoom:3});let timer=null;let markers=[],route=null,ready=false,proposals=new Map(),walk=null,variants=[],vehicle=null,position=null,closed=false;
+ const map=new lib.Map({container:el,style:mapStyle(styleId),center:[-115,39],zoom:3});let timer=null;let markers=[],route=null,ready=false,proposals=new Map(),walk=null,variants=[],vehicle=null,position=null,closed=false,previewMarker=null;
  function feature(c,kind){return {type:'Feature',properties:{kind},geometry:{type:'LineString',coordinates:c}}}
- function marker(p,cls,text,title){const b=document.createElement('span');b.className=cls;b.textContent=text;b.title=title;markers.push(new lib.Marker({element:b}).setLngLat(p).addTo(map))}
+ function marker(p,cls,text,title,index=null){const b=document.createElement('span');b.className=cls;b.textContent=text;b.title=title;const source=route;
+  const m=new lib.Marker({element:b,draggable:index!==null}).setLngLat(p).addTo(map);markers.push(m);
+  if(index!==null)m.on('dragend',()=>{if(closed||source!==route)return;const q=m.getLngLat(),coords=[((q.lng+180)%360+360)%360-180,q.lat];if(!point(coords)||!onMove(index,coords))m.setLngLat(p);});
+ }
  function draw(fit=true){if(!ready||!route||closed)return;markers.forEach(m=>m.remove());markers=[];
  const line=route.result?.coordinates||[],features=line.length>=2?[feature(line,'route')]:[],pts=[...line];
  for(const r of variants){const c=r.result?.coordinates;if(c?.length>=2){features.push(feature(c,'variant'));pts.push(...c)}}
  route.stops.forEach((s,i)=>{
-  const p=coord(s);pts.push(p);marker(p,'trip-pin',String(i+1),s.name);
+  const p=coord(s);pts.push(p);marker(p,'trip-pin trip-draggable-pin',route.stops.length===2?(i?'B':'A'):String(i+1),s.name+' · glisser pour déplacer',i);
   if(s.access&&route.mode==='car'){const a=coord(s.access);pts.push(a);features.push(feature([p,a],'link'));marker(a,'trip-pin trip-access-pin','A'+(i+1),'Accès routier : '+s.name)}
   const proposed=proposals.get(s);if(proposed&&route.mode==='car'){const a=coord(proposed);pts.push(a);features.push(feature([p,a],'proposal'));marker(a,'trip-pin trip-proposed-pin','?'+(i+1),'Proposition — non enregistrée')}
  });
@@ -44,7 +47,8 @@ export async function makeTripMap(el,onClick,alive,initial,onError=()=>{}){
    if(ready){for(const [k,v] of [['line-color',prefs.color],['line-width',prefs.width],['line-opacity',prefs.opacity],['line-dasharray',prefs.pattern==='dash'?[2,2]:null]])map.setPaintProperty('trip-route',k,v);renderVehicle(false);}
   },
   position(p,follow=false){position=p;renderVehicle(follow)},
+  preview(p){previewMarker?.remove();previewMarker=null;if(p&&!closed){const e=document.createElement('span');e.className='trip-pin trip-quick-pin';e.textContent='A';e.title='Départ provisoire';previewMarker=new lib.Marker({element:e}).setLngLat(p).addTo(map);}},
   fit(){draw(true)},
-  remove(){closed=true;clearTimeout(timer);markers.forEach(m=>m.remove());vehicle?.remove();map.remove();}
+  remove(){closed=true;clearTimeout(timer);markers.forEach(m=>m.remove());vehicle?.remove();previewMarker?.remove();map.remove();}
  };
 }

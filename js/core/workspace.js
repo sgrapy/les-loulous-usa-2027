@@ -50,14 +50,14 @@ export function showMember(preserve=false){
   history.replaceState(null,'',location.pathname+location.search);
   window.scrollTo({top:0,behavior:'instant'});
 }
-function openModule(id,focus=false){
+function openModule(id,focus=false,context={}){
   if(gpsOpen()&&(globalThis.navigator?.onLine===false||!mayLeaveGPS()))return;
   if(!hasSpace(activeSpace)||!moduleList().some(m=>m[0]===id))return;
-  activeModule=id;renderWorkspace();closeMenu();
+  activeModule=id;renderWorkspace(context);closeMenu();
   if(focus){$('module-content').focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});}
 }
 function moduleList(){return modules[activeSpace].filter(m=>(m[0]!=='invites'||canInvite(profile))&&(activeSpace==='admin'||!settings.disabled.includes(m[0]==='gps'?'trips':m[0])));}
-function renderWorkspace(){
+function renderWorkspace(context={}){
   disposeMap();disposeTrips();disposeGPS();
   if(!hasSpace(activeSpace))return;
   const list=moduleList();if(!list.some(m=>m[0]===activeModule))activeModule='home';$('space-title').textContent=names[activeSpace];
@@ -76,8 +76,8 @@ function renderWorkspace(){
   if(activeSpace==='traveler'&&activeModule==='gps'){renderGPS(box);return}
   if(activeSpace==='traveler'&&activeModule==='trips'){renderTrips(box);return}
   if(activeModule==='geo-sharing'&&['traveler','admin'].includes(activeSpace)){renderGeoSharing(box);return}
-  if(activeModule==='map'&&['visitor','traveler'].includes(activeSpace)){renderMap(box,activeSpace,openModule);return}
-  if(activeSpace==='traveler'&&['planning','visits','stays','flights'].includes(activeModule)){renderPreparation(box,activeModule==='visits'?'places':activeModule);return}
+  if(activeModule==='map'&&['visitor','traveler'].includes(activeSpace)){renderMap(box,activeSpace,openModule,undefined,context);return}
+  if(activeSpace==='traveler'&&['planning','visits','stays','flights'].includes(activeModule)){renderPreparation(box,activeModule==='visits'?'places':activeModule,{date:context.date,openModule});return}
   if(activeModule==='profile'){renderProfile(box, renderWorkspace);return}
   if(activeModule==='members'){renderMembers(box, renderWorkspace);return}
   if(activeModule==='invites'){renderInvites(box);return}

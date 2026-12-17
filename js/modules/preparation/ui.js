@@ -1,3 +1,4 @@
+import {settings} from '../../services/settings.js';
 import {isDayMeta,isDayTask,isProgramEvent} from './daily.js';
 import {renderDailyImport} from './daily-ui.js';
 import {addPOIFields,appendPOIDetails} from './poi-ui.js';
@@ -28,12 +29,12 @@ function mapLink(p){
 function minutes(n){return Math.floor(n/60)+' h '+String(n%60).padStart(2,'0');}
 function prefs(){try{const v=localStorage.getItem('loulous.plan.view');return Object.hasOwn(views,v)?v:'day';}catch{return 'day';}}
 
-export async function renderPreparation(box,initial='planning'){
+export async function renderPreparation(box,initial='planning',context={}){
  if(!canTravel())return;
  const panel=create('section','prep-panel'),heading=create('div','module-heading');
  heading.append(text('h2','Préparation du voyage'),text('p','Juillet 2027 · Planning partagé entre les voyageurs.'));
  box.append(heading,panel);
- let snapshot=null,tab=initial,date=DAYS.includes(dateNow())?dateNow():DAYS[0],view=prefs(),busy=false,activeEditor=false;
+ let snapshot=null,tab=initial,date=DAYS.includes(context.date)?context.date:DAYS.includes(dateNow())?dateNow():DAYS[0],view=DAYS.includes(context.date)?'day':prefs(),busy=false,activeEditor=false;
  let query='',category='',priority='',visitStatus='',favorite='';
  const status=statusNode(),content=create('div','prep-content'),editBox=create('div','prep-editor');
  const reloadButton=action('Actualiser',()=>reload(true));
@@ -219,6 +220,7 @@ export async function renderPreparation(box,initial='planning'){
   const next=action('Suivant →',()=>{if(!mayNavigate())return;date=DAYS[Math.min(DAYS.length-1,DAYS.indexOf(date)+1)];draw();});
   prev.disabled=date===DAYS[0];next.disabled=date===DAYS.at(-1);
   nav.append(viewLabel,prev,action('Aujourd’hui',()=>{if(!mayNavigate())return;const today=dateNow();date=DAYS.includes(today)?today:today<DAYS[0]?DAYS[0]:DAYS.at(-1);view='day';draw();if(!DAYS.includes(today))status.textContent='Aujourd’hui est hors voyage : affichage de la journée la plus proche.';}),next,action('Ajouter une activité',()=>edit('events',null,{date}),true));
+  if(context.openModule&&!settings.disabled.includes('map'))nav.append(action('Voir cette journée sur la carte',()=>{if(mayNavigate())context.openModule('map',true,{date});}));
   nav.append(action('Importer une fiche journalière',()=>switchTab('daily'),true),action('Préremplir le voyage 2027',()=>switchTab('import')));
   content.append(nav,text('p','Heures locales à chaque destination · pas de conversion automatique de fuseau.','hint'));
   if(view==='day'){

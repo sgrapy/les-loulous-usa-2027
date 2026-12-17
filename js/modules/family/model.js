@@ -1,4 +1,4 @@
-import {FIELDS,parseValues} from '../statistics/daily-model.js?v=0.7.6';
+import {FIELDS,parseValues} from '../statistics/daily-model.js?v=0.7.7';
 export const METRICS=Object.fromEntries(FIELDS.personal.map(([key,label])=>[key,label]));
 export const GOALS=['steps','walk_km','walk_min'];
 export const sum=values=>values.length?values.reduce((a,b)=>a+b,0):null;

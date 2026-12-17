@@ -1,5 +1,5 @@
 // Un brouillon privé par appareil et compte. Aucun jeton ni GPS en clair sur disque.
-import {validateTrack} from './model.js?v=0.7.6';
+import {validateTrack} from './model.js?v=0.7.7';
 const PREFIX='loulous.gps.v1:',enc=new TextEncoder(),dec=new TextDecoder();
 const b64=b=>btoa(Array.from(b,x=>String.fromCharCode(x)).join(''));
 const un64=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0));

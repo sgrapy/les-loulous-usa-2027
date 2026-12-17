@@ -1,0 +1,7 @@
+.publications-root { display:grid;gap:1rem; }
+.publication-checks { display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.5rem; }
+.publication-checks[hidden]{display:none}
+.publication-checks .account-field{display:flex;align-items:center;justify-content:space-between;padding:.5rem}
+.publication-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.publication-card{margin-block:1rem}
+.publications-root .account-field{max-width:42rem}

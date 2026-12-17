@@ -1,29 +1,31 @@
-import {renderStatsRights,disposeStatsRights} from '../modules/admin/statistics-rights.js?v=0.7.6';
+import {renderPublished,renderPublicationEditor,renderPublicationAdmin,disposePublications} from '../modules/publications/ui.js?v=0.7.7';
+export {disposePublications};
+import {renderStatsRights,disposeStatsRights} from '../modules/admin/statistics-rights.js?v=0.7.7';
 export {disposeStatsRights};
-import {renderGeoSharing} from '../modules/geo-sharing/ui.js?v=0.7.6';
-import {renderStatistics,disposeStats} from '../modules/statistics/ui.js?v=0.7.6';
+import {renderGeoSharing} from '../modules/geo-sharing/ui.js?v=0.7.7';
+import {renderStatistics,disposeStats} from '../modules/statistics/ui.js?v=0.7.7';
 export {disposeStats};
-import {renderGPS,disposeGPS,gpsOpen,mayLeaveGPS} from '../modules/gps/ui.js?v=0.7.6';
+import {renderGPS,disposeGPS,gpsOpen,mayLeaveGPS} from '../modules/gps/ui.js?v=0.7.7';
 export {disposeGPS,gpsOpen};
-import {renderTrips,disposeTrips} from '../modules/trips/ui.js?v=0.7.6';
+import {renderTrips,disposeTrips} from '../modules/trips/ui.js?v=0.7.7';
 export {disposeTrips};
-import {renderMap,disposeMap} from '../modules/cartography/ui.js?v=0.7.6';
+import {renderMap,disposeMap} from '../modules/cartography/ui.js?v=0.7.7';
 export {disposeMap};
-import {renderPreparation} from '../modules/preparation/ui.js?v=0.7.6';
-import { $, create } from '../utils/dom.js?v=0.7.6';
-import { profile } from './session.js?v=0.7.6';
-import { ROLE_LABEL, allowedSpace, canInvite } from './permissions.js?v=0.7.6';
-import { modules, names } from './module-catalog.js?v=0.7.6';
-import { setTheme } from '../components/appearance.js?v=0.7.6';
-import { renderProfile } from '../modules/profile.js?v=0.7.6';
-import { renderMembers } from '../modules/admin/members.js?v=0.7.6';
-import { renderInvites } from '../modules/admin/invitations.js?v=0.7.6';
-import { renderSecurity } from '../modules/admin/security.js?v=0.7.6';
+import {renderPreparation} from '../modules/preparation/ui.js?v=0.7.7';
+import { $, create } from '../utils/dom.js?v=0.7.7';
+import { profile } from './session.js?v=0.7.7';
+import { ROLE_LABEL, allowedSpace, canInvite } from './permissions.js?v=0.7.7';
+import { modules, names } from './module-catalog.js?v=0.7.7';
+import { setTheme } from '../components/appearance.js?v=0.7.7';
+import { renderProfile } from '../modules/profile.js?v=0.7.7';
+import { renderMembers } from '../modules/admin/members.js?v=0.7.7';
+import { renderInvites } from '../modules/admin/invitations.js?v=0.7.7';
+import { renderSecurity } from '../modules/admin/security.js?v=0.7.7';
 
-import { settings } from '../services/settings.js?v=0.7.6';
-import { renderAdminDashboard } from '../modules/admin/dashboard.js?v=0.7.6';
-import { renderSiteSettings, renderModuleSettings } from '../modules/admin/settings.js?v=0.7.6';
-import { renderServices } from '../modules/admin/services.js?v=0.7.6';
+import { settings } from '../services/settings.js?v=0.7.7';
+import { renderAdminDashboard } from '../modules/admin/dashboard.js?v=0.7.7';
+import { renderSiteSettings, renderModuleSettings } from '../modules/admin/settings.js?v=0.7.7';
+import { renderServices } from '../modules/admin/services.js?v=0.7.7';
 
 const hasSpace = space => allowedSpace(profile, space);
 let activeSpace='visitor', activeModule='home';
@@ -61,7 +63,7 @@ function openModule(id,focus=false,context={}){
 }
 function moduleList(){return modules[activeSpace].filter(m=>(m[0]!=='invites'||canInvite(profile))&&(activeSpace==='admin'||!settings.disabled.includes(m[0]==='gps'?'trips':m[0])));}
 function renderWorkspace(context={}){
-  disposeMap();disposeTrips();disposeGPS();disposeStats();disposeStatsRights();
+  disposeMap();disposeTrips();disposeGPS();disposeStats();disposeStatsRights();disposePublications();
   if(!hasSpace(activeSpace))return;
   const list=moduleList();if(!list.some(m=>m[0]===activeModule))activeModule='home';$('space-title').textContent=names[activeSpace];
   document.querySelectorAll('[data-space]').forEach(btn=>{btn.hidden=!hasSpace(btn.dataset.space);btn.setAttribute('aria-pressed',String(btn.dataset.space===activeSpace))});
@@ -70,13 +72,17 @@ function renderWorkspace(context={}){
   $('mobile-nav').replaceChildren(...mobile.map(k=>list.find(m=>m[0]===k)).filter(Boolean).map(navButton));
   const box=$('module-content');box.replaceChildren();
   if(activeSpace==='admin'){
+    if(activeModule==='journal'){renderPublicationAdmin(box);return}
     if(activeModule==='stats-rights'){void renderStatsRights(box);return}
     if(activeModule==='home'){renderAdminDashboard(box,list,openModule);return}
     if(activeModule==='settings'){renderSiteSettings(box,renderWorkspace);return}
     if(activeModule==='modules'){renderModuleSettings(box,renderWorkspace);return}
     if(activeModule==='services'){renderServices(box);return}
   }
-  if(['traveler','visitor'].includes(activeSpace)&&activeModule==='stats'){void renderStatistics(box,{space:activeSpace,disabled:settings.disabled});return}
+  if(activeModule==='published'&&activeSpace==='traveler'){renderPublished(box);return}
+  if(activeModule==='journal'&&activeSpace==='traveler'){renderPublicationEditor(box);return}
+  if(activeModule==='journal'&&activeSpace==='visitor'){renderPublished(box,'reports');return}
+  if(['traveler','visitor'].includes(activeSpace)&&activeModule==='stats'){if(activeSpace==='visitor')renderPublished(box,'metrics');void renderStatistics(box,{space:activeSpace,disabled:settings.disabled});return}
   if(activeSpace==='traveler'&&activeModule==='gps'){renderGPS(box);return}
   if(activeSpace==='traveler'&&activeModule==='trips'){renderTrips(box);return}
   if(activeModule==='geo-sharing'&&['traveler','admin'].includes(activeSpace)){renderGeoSharing(box);return}

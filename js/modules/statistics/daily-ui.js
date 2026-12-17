@@ -1,9 +1,9 @@
-import {sourceLabel,manualSources} from './import-model.js?v=0.7.6';
-import {Auth} from '../../services/auth.js?v=0.7.6';
-import {create} from '../../utils/dom.js?v=0.7.6';
-import {button,field,selectField} from '../../components/account-ui.js?v=0.7.6';
-import {DAYS,dateNow} from '../preparation/model.js?v=0.7.6';
-import {CATEGORIES,FIELDS,can,parseValues,sourceError} from './daily-model.js?v=0.7.6';
+import {sourceLabel,manualSources} from './import-model.js?v=0.7.7';
+import {Auth} from '../../services/auth.js?v=0.7.7';
+import {create} from '../../utils/dom.js?v=0.7.7';
+import {button,field,selectField} from '../../components/account-ui.js?v=0.7.7';
+import {DAYS,dateNow} from '../preparation/model.js?v=0.7.7';
+import {CATEGORIES,FIELDS,can,parseValues,sourceError} from './daily-model.js?v=0.7.7';
 export function renderDaily(root,access,rows,live,refresh,selected=null){
  const cats=Object.keys(FIELDS).filter(c=>can(access,c,'read'));
  if(!cats.length)return;

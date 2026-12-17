@@ -1,19 +1,19 @@
-import {renderDashboard} from '../dashboard/ui.js?v=0.7.6';
-import {renderReports} from '../reports/ui.js?v=0.7.6';
-import {renderFamily} from '../family/ui.js?v=0.7.6';
-import {renderTransport} from '../transport/ui.js?v=0.7.6';
-import {renderImports} from './import-ui.js?v=0.7.6';
-import {normalizeAccess,can,sourceError} from './daily-model.js?v=0.7.6';
-import {manualDistances,manualDurations} from './daily-model.js?v=0.7.6';
-import {renderDaily} from './daily-ui.js?v=0.7.6';
-import {CONFIG} from '../../config.js?v=0.7.6';
-import {create} from '../../utils/dom.js?v=0.7.6';
-import {selectField,button} from '../../components/account-ui.js?v=0.7.6';
-import {profile} from '../../core/session.js?v=0.7.6';
-import {loadPlan} from '../../services/plan.js?v=0.7.6';
-import {Auth} from '../../services/auth.js?v=0.7.6';
-import {normalize,MODES} from '../trips/model.js?v=0.7.6';
-import {buildStats,defaultSelections,datesFor,initialPeriod,periods,distanceLabel,timeLabel} from './model.js?v=0.7.6';
+import {renderDashboard} from '../dashboard/ui.js?v=0.7.7';
+import {renderReports} from '../reports/ui.js?v=0.7.7';
+import {renderFamily} from '../family/ui.js?v=0.7.7';
+import {renderTransport} from '../transport/ui.js?v=0.7.7';
+import {renderImports} from './import-ui.js?v=0.7.7';
+import {normalizeAccess,can,sourceError} from './daily-model.js?v=0.7.7';
+import {manualDistances,manualDurations} from './daily-model.js?v=0.7.7';
+import {renderDaily} from './daily-ui.js?v=0.7.7';
+import {CONFIG} from '../../config.js?v=0.7.7';
+import {create} from '../../utils/dom.js?v=0.7.7';
+import {selectField,button} from '../../components/account-ui.js?v=0.7.7';
+import {profile} from '../../core/session.js?v=0.7.7';
+import {loadPlan} from '../../services/plan.js?v=0.7.7';
+import {Auth} from '../../services/auth.js?v=0.7.7';
+import {normalize,MODES} from '../trips/model.js?v=0.7.7';
+import {buildStats,defaultSelections,datesFor,initialPeriod,periods,distanceLabel,timeLabel} from './model.js?v=0.7.7';
 let generation=0,chart=null,loadingChart=null,rightsTimer=null,activeDashboard=null;
 export function disposeStats(){generation++;activeDashboard?.dispose();activeDashboard=null;chart?.destroy();chart=null;if(rightsTimer!==null){globalThis.clearInterval?.(rightsTimer);rightsTimer=null}}
 const allowed=()=>profile?.active&&['administrator','super_admin'].includes(profile.role);
@@ -63,7 +63,7 @@ export async function renderStatistics(box,{space,disabled=[],notice='',dailySel
  void renderTransport(root,access,live,refresh,rows);
  reloadReports=renderReports(root,access,rows,live,profile.role,disabled);
  if(space!=='traveler'||!allowed()||!can(access,'general','read')){
-  root.append(create('p','hint',space==='visitor'?'Aucune statistique partagée pour le moment en dehors des relevés explicitement autorisés.':'Statistiques générales non autorisées pour ce compte.'));return;
+  root.append(create('p','hint',space==='visitor'?'Aucune statistique partagée dans les relevés privés au-delà des droits explicitement accordés. Les indicateurs publiés sont affichés séparément.':'Statistiques générales non autorisées pour ce compte.'));return;
  }
  const note=create('p','hint','Préparation · sources planning et itinéraires enregistrés. Distance réalisée : relevés communs validés, sans doublon avec les relevés personnels.');
  const controls=create('div','statistics-controls'),content=create('div','statistics-content');root.append(note,controls,content);

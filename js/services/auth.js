@@ -1,4 +1,4 @@
-import { CONFIG as C } from '../config.js?v=0.7.6';
+import { CONFIG as C } from '../config.js?v=0.7.7';
 const KEY='loulous.session.v3';
 const parse=(s)=>{try{return JSON.parse(s||'null')}catch{return null}};
 const load=(store)=>{try{return parse(store.getItem(KEY))}catch{return null}};
@@ -76,6 +76,7 @@ export const Auth={
   async user(){return http('/auth/v1/user',{token:await getToken()})},
   async select(table,query=''){return http('/rest/v1/'+table+query,{token:await getToken()})},
   async rpc(fn,body={}){return http('/rest/v1/rpc/'+fn,{method:'POST',token:await getToken(),body})},
+  async publicPublications(){return http('/rest/v1/rpc/loulous_publications_public',{method:'POST',body:{}})},
   async publicGeo(){return http('/rest/v1/rpc/loulous_geo_public',{method:'POST',body:{}})},
   async publicSettings(){return http('/rest/v1/rpc/loulous_public_settings',{method:'POST',body:{}})},
   async routeCalculate(body){return http('/functions/v1/route-calculate',{method:'POST',token:await getToken(),body})},

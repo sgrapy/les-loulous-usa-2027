@@ -1,9 +1,9 @@
-import {Auth} from '../../services/auth.js?v=0.7.6';
-import {create} from '../../utils/dom.js?v=0.7.6';
-import {field,selectField,button} from '../../components/account-ui.js?v=0.7.6';
-import {can,sourceError,manualDistances,manualDurations} from '../statistics/daily-model.js?v=0.7.6';
-import {periods,datesFor,distanceLabel,timeLabel} from '../statistics/model.js?v=0.7.6';
-import {METRICS,GOALS,summarize,familySummary,goalProgress,parsePreferences,format} from './model.js?v=0.7.6';
+import {Auth} from '../../services/auth.js?v=0.7.7';
+import {create} from '../../utils/dom.js?v=0.7.7';
+import {field,selectField,button} from '../../components/account-ui.js?v=0.7.7';
+import {can,sourceError,manualDistances,manualDurations} from '../statistics/daily-model.js?v=0.7.7';
+import {periods,datesFor,distanceLabel,timeLabel} from '../statistics/model.js?v=0.7.7';
+import {METRICS,GOALS,summarize,familySummary,goalProgress,parsePreferences,format} from './model.js?v=0.7.7';
 const metric=(label,value,detail)=>{const a=create('div','statistics-metric');a.append(create('h3','',label),create('strong','',value),create('p','hint',detail));return a};
 const table=(heads,rows)=>{const wrap=create('div','statistics-scroll'),t=create('table','statistics-table'),h=create('thead'),hr=create('tr'),b=create('tbody');for(const x of heads){const th=create('th','',x);th.scope='col';hr.append(th)}h.append(hr);for(const row of rows){const tr=create('tr');for(const x of row)tr.append(create('td','',String(x)));b.append(tr)}t.append(h,b);wrap.append(t);return wrap};
 export function renderFamily(root,access,rows,live,role){

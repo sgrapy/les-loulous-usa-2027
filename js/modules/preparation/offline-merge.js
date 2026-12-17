@@ -1,4 +1,4 @@
-import {normalizePlan} from './model.js?v=0.7.6';
+import {normalizePlan} from './model.js?v=0.7.7';
 const kinds=['places','stages','events'];
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const map=rows=>new Map(rows.map(r=>[r.id,r]));

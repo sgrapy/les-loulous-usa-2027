@@ -31,6 +31,7 @@ export const modules = {
   admin: [
     ['home','⌂','Administration','Vue générale des modules et contrôles.'],
     ['members','◎','Membres et droits','Invitations, accès et permissions.'],
+    ['stats-rights','▥','Autorisations statistiques','Droits individuels, véhicule et finances.'],
     ['modules','▦','Modules','Activation et configuration des fonctions.'],
     ['journal','✎','Publications','Gestion des contenus et de leur visibilité.'],
     ['photos','▧','Médias','Gestion des photographies et des albums.'],

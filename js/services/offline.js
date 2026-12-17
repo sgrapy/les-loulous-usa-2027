@@ -30,7 +30,7 @@ export function clearOfflineSnapshot(){try{localStorage.removeItem(OFFLINE_KEY)}
 export function storeOfflineSnapshot(raw){localStorage.setItem(OFFLINE_KEY,raw)}
 
 // V2 : base serveur et document local dans le même coffre authentifié.
-import {normalizePlan} from '../modules/preparation/model.js?v=0.7.0';
+import {normalizePlan} from '../modules/preparation/model.js?v=0.7.1';
 export const VALID_DAYS=[7,14,30];
 const DAY=86400000;
 export function makeOfflineDraft(snapshot,owner,days=7,now=Date.now()){

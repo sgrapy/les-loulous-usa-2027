@@ -1,6 +1,6 @@
-import {distance,lineDistance,routeCoord,point} from '../trips/model.js?v=0.7.0';
-import {DAYS,dayItems,dateNow} from '../preparation/model.js?v=0.7.0';
-import {isProgramEvent,isDayTask} from '../preparation/daily.js?v=0.7.0';
+import {distance,lineDistance,routeCoord,point} from '../trips/model.js?v=0.7.1';
+import {DAYS,dayItems,dateNow} from '../preparation/model.js?v=0.7.1';
+import {isProgramEvent,isDayTask} from '../preparation/daily.js?v=0.7.1';
 export function mapPoint(lngLat){
  if(!lngLat||!Number.isFinite(lngLat.lng)||!Number.isFinite(lngLat.lat)||Math.abs(lngLat.lat)>85.051129)return null;
  return [Number((((lngLat.lng+180)%360+360)%360-180).toFixed(6)),Number(lngLat.lat.toFixed(6))];

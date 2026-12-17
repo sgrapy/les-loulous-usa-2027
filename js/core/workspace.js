@@ -1,27 +1,29 @@
-import {renderGeoSharing} from '../modules/geo-sharing/ui.js?v=0.7.0';
-import {renderStatistics,disposeStats} from '../modules/statistics/ui.js?v=0.7.0';
+import {renderStatsRights,disposeStatsRights} from '../modules/admin/statistics-rights.js?v=0.7.1';
+export {disposeStatsRights};
+import {renderGeoSharing} from '../modules/geo-sharing/ui.js?v=0.7.1';
+import {renderStatistics,disposeStats} from '../modules/statistics/ui.js?v=0.7.1';
 export {disposeStats};
-import {renderGPS,disposeGPS,gpsOpen,mayLeaveGPS} from '../modules/gps/ui.js?v=0.7.0';
+import {renderGPS,disposeGPS,gpsOpen,mayLeaveGPS} from '../modules/gps/ui.js?v=0.7.1';
 export {disposeGPS,gpsOpen};
-import {renderTrips,disposeTrips} from '../modules/trips/ui.js?v=0.7.0';
+import {renderTrips,disposeTrips} from '../modules/trips/ui.js?v=0.7.1';
 export {disposeTrips};
-import {renderMap,disposeMap} from '../modules/cartography/ui.js?v=0.7.0';
+import {renderMap,disposeMap} from '../modules/cartography/ui.js?v=0.7.1';
 export {disposeMap};
-import {renderPreparation} from '../modules/preparation/ui.js?v=0.7.0';
-import { $, create } from '../utils/dom.js?v=0.7.0';
-import { profile } from './session.js?v=0.7.0';
-import { ROLE_LABEL, allowedSpace, canInvite } from './permissions.js?v=0.7.0';
-import { modules, names } from './module-catalog.js?v=0.7.0';
-import { setTheme } from '../components/appearance.js?v=0.7.0';
-import { renderProfile } from '../modules/profile.js?v=0.7.0';
-import { renderMembers } from '../modules/admin/members.js?v=0.7.0';
-import { renderInvites } from '../modules/admin/invitations.js?v=0.7.0';
-import { renderSecurity } from '../modules/admin/security.js?v=0.7.0';
+import {renderPreparation} from '../modules/preparation/ui.js?v=0.7.1';
+import { $, create } from '../utils/dom.js?v=0.7.1';
+import { profile } from './session.js?v=0.7.1';
+import { ROLE_LABEL, allowedSpace, canInvite } from './permissions.js?v=0.7.1';
+import { modules, names } from './module-catalog.js?v=0.7.1';
+import { setTheme } from '../components/appearance.js?v=0.7.1';
+import { renderProfile } from '../modules/profile.js?v=0.7.1';
+import { renderMembers } from '../modules/admin/members.js?v=0.7.1';
+import { renderInvites } from '../modules/admin/invitations.js?v=0.7.1';
+import { renderSecurity } from '../modules/admin/security.js?v=0.7.1';
 
-import { settings } from '../services/settings.js?v=0.7.0';
-import { renderAdminDashboard } from '../modules/admin/dashboard.js?v=0.7.0';
-import { renderSiteSettings, renderModuleSettings } from '../modules/admin/settings.js?v=0.7.0';
-import { renderServices } from '../modules/admin/services.js?v=0.7.0';
+import { settings } from '../services/settings.js?v=0.7.1';
+import { renderAdminDashboard } from '../modules/admin/dashboard.js?v=0.7.1';
+import { renderSiteSettings, renderModuleSettings } from '../modules/admin/settings.js?v=0.7.1';
+import { renderServices } from '../modules/admin/services.js?v=0.7.1';
 
 const hasSpace = space => allowedSpace(profile, space);
 let activeSpace='visitor', activeModule='home';
@@ -59,7 +61,7 @@ function openModule(id,focus=false,context={}){
 }
 function moduleList(){return modules[activeSpace].filter(m=>(m[0]!=='invites'||canInvite(profile))&&(activeSpace==='admin'||!settings.disabled.includes(m[0]==='gps'?'trips':m[0])));}
 function renderWorkspace(context={}){
-  disposeMap();disposeTrips();disposeGPS();disposeStats();
+  disposeMap();disposeTrips();disposeGPS();disposeStats();disposeStatsRights();
   if(!hasSpace(activeSpace))return;
   const list=moduleList();if(!list.some(m=>m[0]===activeModule))activeModule='home';$('space-title').textContent=names[activeSpace];
   document.querySelectorAll('[data-space]').forEach(btn=>{btn.hidden=!hasSpace(btn.dataset.space);btn.setAttribute('aria-pressed',String(btn.dataset.space===activeSpace))});
@@ -68,6 +70,7 @@ function renderWorkspace(context={}){
   $('mobile-nav').replaceChildren(...mobile.map(k=>list.find(m=>m[0]===k)).filter(Boolean).map(navButton));
   const box=$('module-content');box.replaceChildren();
   if(activeSpace==='admin'){
+    if(activeModule==='stats-rights'){void renderStatsRights(box);return}
     if(activeModule==='home'){renderAdminDashboard(box,list,openModule);return}
     if(activeModule==='settings'){renderSiteSettings(box,renderWorkspace);return}
     if(activeModule==='modules'){renderModuleSettings(box,renderWorkspace);return}

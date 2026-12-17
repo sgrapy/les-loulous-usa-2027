@@ -76,6 +76,7 @@ export const Auth={
   async user(){return http('/auth/v1/user',{token:await getToken()})},
   async select(table,query=''){return http('/rest/v1/'+table+query,{token:await getToken()})},
   async rpc(fn,body={}){return http('/rest/v1/rpc/'+fn,{method:'POST',token:await getToken(),body})},
+  async publicGeo(){return http('/rest/v1/rpc/loulous_geo_public',{method:'POST',body:{}})},
   async publicSettings(){return http('/rest/v1/rpc/loulous_public_settings',{method:'POST',body:{}})},
   async routeCalculate(body){return http('/functions/v1/route-calculate',{method:'POST',token:await getToken(),body})},
   async backblazeStatus(){return http('/functions/v1/b2-test',{method:'POST',token:await getToken(),body:{action:'list'}})},

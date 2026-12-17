@@ -19,6 +19,7 @@ export const modules = {
     ['journal','✎','Publications','Préparation des articles et des souvenirs.'],
     ['photos','▧','Photos','Import, albums et gestion des médias.'],
     ['map','⌖','Carte','Carte interactive des lieux et étapes du carnet.'],
+    ['geo-sharing','◉','Partage de la carte','Choisir les annonces et les audiences.'],
     ['stats','▥','Statistiques','Compteurs, records et distances.'],
     ['games','☆','Jeux','Bingo, plaques et défis du voyage.'],
     ['notes','≡','Notes privées','Notes générales, personnelles ou par étape.'],
@@ -40,6 +41,7 @@ export const modules = {
     ['invites','＋','Invitations','Créer et révoquer des liens.'],
     ['profile','◎','Mon profil','Prénom, nom et avatar.'],
     ['services','⚙','Services et stockage','Connexion, stockage de test et supervision.'],
+    ['geo-sharing','◉','Partage de la carte','Visibilité, suspension et historique.'],
     ['security','✓','Contrôles des accès','Tests réels des politiques RLS.']
   ]
 };

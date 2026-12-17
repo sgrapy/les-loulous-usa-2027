@@ -1,3 +1,4 @@
+import {renderGeoSharing} from '../modules/geo-sharing/ui.js';
 import {renderTripStatistics} from '../modules/trips/statistics.js';
 import {renderGPS,disposeGPS,gpsOpen,mayLeaveGPS} from '../modules/gps/ui.js';
 export {disposeGPS,gpsOpen};
@@ -74,6 +75,7 @@ function renderWorkspace(){
   if(activeSpace==='traveler'&&activeModule==='stats'&&!settings.disabled.includes('trips')){renderTripStatistics(box);return}
   if(activeSpace==='traveler'&&activeModule==='gps'){renderGPS(box);return}
   if(activeSpace==='traveler'&&activeModule==='trips'){renderTrips(box);return}
+  if(activeModule==='geo-sharing'&&['traveler','admin'].includes(activeSpace)){renderGeoSharing(box);return}
   if(activeModule==='map'&&['visitor','traveler'].includes(activeSpace)){renderMap(box,activeSpace,openModule);return}
   if(activeSpace==='traveler'&&['planning','visits','stays','flights'].includes(activeModule)){renderPreparation(box,activeModule==='visits'?'places':activeModule);return}
   if(activeModule==='profile'){renderProfile(box, renderWorkspace);return}

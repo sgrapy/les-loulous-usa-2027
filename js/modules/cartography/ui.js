@@ -1,3 +1,5 @@
+import {readShared,drawShared} from '../geo-sharing/shared.js';
+import {sharedRecords,STATUSES as GEO_STATUSES} from '../geo-sharing/model.js';
 import {Auth} from '../../services/auth.js';
 import {normalize as normalizeRoutes} from '../trips/model.js';
 import {CITY_LIST,CITY_ROUTES,cityRecord,guideRecords,isCity,routeLine,nearbyPlaces,samePlace,GUIDE} from './guide.js';
@@ -21,7 +23,7 @@ export function renderMap(box,space,openModule,engine=loadEngine){
  const uid=profile?.id,traveler=space==='traveler';
  if(!allowedSpace(profile,space)||!['traveler','visitor'].includes(space))return;
  let closed=false,map=null,lib=null,markers=[],records=[],plan=null,selected=null,loadEpoch=0,engineEpoch=0,ready=false,timeout=null,expanded=false;
- let routes=[];
+ let routes=[],shared=[],shareStamp=0,shareTimer=null;
  let prefs=readPrefs(uid),revision=null,saving=false,reading=false,editor=null,editRecord=null,draftMarker=null,placing=false;
  const permitted=()=>!closed&&profile?.id===uid&&allowedSpace(profile,space);
  const panel=create('section','map-module'),heading=create('div','module-heading');
@@ -46,18 +48,19 @@ export function renderMap(box,space,openModule,engine=loadEngine){
  const [sizeL,size]=selectField('Marqueurs',[['normal','Normaux'],['large','Grands']],prefs.markerSize);
  const fitBtn=button('Recentrer',()=>fit(),'btn outline'),fullBtn=button('Plein écran',()=>toggleFull(!expanded),'btn outline'),retry=button('Relancer la carte',()=>void startEngine(),'btn outline');
  const refresh=button('Actualiser le carnet',()=>void readPlan(),'btn outline');
+ const sharedBox=create('div','geo-map-legend');
  const clear=button('Effacer les filtres',()=>{for(const x of [search,kind,cat,prio,statusFilter,visitStatus,fav,day,stage])x.value='';view.value='all';updateView();renderResults(true)},'btn outline');
  const add=button('Ajouter un lieu',()=>beginEdit(null),'btn'),place=button('Placer un nouveau lieu',()=>{if(!plan||saving)return;if(editor&&!confirm('Abandonner la fiche en cours ?'))return;cancelEdit();setPlacing(true)},'btn outline');
  const selectedStyle=create('p','hint');
  function styleText(){selectedStyle.textContent='Fond affiché : '+styles[prefs.style].actual}
  toolbar.append(styleL,fitBtn,fullBtn,retry);retry.hidden=true;
- if(traveler){toolbar.append(add,place,refresh);add.disabled=true;place.disabled=true;if(!settings.disabled.includes('trips'))toolbar.append(button('Trajets',()=>openModule('trips',true),'btn outline'));if(!settings.disabled.includes('visits'))toolbar.append(button('Bibliothèque de lieux',()=>openModule('visits',true),'btn outline'));}
+ if(traveler){toolbar.append(button('Partage de la carte',()=>openModule('geo-sharing',true),'btn outline'),add,place,refresh);add.disabled=true;place.disabled=true;if(!settings.disabled.includes('trips'))toolbar.append(button('Trajets',()=>openModule('trips',true),'btn outline'));if(!settings.disabled.includes('visits'))toolbar.append(button('Bibliothèque de lieux',()=>openModule('visits',true),'btn outline'));}
  const advanced=create('details','map-advanced'),advancedFields=create('div','map-filters');advanced.append(create('summary','','Filtres et réglages avancés'),advancedFields);
  const viewNote=create('p','hint');
  if(traveler){filters.append(viewL,searchL);advancedFields.append(kindL,catL,prioL,visitL,favL,statusL,dayL,stageL,sizeL,clear);}else filters.append(searchL,clear);
  sidebar.append(info,editBox,detail,list);layout.append(canvas,sidebar);
  shell.append(toolbar,selectedStyle,prefStatus,status,filters,viewNote,...(traveler?[advanced]:[]),placementStatus,layout);
- panel.append(heading,shell,create('p','hint',traveler?'Les pancartes désignent les centres des villes. Les lieux du guide sont des suggestions, pas des visites réservées. Les tracés en tirets sont indicatifs.':'Les marqueurs représentent des centres-villes approximatifs, pas une position actuelle ni un itinéraire.'));
+ panel.append(heading,sharedBox,shell,create('p','hint',traveler?'Les pancartes désignent les centres des villes. Les lieux du guide sont des suggestions, pas des visites réservées. Les tracés en tirets sont indicatifs.':'Les marqueurs représentent des centres-villes approximatifs, pas une position actuelle ni un itinéraire.'));
  box.append(panel);
  styleText();
  function updateView(){
@@ -72,7 +75,7 @@ export function renderMap(box,space,openModule,engine=loadEngine){
  const cityPins=()=>CITY_LIST.map(cityRecord);
  const allPlaces=()=>[...records.filter(r=>r.kind==='place'),...guideRecords(plan?.places||[])];
  const visible=()=>{
-  let rows=records;
+  let rows=traveler?records:[...records.filter(r=>!shared.some(x=>x.city===r.city)),...shared];
   if(traveler){
    const c=city(),g=group();
    if(c)rows=[cityRecord(c),...allPlaces().filter(r=>isCity(r,c))];
@@ -119,6 +122,7 @@ export function renderMap(box,space,openModule,engine=loadEngine){
   selected=recordKey(r);detail.replaceChildren(create('h3','',r.name),create('p','map-meta',kindLabel(r)+' · '+[r.city,r.state].filter(Boolean).join(', ')));
   if(validPoint(r))detail.append(create('p','hint',(r.approximate?(r.kind==='guide'?'Repère touristique approximatif : ':'Centre-ville approximatif : '):'GPS : ')+r.latitude.toFixed(5)+', '+r.longitude.toFixed(5)));
   else detail.append(create('p','hint','Coordonnées cartographiables manquantes.'));
+  if(r.kind==='shared')detail.append(create('p','',r.statuses.map(x=>GEO_STATUSES[x]).join(' · ')));
   if(traveler){
    if(r.kind==='city'){detail.append(button('Ouvrir la vue '+r.city,()=>{view.value='city:'+r.city;resetFilters();renderResults(true)},'btn'));}
    if(r.kind==='guide'){appendPOIDetails(detail,r);const b=button('Ajouter au carnet',()=>void addGuide(r),'btn');b.disabled=!plan||saving;detail.append(b);}
@@ -135,10 +139,11 @@ export function renderMap(box,space,openModule,engine=loadEngine){
  function drawMarkers(rows){
   removeMarkers();if(!map||!ready||!permitted())return;
   for(const r of rows.filter(validPoint)){
-   const sign=['city','stage','destination'].includes(r.kind);
+   const sign=['city','stage','destination','shared'].includes(r.kind);
    const el=create('button','map-marker '+(sign?'map-road-sign':'map-marker-'+(r.category||r.kind)),sign?(r.city||r.name):glyph(r));
    el.type='button';el.setAttribute('aria-label',r.name+(r.approximate?' (approximatif)':''));el.title=r.name;
    if(r.marker_color&&r.marker_color!=='auto'&&Object.hasOwn(MARKER_COLORS,r.marker_color))el.classList.add('map-color-'+r.marker_color);
+   if(r.kind==='shared'){el.classList.add('map-shared-sign');el.title=r.name+' · '+r.statuses.map(x=>GEO_STATUSES[x]).join(' · ');}
    if(prefs.markerSize==='large')el.classList.add('large');
    el.onclick=e=>{e.stopPropagation();if(r.kind==='city'){view.value='city:'+r.city;resetFilters();renderResults(true)}else choose(r,false)};
    markers.push(new lib.Marker({element:el,anchor:'center'}).setLngLat([r.longitude,r.latitude]).addTo(map));
@@ -226,6 +231,14 @@ export function renderMap(box,space,openModule,engine=loadEngine){
   }catch(e){if(permitted()&&stamp===loadEpoch){records=[];renderResults();info.textContent='Carnet non chargé : '+planError(e)}}
   finally{if(permitted()&&stamp===loadEpoch){reading=false;updateWriteControls()}}
  }
+ async function refreshShared(){
+  if(!permitted())return;const stamp=++shareStamp;
+  shared=[];sharedBox.replaceChildren();if(!traveler)renderResults();
+  try{const data=await readShared();if(!permitted()||stamp!==shareStamp)return;
+   shared=sharedRecords(data);drawShared(sharedBox,data);if(!traveler)renderResults(false);
+  }catch{if(permitted()&&stamp===shareStamp)sharedBox.append(create('p','hint','Annonces de progression indisponibles.'));}
+ }
+ function onVisibility(){if(!document.hidden)void refreshShared();}
  function removeMap(){clearTimeout(timeout);timeout=null;removeDraft();setPlacing(false);removeMarkers();if(map){map.remove();map=null}ready=false;canvas.replaceChildren();updateWriteControls()}
  function fail(message){removeMap();status.textContent=message+' La liste des lieux reste disponible.';retry.hidden=false;fitBtn.disabled=true}
  async function startEngine(){
@@ -260,7 +273,8 @@ export function renderMap(box,space,openModule,engine=loadEngine){
  for(const x of [kind,cat,prio,statusFilter,visitStatus,fav,day,stage])x.onchange=()=>renderResults(true);
  function resetFilters(){for(const x of [search,kind,cat,prio,statusFilter,visitStatus,fav,day,stage])x.value='';updateView()}
  view.onchange=()=>{resetFilters();renderResults(true)};
- disposeCurrent=()=>{closed=true;loadEpoch++;engineEpoch++;document.removeEventListener('keydown',onKey);if(expanded){document.body.classList.remove('map-expanded');shell.classList.remove('is-expanded')}removeMap();records=[];plan=null;revision=null;selected=null;editor=null;editRecord=null;editBox.replaceChildren();detail.replaceChildren();list.replaceChildren()};
+ disposeCurrent=()=>{closed=true;shareStamp++;globalThis.clearInterval?.(shareTimer);document.removeEventListener('visibilitychange',onVisibility);loadEpoch++;engineEpoch++;document.removeEventListener('keydown',onKey);if(expanded){document.body.classList.remove('map-expanded');shell.classList.remove('is-expanded')}removeMap();records=[];plan=null;revision=null;selected=null;editor=null;editRecord=null;editBox.replaceChildren();detail.replaceChildren();list.replaceChildren()};
  if(traveler)void readPlan();else{records=makeRecords(null,false);renderResults()}
+ void refreshShared();shareTimer=setInterval(()=>{if(!document.hidden)void refreshShared()},60000);document.addEventListener('visibilitychange',onVisibility);
  void startEngine();
 }

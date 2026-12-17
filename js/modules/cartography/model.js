@@ -39,6 +39,6 @@ export function filterRecords(records,f={}){
  });
 }
 export const recordKey=r=>r.kind+':'+r.id;
-export const kindLabel=r=>r.kind==='city'?'Ville':r.kind==='guide'?'Incontournable · '+(CATEGORIES[r.category]||'Lieu'):r.kind==='destination'?'Destination publique':r.kind==='stage'?'Étape':CATEGORIES[r.category]||'Lieu';
-export const glyph=r=>r.kind==='city'?'◆':r.kind==='stage'?'◆':r.kind==='destination'?'★':(customGlyph(r)||POI_GLYPHS[r.category]||'•');
+export const kindLabel=r=>r.kind==='city'?'Ville':r.kind==='guide'?'Incontournable · '+(CATEGORIES[r.category]||'Lieu'):r.kind==='shared'?'Ville annoncée':r.kind==='destination'?'Destination publique':r.kind==='stage'?'Étape':CATEGORIES[r.category]||'Lieu';
+export const glyph=r=>r.kind==='city'?'◆':r.kind==='stage'?'◆':r.kind==='shared'?'★':r.kind==='destination'?'★':(customGlyph(r)||POI_GLYPHS[r.category]||'•');
 export { CATEGORIES, PRIORITIES, STATUSES };

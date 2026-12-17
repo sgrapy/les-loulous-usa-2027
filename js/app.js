@@ -1,3 +1,4 @@
+import {initPublicGeo} from './modules/geo-sharing/shared.js';
 import {initPublicMap} from './components/public-map.js';
 import { initAppearance } from './components/appearance.js';
 import { initDestinations } from './components/destinations.js';
@@ -11,6 +12,7 @@ import * as workspace from './core/workspace.js';
 initAppearance();
 initDestinations();
 initPublicMap();
+initPublicGeo();
 initCountdown();
 initPwa();
 void loadPublicSettings();

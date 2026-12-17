@@ -1,6 +1,6 @@
 // Catalogue éditorial public : repères touristiques approximatifs, jamais des accès routiers.
-import {PUBLIC_ROUTE} from '../../components/public-route.js?v=0.7.5';
-import {normalizeRecord} from '../preparation/model.js?v=0.7.5';
+import {PUBLIC_ROUTE} from '../../components/public-route.js?v=0.7.6';
+import {normalizeRecord} from '../preparation/model.js?v=0.7.6';
 export const CITY_LIST=PUBLIC_ROUTE.filter((c,i,a)=>a.findIndex(x=>x[0]===c[0])===i);
 export const CITY_ROUTES=[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8,9],[9,10],[10,11,12],[12,13],[13,14]].map((indices,i)=>({id:'route:'+i,cities:indices.map(n=>PUBLIC_ROUTE[n]),name:indices.map(n=>PUBLIC_ROUTE[n][0]).join(' → ')}));
 const rows=[

@@ -1,4 +1,4 @@
-import {REGIONS,ZOOMS,MAX_TILES,tileRange,tileList,downloadPack,inspectPack,listPacks,deletePack,getTile,CREDIT} from './packs.js?v=0.7.5';
+import {REGIONS,ZOOMS,MAX_TILES,tileRange,tileList,downloadPack,inspectPack,listPacks,deletePack,getTile,CREDIT} from './packs.js?v=0.7.6';
 const el=(tag,text='',cls='')=>{const n=document.createElement(tag);n.textContent=text;n.className=cls;return n};
 function button(label,fn){const b=el('button',label);b.type='button';b.onclick=fn;return b;}
 function select(entries,label){const s=el('select');s.setAttribute('aria-label',label);for(const [v,t] of entries){const o=el('option',t);o.value=v;s.append(o);}return s;}

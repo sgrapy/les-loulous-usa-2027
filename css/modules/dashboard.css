@@ -1,0 +1,21 @@
+.dashboard-panel{display:grid;gap:1rem;min-width:0}
+.dashboard-heading h3{margin:0}.dashboard-heading p{margin:.25rem 0}
+.dashboard-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:.75rem}
+.dashboard-card{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);padding:.9rem;display:grid;gap:.45rem;min-width:0}
+.dashboard-card h4,.dashboard-chart h4{margin:0;font-size:.95rem;color:var(--muted)}
+.dashboard-card strong{font-size:clamp(1.25rem,2.4vw,1.8rem);overflow-wrap:anywhere}
+.dashboard-card p{margin:0}.dashboard-card-actions{display:flex;flex-wrap:wrap;gap:.35rem}
+.dashboard-card-actions button{min-width:2.5rem;min-height:2.5rem;padding:.4rem .55rem}
+.dashboard-detail{display:grid;gap:.8rem;min-width:0}
+.dashboard-plot{height:min(45vh,330px);min-height:220px;position:relative;max-width:100%}
+.dashboard-calendar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,100px),1fr));gap:.35rem}
+.dashboard-day{padding:.5rem;border:1px solid var(--line);border-radius:.5rem;color:var(--ink);background:var(--surface);min-height:3rem;overflow-wrap:anywhere;font:inherit;font-size:.82rem}
+.dashboard-day.known{background:color-mix(in srgb,var(--accent) calc(var(--intensity,0)*35%),var(--surface));border-bottom:3px solid var(--accent)}
+.dashboard-day.missing{border-style:dashed}
+.dashboard-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:.3rem}
+.dashboard-checks .account-field{display:flex;align-items:center;justify-content:flex-end;flex-direction:row-reverse;gap:.5rem;margin:.25rem 0}
+.dashboard-checks input{width:auto;min-width:1.2rem;min-height:1.2rem}
+.dashboard-prefs input[type=color]{width:4rem;height:2.5rem}
+.dashboard-simple .dashboard-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr))}
+.dashboard-panel:fullscreen{overflow:auto;background:var(--surface);color:var(--ink);padding:1rem}
+@media(max-width:550px){.dashboard-card-actions button{min-height:2.75rem}.dashboard-plot{height:250px}.dashboard-calendar{grid-template-columns:repeat(auto-fit,minmax(85px,1fr))}}

@@ -1,5 +1,5 @@
-import {PUBLIC_ROUTE} from './public-route.js?v=0.7.5';
-import {loadEngine,mapStyle} from '../modules/cartography/providers.js?v=0.7.5';
+import {PUBLIC_ROUTE} from './public-route.js?v=0.7.6';
+import {loadEngine,mapStyle} from '../modules/cartography/providers.js?v=0.7.6';
 let teardown=()=>{};
 export function disposePublicMap(){teardown();}
 export function initPublicMap(){

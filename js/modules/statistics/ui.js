@@ -1,20 +1,21 @@
-import {renderReports} from '../reports/ui.js?v=0.7.5';
-import {renderFamily} from '../family/ui.js?v=0.7.5';
-import {renderTransport} from '../transport/ui.js?v=0.7.5';
-import {renderImports} from './import-ui.js?v=0.7.5';
-import {normalizeAccess,can,sourceError} from './daily-model.js?v=0.7.5';
-import {manualDistances,manualDurations} from './daily-model.js?v=0.7.5';
-import {renderDaily} from './daily-ui.js?v=0.7.5';
-import {CONFIG} from '../../config.js?v=0.7.5';
-import {create} from '../../utils/dom.js?v=0.7.5';
-import {selectField,button} from '../../components/account-ui.js?v=0.7.5';
-import {profile} from '../../core/session.js?v=0.7.5';
-import {loadPlan} from '../../services/plan.js?v=0.7.5';
-import {Auth} from '../../services/auth.js?v=0.7.5';
-import {normalize,MODES} from '../trips/model.js?v=0.7.5';
-import {buildStats,defaultSelections,datesFor,initialPeriod,periods,distanceLabel,timeLabel} from './model.js?v=0.7.5';
-let generation=0,chart=null,loadingChart=null,rightsTimer=null;
-export function disposeStats(){generation++;chart?.destroy();chart=null;if(rightsTimer!==null){globalThis.clearInterval?.(rightsTimer);rightsTimer=null}}
+import {renderDashboard} from '../dashboard/ui.js?v=0.7.6';
+import {renderReports} from '../reports/ui.js?v=0.7.6';
+import {renderFamily} from '../family/ui.js?v=0.7.6';
+import {renderTransport} from '../transport/ui.js?v=0.7.6';
+import {renderImports} from './import-ui.js?v=0.7.6';
+import {normalizeAccess,can,sourceError} from './daily-model.js?v=0.7.6';
+import {manualDistances,manualDurations} from './daily-model.js?v=0.7.6';
+import {renderDaily} from './daily-ui.js?v=0.7.6';
+import {CONFIG} from '../../config.js?v=0.7.6';
+import {create} from '../../utils/dom.js?v=0.7.6';
+import {selectField,button} from '../../components/account-ui.js?v=0.7.6';
+import {profile} from '../../core/session.js?v=0.7.6';
+import {loadPlan} from '../../services/plan.js?v=0.7.6';
+import {Auth} from '../../services/auth.js?v=0.7.6';
+import {normalize,MODES} from '../trips/model.js?v=0.7.6';
+import {buildStats,defaultSelections,datesFor,initialPeriod,periods,distanceLabel,timeLabel} from './model.js?v=0.7.6';
+let generation=0,chart=null,loadingChart=null,rightsTimer=null,activeDashboard=null;
+export function disposeStats(){generation++;activeDashboard?.dispose();activeDashboard=null;chart?.destroy();chart=null;if(rightsTimer!==null){globalThis.clearInterval?.(rightsTimer);rightsTimer=null}}
 const allowed=()=>profile?.active&&['administrator','super_admin'].includes(profile.role);
 const count=v=>v===null?'—':String(v);
 const sources={ors:'Calcul ORS',imported:'Tracé importé',direct:'Vol d’oiseau'};
@@ -45,11 +46,17 @@ export async function renderStatistics(box,{space,disabled=[],notice='',dailySel
  // Les autorisations sont revérifiées côté serveur à chaque appel ; rafraîchir également l'écran ouvert.
  let checking=false,reloadFamily=null,reloadReports=null;
  rightsTimer=setInterval(async()=>{if(!live()||checking)return;checking=true;
-  try{const latest=normalizeAccess(await Auth.rpc('loulous_stats_access'));if(live()&&JSON.stringify(latest)!==JSON.stringify(access))void refresh('Les autorisations ont changé.');else if(live())await Promise.all([reloadFamily?.(),reloadReports?.()]);}
+  try{const latest=normalizeAccess(await Auth.rpc('loulous_stats_access'));if(live()&&JSON.stringify(latest)!==JSON.stringify(access))void refresh('Les autorisations ont changé.');else if(live())await Promise.all([reloadFamily?.(),reloadReports?.(),activeDashboard?.reload()]);}
   catch{if(live()){disposeStats();box.replaceChildren(create('p','form-message','Autorisations non vérifiables. Rouvre Statistiques pour réessayer.'));}}
   finally{checking=false;}
  },30000);
  root.append(button('Actualiser les données et droits',()=>refresh(),'btn outline'));
+ const generalSources=space==='traveler'&&allowed()&&can(access,'general','read');
+ const fetchPlan=()=>generalSources&&!disabled.includes('planning')?loadPlan():Promise.resolve(null);
+ const fetchRoutes=()=>generalSources&&!disabled.includes('trips')?Auth.rpc('loulous_routes_get').then(r=>({...r,document:normalize(r.document)})):Promise.resolve(null);
+ const sourceResults=Promise.allSettled([Promise.resolve().then(fetchPlan),Promise.resolve().then(fetchRoutes)]);
+ const dashboardSources=sourceResults.then(([p,r])=>({plan:p.status==='fulfilled'?p.value?.document??null:null,routes:r.status==='fulfilled'?r.value?.document.routes??null:null}));
+ if(space==='traveler'&&allowed())activeDashboard=renderDashboard(root,{access,rows,live,uid,role:profile.role,sourcePromise:dashboardSources,loadChart});
  renderDaily(root,access,rows,live,refresh,dailySelection);
  renderImports(root,access,rows,live,refresh);
  reloadFamily=renderFamily(root,access,rows,live,profile.role);
@@ -61,9 +68,7 @@ export async function renderStatistics(box,{space,disabled=[],notice='',dailySel
  const note=create('p','hint','Préparation · sources planning et itinéraires enregistrés. Distance réalisée : relevés communs validés, sans doublon avec les relevés personnels.');
  const controls=create('div','statistics-controls'),content=create('div','statistics-content');root.append(note,controls,content);
  const sourceStatus=create('p','form-message','Chargement des sources…');root.append(sourceStatus);
- const fetchPlan=()=>disabled.includes('planning')?Promise.resolve(null):loadPlan();
- const fetchRoutes=()=>disabled.includes('trips')?Promise.resolve(null):Auth.rpc('loulous_routes_get').then(r=>({...r,document:normalize(r.document)}));
- const [p,r]=await Promise.allSettled([Promise.resolve().then(fetchPlan),Promise.resolve().then(fetchRoutes)]);
+ const [p,r]=await sourceResults;
  if(!live())return;
  const plan=p.status==='fulfilled'?p.value?.document??null:null,routes=r.status==='fulfilled'?r.value?.document.routes??null:null;
  const stamp=v=>typeof v?.updated_at==='string'&&!Number.isNaN(Date.parse(v.updated_at))?' (mis à jour le '+new Date(v.updated_at).toLocaleDateString('fr-FR')+')':'';
@@ -90,7 +95,7 @@ export async function renderStatistics(box,{space,disabled=[],notice='',dailySel
   content.append(grid);
   if(s.unresolved)content.append(create('p','statistics-warning',s.unresolved+' journée(s) avec plusieurs trajets : choisis une référence pour ne pas additionner des variantes.'));
   const variants=create('details','account-panel');variants.append(create('summary','','Choisir les itinéraires de référence'));
-  for(const d of s.days.filter(d=>d.choices.length)){const [l,c]=selectField(short(d.date),[['','Ne pas comptabiliser'],...d.choices.map(r=>[r.id,r.name+' · '+MODES[r.mode]+(r.result?' · '+distanceLabel(r.result.distance_m,unit):' · non calculé')])],selection.get(d.date)||'');c.onchange=()=>{selection.set(d.date,c.value);draw();const detail=content.querySelector?.('details');if(detail)detail.open=true};variants.append(l)}
+  for(const d of s.days.filter(d=>d.choices.length)){const [l,c]=selectField(short(d.date),[['','Ne pas comptabiliser'],...d.choices.map(r=>[r.id,r.name+' · '+MODES[r.mode]+(r.result?' · '+distanceLabel(r.result.distance_m,unit):' · non calculé')])],selection.get(d.date)||'');c.onchange=()=>{selection.set(d.date,c.value);activeDashboard?.setSelection(new Map(selection));draw();const detail=content.querySelector?.('details');if(detail)detail.open=true};variants.append(l)}
   if(!s.days.some(d=>d.choices.length))variants.append(create('p','hint','Aucun itinéraire enregistré pour cette période.'));
   content.append(variants);
   const panel=create('div','account-panel statistics-chart');panel.append(create('h3','','Distances prévues et réalisées par journée'));

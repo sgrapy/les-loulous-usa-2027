@@ -1,9 +1,9 @@
-import { Auth } from '../../services/auth.js?v=0.7.5';
-import { $, create } from '../../utils/dom.js?v=0.7.5';
-import { readable } from '../../utils/errors.js?v=0.7.5';
-import { field, selectField, button, section, statusNode } from '../../components/account-ui.js?v=0.7.5';
-import { profile, session } from '../../core/session.js?v=0.7.5';
-import { ROLE_LABEL } from '../../core/permissions.js?v=0.7.5';
+import { Auth } from '../../services/auth.js?v=0.7.6';
+import { $, create } from '../../utils/dom.js?v=0.7.6';
+import { readable } from '../../utils/errors.js?v=0.7.6';
+import { field, selectField, button, section, statusNode } from '../../components/account-ui.js?v=0.7.6';
+import { profile, session } from '../../core/session.js?v=0.7.6';
+import { ROLE_LABEL } from '../../core/permissions.js?v=0.7.6';
 
 export async function renderMembers(box, renderWorkspace){
  if(profile?.role!=='super_admin')return;

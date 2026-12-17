@@ -29,3 +29,10 @@
 .stats-permission-controls label,.stats-daily-form>label{display:flex;align-items:center;gap:.4rem;flex-direction:row}
 .stats-permission-controls input,.stats-daily-form>label input{width:auto;min-width:1.2rem;min-height:1.2rem}
 .stats-history-entry p{margin:.25rem 0}
+.stats-import{display:grid;gap:.8rem}
+.stats-import-results label{display:flex;flex-direction:row;align-items:center;gap:.5rem}
+.stats-import-results input[type=checkbox]{width:auto;min-width:1.2rem;min-height:1.2rem}
+.stats-import h4{margin:.5rem 0}
+.stats-import textarea{width:100%;min-height:5rem}
+.statistics-double-track{height:1.55rem;display:grid;grid-template-rows:1fr 1fr;gap:.12rem}
+.statistics-actual-bar{background:var(--brand)}

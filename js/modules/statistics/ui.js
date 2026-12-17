@@ -1,14 +1,15 @@
-import {normalizeAccess,can,sourceError} from './daily-model.js?v=0.7.1';
-import {manualDistances} from './daily-model.js?v=0.7.1';
-import {renderDaily} from './daily-ui.js?v=0.7.1';
-import {CONFIG} from '../../config.js?v=0.7.1';
-import {create} from '../../utils/dom.js?v=0.7.1';
-import {selectField,button} from '../../components/account-ui.js?v=0.7.1';
-import {profile} from '../../core/session.js?v=0.7.1';
-import {loadPlan} from '../../services/plan.js?v=0.7.1';
-import {Auth} from '../../services/auth.js?v=0.7.1';
-import {normalize,MODES} from '../trips/model.js?v=0.7.1';
-import {buildStats,defaultSelections,datesFor,initialPeriod,periods,distanceLabel,timeLabel} from './model.js?v=0.7.1';
+import {renderImports} from './import-ui.js?v=0.7.2';
+import {normalizeAccess,can,sourceError} from './daily-model.js?v=0.7.2';
+import {manualDistances,manualDurations} from './daily-model.js?v=0.7.2';
+import {renderDaily} from './daily-ui.js?v=0.7.2';
+import {CONFIG} from '../../config.js?v=0.7.2';
+import {create} from '../../utils/dom.js?v=0.7.2';
+import {selectField,button} from '../../components/account-ui.js?v=0.7.2';
+import {profile} from '../../core/session.js?v=0.7.2';
+import {loadPlan} from '../../services/plan.js?v=0.7.2';
+import {Auth} from '../../services/auth.js?v=0.7.2';
+import {normalize,MODES} from '../trips/model.js?v=0.7.2';
+import {buildStats,defaultSelections,datesFor,initialPeriod,periods,distanceLabel,timeLabel} from './model.js?v=0.7.2';
 let generation=0,chart=null,loadingChart=null,rightsTimer=null;
 export function disposeStats(){generation++;chart?.destroy();chart=null;if(rightsTimer!==null){globalThis.clearInterval?.(rightsTimer);rightsTimer=null}}
 const allowed=()=>profile?.active&&['administrator','super_admin'].includes(profile.role);
@@ -47,10 +48,11 @@ export async function renderStatistics(box,{space,disabled=[],notice='',dailySel
  },30000);
  root.append(button('Actualiser les données et droits',()=>refresh(),'btn outline'));
  renderDaily(root,access,rows,live,refresh,dailySelection);
+ renderImports(root,access,rows,live,refresh);
  if(space!=='traveler'||!allowed()||!can(access,'general','read')){
   root.append(create('p','hint',space==='visitor'?'Aucune statistique partagée pour le moment en dehors des relevés explicitement autorisés.':'Statistiques générales non autorisées pour ce compte.'));return;
  }
- const note=create('p','hint','Préparation · sources planning et itinéraires enregistrés. Distance réalisée : relevés manuels communs validés, sans doublon avec les relevés personnels.');
+ const note=create('p','hint','Préparation · sources planning et itinéraires enregistrés. Distance réalisée : relevés communs validés, sans doublon avec les relevés personnels.');
  const controls=create('div','statistics-controls'),content=create('div','statistics-content');root.append(note,controls,content);
  const sourceStatus=create('p','form-message','Chargement des sources…');root.append(sourceStatus);
  const fetchPlan=()=>disabled.includes('planning')?Promise.resolve(null):loadPlan();
@@ -70,11 +72,12 @@ export async function renderStatistics(box,{space,disabled=[],notice='',dailySel
  function draw(){
   if(!live())return;const revision=++drawRun;chart?.destroy();chart=null;content.replaceChildren();
   const s=buildStats({plan,routes,selection,dates:datesFor(period),mode});
-  const actual=manualDistances(rows,s.days.map(d=>d.date),mode);
+  const actual=manualDistances(rows,s.days.map(d=>d.date),mode),actualTime=manualDurations(rows,s.days.map(d=>d.date),mode);
   const grid=create('div','statistics-grid');grid.append(
    metric('Distances de référence',distanceLabel(s.meters,unit),s.knownDays+' / '+s.days.length+' jours avec trajet calculé ou importé'),
-   metric('Distance réalisée',distanceLabel(actual.total,unit),actual.days+' jour(s) de relevés manuels validés · partiel si des valeurs manquent'),
+   metric('Distance réalisée',distanceLabel(actual.total,unit),actual.days+' jour(s) de relevés validés · partiel si des valeurs manquent'),
    metric('Durée de déplacement prévue',timeLabel(s.seconds),s.knownDurations+' jour(s) avec durée connue'),
+   metric('Durée de déplacement réalisée',timeLabel(actualTime.total),actualTime.days+' jour(s) avec durées validées · couverture partielle possible'),
    metric('Programme déclaré réalisé',count(s.done)+' / '+count(s.planned),'Activités non annulées, tous transports'),
    metric('Distance indicative',distanceLabel(s.direct,unit),'À vol d’oiseau, exclue du total de référence'),
    metric('Activités annulées',count(s.cancelled),'État enregistré dans le planning'));
@@ -84,20 +87,20 @@ export async function renderStatistics(box,{space,disabled=[],notice='',dailySel
   for(const d of s.days.filter(d=>d.choices.length)){const [l,c]=selectField(short(d.date),[['','Ne pas comptabiliser'],...d.choices.map(r=>[r.id,r.name+' · '+MODES[r.mode]+(r.result?' · '+distanceLabel(r.result.distance_m,unit):' · non calculé')])],selection.get(d.date)||'');c.onchange=()=>{selection.set(d.date,c.value);draw();const detail=content.querySelector?.('details');if(detail)detail.open=true};variants.append(l)}
   if(!s.days.some(d=>d.choices.length))variants.append(create('p','hint','Aucun itinéraire enregistré pour cette période.'));
   content.append(variants);
-  const panel=create('div','account-panel statistics-chart');panel.append(create('h3','','Distances prévues par journée'));
-  const known=s.days.filter(d=>d.meters!==null);
+  const panel=create('div','account-panel statistics-chart');panel.append(create('h3','','Distances prévues et réalisées par journée'));
+  const known=s.days.filter(d=>d.meters!==null||actual.byDay.has(d.date));
   if(!known.length)panel.append(create('p','hint','Aucune distance de référence disponible pour cette sélection.'));
   else{
-   const bars=create('div','statistics-bars'),max=Math.max(1,...known.map(d=>d.meters));
-   for(const d of known){const line=create('div','statistics-bar-row'),track=create('div','statistics-track'),bar=create('span','statistics-bar');bar.style.width=(100*d.meters/max)+'%';track.append(bar);line.append(create('span','',short(d.date)),track,create('span','',distanceLabel(d.meters,unit)));bars.append(line)}
+   const bars=create('div','statistics-bars'),max=Math.max(1,...known.map(d=>Math.max(d.meters??0,actual.byDay.get(d.date)??0)));
+   for(const d of known){const line=create('div','statistics-bar-row'),track=create('div','statistics-track'),bar=create('span','statistics-bar');bar.style.width=(100*(d.meters??0)/max)+'%';const actualBar=create('span','statistics-bar statistics-actual-bar');actualBar.style.width=(100*(actual.byDay.get(d.date)??0)/max)+'%';track.append(bar,actualBar);track.classList.add('statistics-double-track');line.append(create('span','',short(d.date)),track,create('span','','Prévu : '+distanceLabel(d.meters,unit)+' · Réalisé : '+distanceLabel(actual.byDay.get(d.date)??null,unit)));bars.append(line)}
    panel.append(bars);
-   if(document.head&&typeof document.createElement('canvas').getContext==='function')void loadChart().then(Chart=>{if(!Chart||!live()||revision!==drawRun)return;const canvas=create('canvas','statistics-canvas');canvas.setAttribute('aria-label','Distances prévues par journée ; tableau détaillé ci-dessous');canvas.setAttribute('role','img');panel.append(canvas);
-    try{const div=unit==='mi'?1609.344:1000;const theme=getComputedStyle(root);chart=new Chart(canvas,{type:'bar',data:{labels:s.days.map(d=>short(d.date)),datasets:[{label:unit==='mi'?'Miles prévus':'Kilomètres prévus',data:s.days.map(d=>d.meters===null?null:d.meters/div),backgroundColor:theme.getPropertyValue('--accent').trim()}]},options:{responsive:true,animation:false,scales:{x:{ticks:{color:theme.getPropertyValue('--ink').trim()}},y:{beginAtZero:true,ticks:{color:theme.getPropertyValue('--ink').trim()}}},plugins:{legend:{display:false}}}});bars.hidden=true}catch{canvas.remove()}
+   if(document.head&&typeof document.createElement('canvas').getContext==='function')void loadChart().then(Chart=>{if(!Chart||!live()||revision!==drawRun)return;const canvas=create('canvas','statistics-canvas');canvas.setAttribute('aria-label','Distances prévues et réalisées par journée ; tableau détaillé ci-dessous');canvas.setAttribute('role','img');panel.append(canvas);
+    try{const div=unit==='mi'?1609.344:1000;const theme=getComputedStyle(root);chart=new Chart(canvas,{type:'bar',data:{labels:s.days.map(d=>short(d.date)),datasets:[{label:unit==='mi'?'Miles prévus':'Kilomètres prévus',data:s.days.map(d=>d.meters===null?null:d.meters/div),backgroundColor:theme.getPropertyValue('--accent').trim()},{label:unit==='mi'?'Miles réalisés':'Kilomètres réalisés',data:s.days.map(d=>actual.byDay.has(d.date)?actual.byDay.get(d.date)/div:null),backgroundColor:theme.getPropertyValue('--brand').trim()}]},options:{responsive:true,animation:false,scales:{x:{ticks:{color:theme.getPropertyValue('--ink').trim()}},y:{beginAtZero:true,ticks:{color:theme.getPropertyValue('--ink').trim()}}},plugins:{legend:{display:true}}}});bars.hidden=true}catch{canvas.remove()}
    });
   }
   content.append(panel);
   const breakdown=create('div','account-panel');breakdown.append(create('h3','','Par moyen de transport'),table(['Transport','Distance prévue','Durée connue'],Object.entries(s.modes).map(([m,v])=>[MODES[m],distanceLabel(v.meters,unit),timeLabel(v.seconds)+(v.knownDurations<v.days?' (partielle)':'')])));content.append(breakdown);
-  const daily=create('div','account-panel');daily.append(create('h3','','Détail journalier'),create('p','hint','— = information absente ou non sélectionnée. Les activités restent globales, même si un transport est filtré.'),table(['Date','Source itinéraire','Distance prévue','Durée prévue','Distance réalisée','Activités faites / prévues'],s.days.map(d=>[short(d.date),d.result?sources[d.result.source]:'—',distanceLabel(d.meters,unit),timeLabel(d.seconds),distanceLabel(actual.byDay.get(d.date)??null,unit),count(d.done)+' / '+count(d.planned)])));content.append(daily);
+  const daily=create('div','account-panel');daily.append(create('h3','','Détail journalier'),create('p','hint','— = information absente ou non sélectionnée. Les activités restent globales, même si un transport est filtré.'),table(['Date','Source itinéraire','Distance prévue','Durée prévue','Distance réalisée','Durée réalisée','Activités faites / prévues'],s.days.map(d=>[short(d.date),d.result?sources[d.result.source]:'—',distanceLabel(d.meters,unit),timeLabel(d.seconds),distanceLabel(actual.byDay.get(d.date)??null,unit),timeLabel(actualTime.byDay.get(d.date)??null),count(d.done)+' / '+count(d.planned)])));content.append(daily);
  }
  draw();
 }

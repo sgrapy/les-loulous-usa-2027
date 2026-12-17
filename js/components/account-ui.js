@@ -1,4 +1,4 @@
-import { create } from '../utils/dom.js?v=0.7.1';
+import { create } from '../utils/dom.js?v=0.7.2';
 
 export const field=(labelText,tag,options={})=>{
  const label=create('label','account-field',labelText),control=create(tag,'account-control');

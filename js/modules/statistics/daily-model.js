@@ -22,11 +22,18 @@ export function parseValues(category,raw){
 }
 export function normalizeAccess(raw){if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('Droits indisponibles.');const result={};for(const c of Object.keys(CATEGORIES)){const r=raw[c];if(!Array.isArray(r)||r.some(x=>!Object.hasOwn(RIGHTS,x)))throw Error('Droits indisponibles.');result[c]=r;}return result;}
 export const can=(access,category,right)=>access?.[category]?.includes(right)===true;
-export const sourceError=e=>e?.status===403||e?.status===401?'Accès refusé ou session expirée.':e?.message?.includes('STATS_CONFLICT')||e?.code==='STATS_CONFLICT'?'Conflit : une modification plus récente existe. Actualise avant de réessayer.':e?.status===404?'Migration SQL v0.7.1 manquante.':'Action non validée. Vérifie les droits, la connexion et les données, puis actualise.';
+export const sourceError=e=>e?.status===403||e?.status===401?'Accès refusé ou session expirée.':e?.message?.includes('STATS_CONFLICT')||e?.code==='STATS_CONFLICT'?'Conflit : une modification plus récente existe. Actualise avant de réessayer.':e?.status===404?'Migration SQL v0.7.2 manquante.':'Action non validée. Vérifie les droits, la connexion et les données, puis actualise.';
 export function manualDistances(rows,dates,mode='all'){
  const keys={car:'car_km',air:'air_km',train:'train_km',transit:'transit_km',ferry:'ferry_km'};
  const wanted=mode==='all'?Object.values(keys):keys[mode]?[keys[mode]]:[];
  const byDay=new Map();
  for(const r of rows){if(r.category!=='general'||!r.validated||r.deleted||!dates.includes(r.day))continue;const values=wanted.map(k=>r.values[k]).filter(n=>Number.isFinite(n)&&n>=0);if(values.length)byDay.set(r.day,1000*values.reduce((a,b)=>a+b,0));}
+ return {byDay,days:byDay.size,total:byDay.size?[...byDay.values()].reduce((a,b)=>a+b,0):null};
+}
+export function manualDurations(rows,dates,mode='all'){
+ const keys={car:'drive_min',air:'flight_min',train:'train_min',transit:'transit_min',ferry:'ferry_min'};
+ const wanted=mode==='all'?Object.values(keys):keys[mode]?[keys[mode]]:[];
+ const byDay=new Map();
+ for(const r of rows){if(r.category!=='general'||!r.validated||r.deleted||!dates.includes(r.day))continue;const values=wanted.map(k=>r.values[k]).filter(n=>Number.isFinite(n)&&n>=0);if(values.length)byDay.set(r.day,60*values.reduce((a,b)=>a+b,0));}
  return {byDay,days:byDay.size,total:byDay.size?[...byDay.values()].reduce((a,b)=>a+b,0):null};
 }

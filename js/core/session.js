@@ -1,12 +1,12 @@
-import {disposePublicMap} from '../components/public-map.js?v=0.7.1';
-import {clearVaults,hasVault} from '../modules/gps/vault.js?v=0.7.1';
-import {clearOfflineSnapshot,readOfflineSnapshot} from '../services/offline.js?v=0.7.1';
-import { Auth } from '../services/auth.js?v=0.7.1';
-import { $ } from '../utils/dom.js?v=0.7.1';
-import { readable } from '../utils/errors.js?v=0.7.1';
-import { ROLE_LABEL } from './permissions.js?v=0.7.1';
-import { acceptSettings, fetchMemberSettings, resetMemberSettings, settings } from '../services/settings.js?v=0.7.1';
-import { invitationPattern } from './validation.js?v=0.7.1';
+import {disposePublicMap} from '../components/public-map.js?v=0.7.2';
+import {clearVaults,hasVault} from '../modules/gps/vault.js?v=0.7.2';
+import {clearOfflineSnapshot,readOfflineSnapshot} from '../services/offline.js?v=0.7.2';
+import { Auth } from '../services/auth.js?v=0.7.2';
+import { $ } from '../utils/dom.js?v=0.7.2';
+import { readable } from '../utils/errors.js?v=0.7.2';
+import { ROLE_LABEL } from './permissions.js?v=0.7.2';
+import { acceptSettings, fetchMemberSettings, resetMemberSettings, settings } from '../services/settings.js?v=0.7.2';
+import { invitationPattern } from './validation.js?v=0.7.2';
 
 export let session = null, profile = null;
 let signInPending = false, checkPending = false, generation = 0;

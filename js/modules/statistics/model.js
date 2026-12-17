@@ -1,4 +1,4 @@
-import {DAYS,duration,dateNow} from '../preparation/model.js?v=0.7.8';
+import {DAYS,duration,dateNow} from '../preparation/model.js?v=0.7.9';
 export const periods=[['all','Voyage complet'],['today','Aujourd’hui'],['week1','6–12 juillet'],['week2','13–19 juillet'],['week3','20–26 juillet'],['week4','27–31 juillet'],...DAYS.map(d=>[d,d.slice(8)+' juillet'])];
 export const initialPeriod=(today=dateNow())=>DAYS.includes(today)?today:'all';
 export function datesFor(period,today=dateNow()){

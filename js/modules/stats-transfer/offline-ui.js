@@ -1,7 +1,8 @@
-import {DAYS} from '../preparation/model.js?v=0.7.8';
-import {FIELDS,CATEGORIES,can} from '../statistics/daily-model.js?v=0.7.8';
-import {readStatsVault,clearStatsVault,decryptStats,saveStats,STATS_KEY} from './vault.js?v=0.7.8';
-import {queueEdit,discard,rowKey} from './model.js?v=0.7.8';
+import {DAYS} from '../preparation/model.js?v=0.7.9';
+import {FIELDS,CATEGORIES,can} from '../statistics/daily-model.js?v=0.7.9';
+import {readStatsVault,clearStatsVault,decryptStats,saveStats,STATS_KEY} from './vault.js?v=0.7.9';
+import {summarizeDraft,numberLabel} from './summary.js?v=0.7.9';
+import {queueEdit,discard,rowKey} from './model.js?v=0.7.9';
 const node=(tag,t='')=>{const n=document.createElement(tag);n.textContent=t;return n};
 const btn=(t,fn)=>{const b=node('button',t);b.type='button';b.onclick=fn;return b};
 const field=(label,input)=>{const l=node('label',label);l.append(input);return l};
@@ -16,6 +17,11 @@ export function renderOfflineStats(host){
  async function persist(next){if(!draft||busy)return;busy=true;const e=epoch;try{const saved=await saveStats(raw,next,secret,()=>e===epoch&&Date.now()<draft?.expires);if(e!==epoch)return;raw=saved;draft=next;touch();draw();status.textContent='Enregistré et chiffré sur cet appareil.'}catch(err){if(e===epoch)status.textContent=err.message}finally{if(e===epoch)busy=false}}
  function draw(){body.replaceChildren();if(!draft)return;const p=draft.projection;
  body.append(node('p','Copie du '+new Date(p.generated_at).toLocaleString('fr-FR')+' · '+draft.pending.length+' relevé(s) en attente · expire le '+new Date(draft.expires).toLocaleString('fr-FR')),btn('Verrouiller les statistiques',()=>lock()));
+ const summaries=summarizeDraft(draft);if(summaries.length){
+ const summary=node('details');summary.open=true;summary.append(node('summary','Tableau de bord hors connexion'),node('p','Relevés validés uniquement. Les modifications locales sont signalées ; les valeurs absentes ne sont pas assimilées à zéro.'));
+ for(const a of summaries){const card=node('details');card.append(node('summary',a.metric.label+' : '+numberLabel(a.total)+(a.total===null?'':' '+a.metric.unit)+' · '+a.known+'/'+a.days+' jours'+(a.local?' · local':'')),node('p',a.partial?'Couverture partielle du voyage.':'Période renseignée.'));
+ const list=node('ul');for(const r of a.series)list.append(node('li',r.day+' : '+numberLabel(r.value)+(r.value===null?'':' '+a.metric.unit)+(r.draft?' · brouillon':'')+(r.local?' · en attente':'')));card.append(list);summary.append(card);}
+ body.append(summary);}
  const cats=Object.keys(p.permissions).filter(c=>Object.hasOwn(FIELDS,c));if(cats.length){const date=select(DAYS.filter(d=>d>=p.from&&d<=p.to).map(d=>[d,d]),selectedDay>=p.from&&selectedDay<=p.to?selectedDay:p.from),cat=select(cats.map(c=>[c,CATEGORIES[c]]),cats.includes(selectedCategory)?selectedCategory:cats[0]),editor=node('div');body.append(field('Date du relevé',date),field('Catégorie',cat),editor);
  function edit(){selectedDay=date.value;selectedCategory=cat.value;editor.replaceChildren();const base=p.daily.find(r=>r.day===date.value&&r.category===cat.value),pending=draft.pending.find(r=>rowKey(r.day,r.category)===rowKey(date.value,cat.value)),r=pending||base,writable=can(p.permissions,cat.value,base&&!base.deleted?'update':'create'),inputs={};
  editor.append(node('p',pending?'En attente de synchronisation':base&&!base.deleted?'Copie du relevé serveur':'Aucun relevé'));

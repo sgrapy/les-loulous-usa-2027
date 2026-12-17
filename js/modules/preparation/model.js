@@ -1,4 +1,4 @@
-import {ALL_CATEGORIES,POI_DEFAULTS,POI_LIMITS,VISIT_STATUSES,MARKER_SYMBOLS,MARKER_COLORS,isDate} from './poi.js?v=0.7.8';
+import {ALL_CATEGORIES,POI_DEFAULTS,POI_LIMITS,VISIT_STATUSES,MARKER_SYMBOLS,MARKER_COLORS,isDate} from './poi.js?v=0.7.9';
 export const DAYS=Array.from({length:26},(_,i)=>'2027-07-'+String(i+6).padStart(2,'0'));
 export const CATEGORIES=ALL_CATEGORIES;
 export const PRIORITIES={incontournable:'Incontournable',souhaite:'Souhaité',optionnel:'Optionnel'};

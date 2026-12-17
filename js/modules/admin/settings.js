@@ -1,7 +1,7 @@
-import { $, create } from '../../utils/dom.js?v=0.7.8';
-import { field, button, section, statusNode } from '../../components/account-ui.js?v=0.7.8';
-import { profile } from '../../core/session.js?v=0.7.8';
-import { settings, settingsAvailable, OPTIONAL_MODULES, saveSettings, acceptSettings, fetchMemberSettings } from '../../services/settings.js?v=0.7.8';
+import { $, create } from '../../utils/dom.js?v=0.7.9';
+import { field, button, section, statusNode } from '../../components/account-ui.js?v=0.7.9';
+import { profile } from '../../core/session.js?v=0.7.9';
+import { settings, settingsAvailable, OPTIONAL_MODULES, saveSettings, acceptSettings, fetchMemberSettings } from '../../services/settings.js?v=0.7.9';
 
 function setup(box,title,description,render) {
   const card = section(box,title,description);

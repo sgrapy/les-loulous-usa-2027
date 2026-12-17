@@ -1,4 +1,4 @@
-import { CONFIG as C } from '../config.js?v=0.7.8';
+import { CONFIG as C } from '../config.js?v=0.7.9';
 const KEY='loulous.session.v3';
 const parse=(s)=>{try{return JSON.parse(s||'null')}catch{return null}};
 const load=(store)=>{try{return parse(store.getItem(KEY))}catch{return null}};

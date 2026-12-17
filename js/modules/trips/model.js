@@ -1,4 +1,4 @@
-import {DAYS,dayItems,duration} from '../preparation/model.js?v=0.7.3';
+import {DAYS,dayItems,duration} from '../preparation/model.js?v=0.7.4';
 export const MODES={car:'Voiture',walk:'Marche',air:'Avion',train:'Train',ferry:'Bateau / ferry',transit:'Transports en commun'};
 export const point=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&Math.abs(p[0])<=180&&Math.abs(p[1])<=90;
 export const empty=()=>({schema_version:1,routes:[]});

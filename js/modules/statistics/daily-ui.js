@@ -1,13 +1,13 @@
-import {sourceLabel,manualSources} from './import-model.js?v=0.7.3';
-import {Auth} from '../../services/auth.js?v=0.7.3';
-import {create} from '../../utils/dom.js?v=0.7.3';
-import {button,field,selectField} from '../../components/account-ui.js?v=0.7.3';
-import {DAYS,dateNow} from '../preparation/model.js?v=0.7.3';
-import {CATEGORIES,FIELDS,can,parseValues,sourceError} from './daily-model.js?v=0.7.3';
+import {sourceLabel,manualSources} from './import-model.js?v=0.7.4';
+import {Auth} from '../../services/auth.js?v=0.7.4';
+import {create} from '../../utils/dom.js?v=0.7.4';
+import {button,field,selectField} from '../../components/account-ui.js?v=0.7.4';
+import {DAYS,dateNow} from '../preparation/model.js?v=0.7.4';
+import {CATEGORIES,FIELDS,can,parseValues,sourceError} from './daily-model.js?v=0.7.4';
 export function renderDaily(root,access,rows,live,refresh,selected=null){
  const cats=Object.keys(FIELDS).filter(c=>can(access,c,'read'));
  if(!cats.length)return;
- const panel=create('section','account-panel stats-daily');panel.append(create('h3','','Relevés quotidiens'),create('p','hint','Laisse les champs inconnus vides. Les relevés personnels ne sont visibles que par toi. Les autres relevés sont communs au voyage.'));
+ const panel=create('section','account-panel stats-daily');panel.append(create('h3','','Relevés quotidiens'),create('p','hint','Laisse les champs inconnus vides. Tes relevés personnels restent privés ; seules les valeurs validées que tu choisis de partager apparaissent dans le tableau familial. Les autres relevés sont communs au voyage.'));
  root.append(panel);
  let date=DAYS.includes(selected?.date)?selected.date:DAYS.includes(dateNow())?dateNow():DAYS[1],category=cats.includes(selected?.category)?selected.category:cats[0],busy=false,request=0;
  const [ld,cd]=selectField('Journée',DAYS.map(d=>[d,d.slice(8)+' juillet']),date),[lc,cc]=selectField('Catégorie',cats.map(c=>[c,CATEGORIES[c]]),category);
@@ -18,8 +18,8 @@ export function renderDaily(root,access,rows,live,refresh,selected=null){
   const row=rows.find(r=>r.day===date&&r.category===category),exists=!!row&&!row.deleted;
   const write=can(access,category,exists?'update':'create');
   const inputs={},grid=create('div','stats-fields');
-  for(const [key,label,max,step] of FIELDS[category]){
-   const [l,c]=field(label,'input',{type:'number',min:'0',max:String(max),step:String(step||.01),value:exists&&Object.hasOwn(row.values,key)?String(row.values[key]):'',disabled:!write});inputs[key]=c;if(exists&&Object.hasOwn(row.values,key))l.append(create('small','hint',sourceLabel(row.sources?.[key])));grid.append(l);
+  for(const [key,label,max,step,min=0] of FIELDS[category]){
+   const [l,c]=field(label,'input',{type:'number',min:String(min),max:String(max),step:String(step||.01),value:exists&&Object.hasOwn(row.values,key)?String(row.values[key]):'',disabled:!write});inputs[key]=c;if(exists&&Object.hasOwn(row.values,key))l.append(create('small','hint',sourceLabel(row.sources?.[key])));grid.append(l);
   }
   form.append(create('p','hint',exists?'Relevé · '+(row.validated?'Validé':'Brouillon')+' · révision '+row.revision+' · '+new Date(row.updated_at).toLocaleString('fr-FR'):'Aucun relevé pour cette catégorie et cette journée.'),grid);
   const [lv,cv]=field('Valider le relevé','input',{type:'checkbox',checked:exists&&row.validated,disabled:!write});form.append(lv);

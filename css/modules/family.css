@@ -1,0 +1,11 @@
+.family-root>summary{font-weight:750;cursor:pointer}
+.family-root>.statistics-controls{margin:1rem 0}
+.family-personal,.family-shared{margin:1rem 0;display:grid;gap:.65rem}
+.family-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.5rem}
+.family-checks .account-field{display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:center;gap:.5rem}
+.family-root input[type=checkbox]{width:1.15rem;height:1.15rem;flex:none}
+.family-root input[type=color]{max-width:5rem;min-height:2.5rem;padding:.2rem}
+.family-person{display:grid;gap:.35rem;padding:.5rem 0}
+.family-person-label{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.family-person-label span:last-child{margin-left:auto}
+.family-color{display:inline-block;width:1rem;height:1rem;border-radius:50%;border:1px solid currentColor}

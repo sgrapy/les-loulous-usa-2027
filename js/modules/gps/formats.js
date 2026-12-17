@@ -1,4 +1,4 @@
-import {newTrack,validateTrack,MAX_POINTS} from './model.js?v=0.7.3';
+import {newTrack,validateTrack,MAX_POINTS} from './model.js?v=0.7.4';
 const optional=(node,tag)=>{const a=node.getElementsByTagNameNS('*',tag)[0]?.textContent?.trim();return a?Number(a):null};
 export function importGPX(text,mode,date){
  if(typeof text!=='string'||text.length>2000000||/<!DOCTYPE|<!ENTITY/i.test(text))throw Error('GPX invalide ou supérieur à 2 Mo.');

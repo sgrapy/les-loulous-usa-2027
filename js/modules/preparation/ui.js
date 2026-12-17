@@ -1,15 +1,15 @@
-import {settings} from '../../services/settings.js?v=0.7.2';
-import {isDayMeta,isDayTask,isProgramEvent} from './daily.js?v=0.7.2';
-import {renderDailyImport} from './daily-ui.js?v=0.7.2';
-import {addPOIFields,appendPOIDetails} from './poi-ui.js?v=0.7.2';
-import {VISIT_STATUSES,matchesPlace} from './poi.js?v=0.7.2';
-import {create} from '../../utils/dom.js?v=0.7.2';
-import {field,selectField,button,statusNode} from '../../components/account-ui.js?v=0.7.2';
-import {profile} from '../../core/session.js?v=0.7.2';
-import {loadPlan,savePlan,planError} from '../../services/plan.js?v=0.7.2';
-import {DAYS,CATEGORIES,PRIORITIES,STATUSES,defaults,newId,dayItems,dateLabel,dateNow,duration,overlaps,normalizeRecord,normalizePlan,mergePlan} from './model.js?v=0.7.2';
-import {readImport,downloadText,jsonTemplate} from './import.js?v=0.7.2';
-import {renderOfflineSettings} from './offline-settings.js?v=0.7.2';
+import {settings} from '../../services/settings.js?v=0.7.3';
+import {isDayMeta,isDayTask,isProgramEvent} from './daily.js?v=0.7.3';
+import {renderDailyImport} from './daily-ui.js?v=0.7.3';
+import {addPOIFields,appendPOIDetails} from './poi-ui.js?v=0.7.3';
+import {VISIT_STATUSES,matchesPlace} from './poi.js?v=0.7.3';
+import {create} from '../../utils/dom.js?v=0.7.3';
+import {field,selectField,button,statusNode} from '../../components/account-ui.js?v=0.7.3';
+import {profile} from '../../core/session.js?v=0.7.3';
+import {loadPlan,savePlan,planError} from '../../services/plan.js?v=0.7.3';
+import {DAYS,CATEGORIES,PRIORITIES,STATUSES,defaults,newId,dayItems,dateLabel,dateNow,duration,overlaps,normalizeRecord,normalizePlan,mergePlan} from './model.js?v=0.7.3';
+import {readImport,downloadText,jsonTemplate} from './import.js?v=0.7.3';
+import {renderOfflineSettings} from './offline-settings.js?v=0.7.3';
 
 const labels={places:'Lieux',stages:'Étapes',events:'Activités'};
 const views={day:'Journée',week:'Semaine',month:'Mois',list:'Liste chronologique',timeline:'Frise du voyage',summary:'Tableau des journées'};

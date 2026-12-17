@@ -1,6 +1,6 @@
-import {PUBLIC_ROUTE} from '../../components/public-route.js?v=0.7.2';
-import {matchesPlace,POI_GLYPHS,customGlyph} from '../preparation/poi.js?v=0.7.2';
-import { CATEGORIES, PRIORITIES, STATUSES } from '../preparation/model.js?v=0.7.2';
+import {PUBLIC_ROUTE} from '../../components/public-route.js?v=0.7.3';
+import {matchesPlace,POI_GLYPHS,customGlyph} from '../preparation/poi.js?v=0.7.3';
+import { CATEGORIES, PRIORITIES, STATUSES } from '../preparation/model.js?v=0.7.3';
 
 export const DESTINATIONS=Object.freeze([
  {id:'public-seattle',name:'Seattle',city:'Seattle',state:'WA',latitude:47.6062,longitude:-122.3321},

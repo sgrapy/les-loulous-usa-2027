@@ -1,15 +1,16 @@
-import {renderImports} from './import-ui.js?v=0.7.2';
-import {normalizeAccess,can,sourceError} from './daily-model.js?v=0.7.2';
-import {manualDistances,manualDurations} from './daily-model.js?v=0.7.2';
-import {renderDaily} from './daily-ui.js?v=0.7.2';
-import {CONFIG} from '../../config.js?v=0.7.2';
-import {create} from '../../utils/dom.js?v=0.7.2';
-import {selectField,button} from '../../components/account-ui.js?v=0.7.2';
-import {profile} from '../../core/session.js?v=0.7.2';
-import {loadPlan} from '../../services/plan.js?v=0.7.2';
-import {Auth} from '../../services/auth.js?v=0.7.2';
-import {normalize,MODES} from '../trips/model.js?v=0.7.2';
-import {buildStats,defaultSelections,datesFor,initialPeriod,periods,distanceLabel,timeLabel} from './model.js?v=0.7.2';
+import {renderTransport} from '../transport/ui.js?v=0.7.3';
+import {renderImports} from './import-ui.js?v=0.7.3';
+import {normalizeAccess,can,sourceError} from './daily-model.js?v=0.7.3';
+import {manualDistances,manualDurations} from './daily-model.js?v=0.7.3';
+import {renderDaily} from './daily-ui.js?v=0.7.3';
+import {CONFIG} from '../../config.js?v=0.7.3';
+import {create} from '../../utils/dom.js?v=0.7.3';
+import {selectField,button} from '../../components/account-ui.js?v=0.7.3';
+import {profile} from '../../core/session.js?v=0.7.3';
+import {loadPlan} from '../../services/plan.js?v=0.7.3';
+import {Auth} from '../../services/auth.js?v=0.7.3';
+import {normalize,MODES} from '../trips/model.js?v=0.7.3';
+import {buildStats,defaultSelections,datesFor,initialPeriod,periods,distanceLabel,timeLabel} from './model.js?v=0.7.3';
 let generation=0,chart=null,loadingChart=null,rightsTimer=null;
 export function disposeStats(){generation++;chart?.destroy();chart=null;if(rightsTimer!==null){globalThis.clearInterval?.(rightsTimer);rightsTimer=null}}
 const allowed=()=>profile?.active&&['administrator','super_admin'].includes(profile.role);
@@ -49,6 +50,7 @@ export async function renderStatistics(box,{space,disabled=[],notice='',dailySel
  root.append(button('Actualiser les données et droits',()=>refresh(),'btn outline'));
  renderDaily(root,access,rows,live,refresh,dailySelection);
  renderImports(root,access,rows,live,refresh);
+ void renderTransport(root,access,live,refresh,rows);
  if(space!=='traveler'||!allowed()||!can(access,'general','read')){
   root.append(create('p','hint',space==='visitor'?'Aucune statistique partagée pour le moment en dehors des relevés explicitement autorisés.':'Statistiques générales non autorisées pour ce compte.'));return;
  }

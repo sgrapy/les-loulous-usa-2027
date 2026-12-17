@@ -1,10 +1,10 @@
-import {renderMapPrefs} from './cartography/preferences.js?v=0.7.2';
-import { Auth } from '../services/auth.js?v=0.7.2';
-import { $, create } from '../utils/dom.js?v=0.7.2';
-import { readable } from '../utils/errors.js?v=0.7.2';
-import { field, selectField, button, section, statusNode } from '../components/account-ui.js?v=0.7.2';
-import { profile, session, setProfile, logout } from '../core/session.js?v=0.7.2';
-import { ROLE_LABEL } from '../core/permissions.js?v=0.7.2';
+import {renderMapPrefs} from './cartography/preferences.js?v=0.7.3';
+import { Auth } from '../services/auth.js?v=0.7.3';
+import { $, create } from '../utils/dom.js?v=0.7.3';
+import { readable } from '../utils/errors.js?v=0.7.3';
+import { field, selectField, button, section, statusNode } from '../components/account-ui.js?v=0.7.3';
+import { profile, session, setProfile, logout } from '../core/session.js?v=0.7.3';
+import { ROLE_LABEL } from '../core/permissions.js?v=0.7.3';
 
 export function renderProfile(box, renderWorkspace){
  const card=section(box,'Mon profil','Personnalise ton identité dans le carnet de voyage.');

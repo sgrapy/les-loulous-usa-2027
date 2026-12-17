@@ -1,9 +1,9 @@
-import {Auth} from '../../services/auth.js?v=0.7.2';
-import {profile} from '../../core/session.js?v=0.7.2';
-import {create} from '../../utils/dom.js?v=0.7.2';
-import {button,selectField,field,statusNode} from '../../components/account-ui.js?v=0.7.2';
-import {CITIES,STATUSES,AUDIENCES,GEO_ACTIONS,normalizePost,normalizeProjection,geoError} from './model.js?v=0.7.2';
-import {drawShared} from './shared.js?v=0.7.2';
+import {Auth} from '../../services/auth.js?v=0.7.3';
+import {profile} from '../../core/session.js?v=0.7.3';
+import {create} from '../../utils/dom.js?v=0.7.3';
+import {button,selectField,field,statusNode} from '../../components/account-ui.js?v=0.7.3';
+import {CITIES,STATUSES,AUDIENCES,GEO_ACTIONS,normalizePost,normalizeProjection,geoError} from './model.js?v=0.7.3';
+import {drawShared} from './shared.js?v=0.7.3';
 const choices=o=>Object.entries(o);
 export function renderGeoSharing(box){
  const uid=profile?.id,allowed=()=>profile?.id===uid&&profile?.active&&['administrator','super_admin'].includes(profile.role);

@@ -1,0 +1,9 @@
+.transport-root{display:grid;gap:1rem}
+.transport-panel,.transport-list{display:grid;gap:.8rem}
+.transport-record{display:grid;gap:.35rem;border-bottom:1px solid var(--line);padding:.5rem 0}
+.transport-record p{margin:0}
+.transport-record .btn{justify-self:start}
+.transport-panel h3,.transport-panel h4{margin:.65rem 0}
+.transport-panel input[type=checkbox]{width:auto;min-width:1.2rem;min-height:1.2rem}
+.transport-panel .statistics-controls{margin-top:.7rem}
+.transport-history{display:grid;gap:.6rem}

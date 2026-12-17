@@ -1,8 +1,8 @@
-import {create} from '../../utils/dom.js?v=0.7.2';
-import {button,field,selectField,statusNode} from '../../components/account-ui.js?v=0.7.2';
-import {DAYS,dateLabel} from './model.js?v=0.7.2';
-import {downloadText} from './import.js?v=0.7.2';
-import {readDaily,previewDaily,dailyTemplate} from './daily.js?v=0.7.2';
+import {create} from '../../utils/dom.js?v=0.7.3';
+import {button,field,selectField,statusNode} from '../../components/account-ui.js?v=0.7.3';
+import {DAYS,dateLabel} from './model.js?v=0.7.3';
+import {downloadText} from './import.js?v=0.7.3';
+import {readDaily,previewDaily,dailyTemplate} from './daily.js?v=0.7.3';
 
 export function renderDailyImport(container,{date,snapshot,commit,live}){
  const c=create('section','prep-card daily-import'),t=(tag,txt,cls='')=>create(tag,cls,txt);

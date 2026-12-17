@@ -1,4 +1,4 @@
-import {point,distance,MODES} from '../trips/model.js?v=0.7.7';
+import {point,distance,MODES} from '../trips/model.js?v=0.7.8';
 export const MAX_POINTS=5000;
 export const MAX_ACCURACY=60;
 export const newTrack=(mode='car',date=new Date().toISOString().slice(0,10))=>({version:1,mode,date,segments:[]});

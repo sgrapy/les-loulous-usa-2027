@@ -1,21 +1,22 @@
-import {renderDashboard} from '../dashboard/ui.js?v=0.7.7';
-import {renderReports} from '../reports/ui.js?v=0.7.7';
-import {renderFamily} from '../family/ui.js?v=0.7.7';
-import {renderTransport} from '../transport/ui.js?v=0.7.7';
-import {renderImports} from './import-ui.js?v=0.7.7';
-import {normalizeAccess,can,sourceError} from './daily-model.js?v=0.7.7';
-import {manualDistances,manualDurations} from './daily-model.js?v=0.7.7';
-import {renderDaily} from './daily-ui.js?v=0.7.7';
-import {CONFIG} from '../../config.js?v=0.7.7';
-import {create} from '../../utils/dom.js?v=0.7.7';
-import {selectField,button} from '../../components/account-ui.js?v=0.7.7';
-import {profile} from '../../core/session.js?v=0.7.7';
-import {loadPlan} from '../../services/plan.js?v=0.7.7';
-import {Auth} from '../../services/auth.js?v=0.7.7';
-import {normalize,MODES} from '../trips/model.js?v=0.7.7';
-import {buildStats,defaultSelections,datesFor,initialPeriod,periods,distanceLabel,timeLabel} from './model.js?v=0.7.7';
+import {renderStatsTransfer,disposeStatsTransfer} from '../stats-transfer/ui.js?v=0.7.8';
+import {renderDashboard} from '../dashboard/ui.js?v=0.7.8';
+import {renderReports} from '../reports/ui.js?v=0.7.8';
+import {renderFamily} from '../family/ui.js?v=0.7.8';
+import {renderTransport} from '../transport/ui.js?v=0.7.8';
+import {renderImports} from './import-ui.js?v=0.7.8';
+import {normalizeAccess,can,sourceError} from './daily-model.js?v=0.7.8';
+import {manualDistances,manualDurations} from './daily-model.js?v=0.7.8';
+import {renderDaily} from './daily-ui.js?v=0.7.8';
+import {CONFIG} from '../../config.js?v=0.7.8';
+import {create} from '../../utils/dom.js?v=0.7.8';
+import {selectField,button} from '../../components/account-ui.js?v=0.7.8';
+import {profile} from '../../core/session.js?v=0.7.8';
+import {loadPlan} from '../../services/plan.js?v=0.7.8';
+import {Auth} from '../../services/auth.js?v=0.7.8';
+import {normalize,MODES} from '../trips/model.js?v=0.7.8';
+import {buildStats,defaultSelections,datesFor,initialPeriod,periods,distanceLabel,timeLabel} from './model.js?v=0.7.8';
 let generation=0,chart=null,loadingChart=null,rightsTimer=null,activeDashboard=null;
-export function disposeStats(){generation++;activeDashboard?.dispose();activeDashboard=null;chart?.destroy();chart=null;if(rightsTimer!==null){globalThis.clearInterval?.(rightsTimer);rightsTimer=null}}
+export function disposeStats(){generation++;disposeStatsTransfer();activeDashboard?.dispose();activeDashboard=null;chart?.destroy();chart=null;if(rightsTimer!==null){globalThis.clearInterval?.(rightsTimer);rightsTimer=null}}
 const allowed=()=>profile?.active&&['administrator','super_admin'].includes(profile.role);
 const count=v=>v===null?'—':String(v);
 const sources={ors:'Calcul ORS',imported:'Tracé importé',direct:'Vol d’oiseau'};
@@ -51,6 +52,7 @@ export async function renderStatistics(box,{space,disabled=[],notice='',dailySel
   finally{checking=false;}
  },30000);
  root.append(button('Actualiser les données et droits',()=>refresh(),'btn outline'));
+ renderStatsTransfer(root,access,live,uid,profile.role);
  const generalSources=space==='traveler'&&allowed()&&can(access,'general','read');
  const fetchPlan=()=>generalSources&&!disabled.includes('planning')?loadPlan():Promise.resolve(null);
  const fetchRoutes=()=>generalSources&&!disabled.includes('trips')?Auth.rpc('loulous_routes_get').then(r=>({...r,document:normalize(r.document)})):Promise.resolve(null);

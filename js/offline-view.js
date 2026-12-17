@@ -1,7 +1,8 @@
-import {renderMapPacks} from './modules/offline-maps/ui.js?v=0.7.7';
-import {readOfflineSnapshot,clearOfflineSnapshot,decryptSnapshot,OFFLINE_KEY,offlineVersion,decryptDraft,encryptDraft,compareStoreOffline,draftLock} from './services/offline.js?v=0.7.7';
-import {normalizePlan,normalizeRecord,defaults,newId,DAYS,dateLabel,dateNow,dayItems,CATEGORIES,STATUSES} from './modules/preparation/model.js?v=0.7.7';
-import {pendingChanges} from './modules/preparation/offline-merge.js?v=0.7.7';
+import {renderOfflineStats} from './modules/stats-transfer/offline-ui.js?v=0.7.8';
+import {renderMapPacks} from './modules/offline-maps/ui.js?v=0.7.8';
+import {readOfflineSnapshot,clearOfflineSnapshot,decryptSnapshot,OFFLINE_KEY,offlineVersion,decryptDraft,encryptDraft,compareStoreOffline,draftLock} from './services/offline.js?v=0.7.8';
+import {normalizePlan,normalizeRecord,defaults,newId,DAYS,dateLabel,dateNow,dayItems,CATEGORIES,STATUSES} from './modules/preparation/model.js?v=0.7.8';
+import {pendingChanges} from './modules/preparation/offline-merge.js?v=0.7.8';
 const $=id=>document.getElementById(id);
 let plan=null,draft=null,secret='',raw=null,expiry=0,generation=0,busy=false,lastActivity=0;
 const available=()=>!!plan&&Date.now()<expiry;
@@ -102,3 +103,5 @@ window.addEventListener('online',()=>{if(plan)info()});window.addEventListener('
 setInterval(()=>{if(plan&&Date.now()>=expiry)lock('Copie expirée. Reconnecte-toi pour la récupérer.');else if(plan&&Date.now()-lastActivity>=300000)lock('Verrouillage après 5 minutes d’inactivité.')},1000);
 if(!readOfflineSnapshot())$('status').textContent='Aucune copie locale disponible.';
 renderMapPacks(document.getElementById('map-packs'));
+
+renderOfflineStats(document.getElementById('offline-stats'));

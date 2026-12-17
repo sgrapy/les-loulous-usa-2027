@@ -1,6 +1,6 @@
-import { styles,styleChoices } from './providers.js?v=0.7.7';
-import { create } from '../../utils/dom.js?v=0.7.7';
-import { selectField,button } from '../../components/account-ui.js?v=0.7.7';
+import { styles,styleChoices } from './providers.js?v=0.7.8';
+import { create } from '../../utils/dom.js?v=0.7.8';
+import { selectField,button } from '../../components/account-ui.js?v=0.7.8';
 export const DEFAULT_PREFS=Object.freeze({style:'topographic',markerSize:'normal',rotation:true,legend:true});
 const key=id=>'loulous.map.preferences.v1.'+id;
 export function normalizePrefs(p){

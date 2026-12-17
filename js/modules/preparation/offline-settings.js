@@ -1,10 +1,10 @@
-import {renderMapPacks} from '../offline-maps/ui.js?v=0.7.7';
-import {create} from '../../utils/dom.js?v=0.7.7';
-import {field,selectField,button,statusNode} from '../../components/account-ui.js?v=0.7.7';
-import {profile} from '../../core/session.js?v=0.7.7';
-import {loadPlan,savePlan,planError} from '../../services/plan.js?v=0.7.7';
-import {makeOfflineDraft,encryptDraft,decryptDraft,offlineVersion,readOfflineSnapshot,compareStoreOffline,draftLock,clearOfflineSnapshot,VALID_DAYS} from '../../services/offline.js?v=0.7.7';
-import {pendingChanges,mergeOffline} from './offline-merge.js?v=0.7.7';
+import {renderMapPacks} from '../offline-maps/ui.js?v=0.7.8';
+import {create} from '../../utils/dom.js?v=0.7.8';
+import {field,selectField,button,statusNode} from '../../components/account-ui.js?v=0.7.8';
+import {profile} from '../../core/session.js?v=0.7.8';
+import {loadPlan,savePlan,planError} from '../../services/plan.js?v=0.7.8';
+import {makeOfflineDraft,encryptDraft,decryptDraft,offlineVersion,readOfflineSnapshot,compareStoreOffline,draftLock,clearOfflineSnapshot,VALID_DAYS} from '../../services/offline.js?v=0.7.8';
+import {pendingChanges,mergeOffline} from './offline-merge.js?v=0.7.8';
 
 export function renderOfflineSettings(box,snapshot,{onSync=()=>{}}={}){
  const card=create('div','prep-card'),status=statusNode(),preview=create('div','prep-card'),summary=create('p','hint');
@@ -12,7 +12,7 @@ export function renderOfflineSettings(box,snapshot,{onSync=()=>{}}={}){
  const [label,phrase]=field('Phrase secrète locale (12 caractères minimum)','input',{type:'password',minLength:12,maxLength:256,autocomplete:'off'});
  const [label2,repeat]=field('Confirmer la phrase (création seulement)','input',{type:'password',autocomplete:'off'});
  const [daysLabel,days]=selectField('Validité du coffre',VALID_DAYS.map(n=>[String(n),n+' jours']),'7');
- const link=create('a','btn outline','Ouvrir le carnet local');link.href='./offline.html?v=0.7.7';
+ const link=create('a','btn outline','Ouvrir le carnet local');link.href='./offline.html?v=0.7.8';
  let context=null,busy=false,epoch=0,timer=null;
  const reset=()=>{epoch++;context=null;preview.replaceChildren();preview.hidden=true;phrase.value='';repeat.value='';clearTimeout(timer);};
  const refresh=()=>{const raw=readOfflineSnapshot();summary.textContent=raw?(offlineVersion(raw)===2?'Coffre modifiable présent':'Ancienne copie en lecture seule')+' · '+Math.ceil(raw.length/1024)+' Kio chiffrés.':'Aucune copie locale.';createBtn.disabled=busy||!!raw;prepBtn.disabled=busy||offlineVersion(raw)!==2;erase.disabled=busy||!raw;};

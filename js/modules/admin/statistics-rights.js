@@ -1,15 +1,15 @@
-import {Auth} from '../../services/auth.js?v=0.7.7';
-import {profile} from '../../core/session.js?v=0.7.7';
-import {create} from '../../utils/dom.js?v=0.7.7';
-import {button,field,selectField} from '../../components/account-ui.js?v=0.7.7';
-import {CATEGORIES,RIGHTS,sourceError} from '../statistics/daily-model.js?v=0.7.7';
+import {Auth} from '../../services/auth.js?v=0.7.8';
+import {profile} from '../../core/session.js?v=0.7.8';
+import {create} from '../../utils/dom.js?v=0.7.8';
+import {button,field,selectField} from '../../components/account-ui.js?v=0.7.8';
+import {CATEGORIES,RIGHTS,sourceError} from '../statistics/daily-model.js?v=0.7.8';
 let generation=0;
 export function disposeStatsRights(){generation++}
 export async function renderStatsRights(box){
  const run=++generation,uid=profile?.id,root=create('section','statistics-root');
  const live=()=>root.isConnected&&generation===run&&profile?.active&&profile.role==='super_admin'&&profile.id===uid;
  if(profile?.role!=='super_admin'||!profile.active)return;
- root.append(create('h2','','Autorisations statistiques'),create('p','hint','Droits par membre et catégorie. Le droit Famille permet de consulter les valeurs validées volontairement partagées entre voyageurs. Les relevés personnels bruts et les objectifs privés restent réservés au propriétaire, même pour le super-administrateur. L’export sera raccordé ultérieurement.'));box.append(root);
+ root.append(create('h2','','Autorisations statistiques'),create('p','hint','Droits par membre et catégorie. Le droit Famille permet de consulter les valeurs validées volontairement partagées entre voyageurs. Les relevés personnels bruts et les objectifs privés restent réservés au propriétaire, même pour le super-administrateur. Les exports et copies locales exigent les droits Consulter et Exporter ; certaines catégories restent exclues.'));box.append(root);
  const status=create('p','form-message','Chargement…');status.setAttribute('role','status');root.append(status);
  let data;try{data=await Auth.rpc('loulous_stats_manage')}catch(e){if(live())status.textContent=sourceError(e);return}if(!live())return;
  status.textContent='';const members=data.members||[];

@@ -1,4 +1,4 @@
-import {DAYS} from '../preparation/model.js?v=0.7.7';
+import {DAYS} from '../preparation/model.js?v=0.7.8';
 export const GALLON_L=3.785411784, MILE_KM=1.609344;
 export const KINDS={vehicle:'Véhicule de location',fuel:'Pleins de carburant',parking:'Parkings',toll:'Péages',expense:'Dépenses (USD/EUR)',rate:'Taux de conversion fixe'};
 export const CATEGORY={vehicle:'vehicle',fuel:'fuel',parking:'parking',toll:'parking',expense:'finance',rate:'finance'};

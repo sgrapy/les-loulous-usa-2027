@@ -1,6 +1,6 @@
-/* v0.7.7 : instantané statique versionné. Aucune donnée privée dans le cache. */
+/* v0.7.8 : instantané statique versionné. Aucune donnée privée dans le cache. */
 const ROOT = new URL('./', self.location.href);
-const VERSION = '0.7.7';
+const VERSION = '0.7.8';
 const PREFIX = 'loulous-usa-offline:' + ROOT.pathname + ':';
 const CACHE = PREFIX + VERSION;
 const asset = path => new URL(path+'?v='+VERSION,ROOT).href;
@@ -8,7 +8,7 @@ const OFFLINE = asset('offline.html');
 const STATIC = [OFFLINE, ...[
   'assets/vendor/chartjs/chart.umd.js','assets/icons/app-192.png','assets/icons/app-512.png','assets/icons/app-maskable-512.png',
   'assets/icons/apple-touch-180.png','assets/icons/favicon.png','assets/images/brand/logo-web.webp',
-  'js/offline-view.js','js/services/offline.js','js/modules/preparation/model.js',
+  'js/modules/stats-transfer/offline-ui.js','js/modules/stats-transfer/model.js','js/modules/stats-transfer/vault.js','js/modules/statistics/daily-model.js','js/offline-view.js','js/services/offline.js','js/modules/preparation/model.js',
   'js/modules/preparation/offline-merge.js','js/modules/preparation/poi.js',
   'assets/images/maps/roadtrip-2027.webp','css/modules/offline-maps.css',
   'css/modules/offline-carnet.css','js/modules/offline-maps/packs.js','js/modules/offline-maps/ui.js'

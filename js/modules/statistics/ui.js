@@ -1,17 +1,18 @@
-import {renderFamily} from '../family/ui.js?v=0.7.4';
-import {renderTransport} from '../transport/ui.js?v=0.7.4';
-import {renderImports} from './import-ui.js?v=0.7.4';
-import {normalizeAccess,can,sourceError} from './daily-model.js?v=0.7.4';
-import {manualDistances,manualDurations} from './daily-model.js?v=0.7.4';
-import {renderDaily} from './daily-ui.js?v=0.7.4';
-import {CONFIG} from '../../config.js?v=0.7.4';
-import {create} from '../../utils/dom.js?v=0.7.4';
-import {selectField,button} from '../../components/account-ui.js?v=0.7.4';
-import {profile} from '../../core/session.js?v=0.7.4';
-import {loadPlan} from '../../services/plan.js?v=0.7.4';
-import {Auth} from '../../services/auth.js?v=0.7.4';
-import {normalize,MODES} from '../trips/model.js?v=0.7.4';
-import {buildStats,defaultSelections,datesFor,initialPeriod,periods,distanceLabel,timeLabel} from './model.js?v=0.7.4';
+import {renderReports} from '../reports/ui.js?v=0.7.5';
+import {renderFamily} from '../family/ui.js?v=0.7.5';
+import {renderTransport} from '../transport/ui.js?v=0.7.5';
+import {renderImports} from './import-ui.js?v=0.7.5';
+import {normalizeAccess,can,sourceError} from './daily-model.js?v=0.7.5';
+import {manualDistances,manualDurations} from './daily-model.js?v=0.7.5';
+import {renderDaily} from './daily-ui.js?v=0.7.5';
+import {CONFIG} from '../../config.js?v=0.7.5';
+import {create} from '../../utils/dom.js?v=0.7.5';
+import {selectField,button} from '../../components/account-ui.js?v=0.7.5';
+import {profile} from '../../core/session.js?v=0.7.5';
+import {loadPlan} from '../../services/plan.js?v=0.7.5';
+import {Auth} from '../../services/auth.js?v=0.7.5';
+import {normalize,MODES} from '../trips/model.js?v=0.7.5';
+import {buildStats,defaultSelections,datesFor,initialPeriod,periods,distanceLabel,timeLabel} from './model.js?v=0.7.5';
 let generation=0,chart=null,loadingChart=null,rightsTimer=null;
 export function disposeStats(){generation++;chart?.destroy();chart=null;if(rightsTimer!==null){globalThis.clearInterval?.(rightsTimer);rightsTimer=null}}
 const allowed=()=>profile?.active&&['administrator','super_admin'].includes(profile.role);
@@ -42,9 +43,9 @@ export async function renderStatistics(box,{space,disabled=[],notice='',dailySel
  const refresh=(message='',selected=null)=>{if(live()){disposeStats();box.replaceChildren();return renderStatistics(box,{space,disabled,notice:message,dailySelection:selected})}};
  status.textContent=notice;
  // Les autorisations sont revérifiées côté serveur à chaque appel ; rafraîchir également l'écran ouvert.
- let checking=false,reloadFamily=null;
+ let checking=false,reloadFamily=null,reloadReports=null;
  rightsTimer=setInterval(async()=>{if(!live()||checking)return;checking=true;
-  try{const latest=normalizeAccess(await Auth.rpc('loulous_stats_access'));if(live()&&JSON.stringify(latest)!==JSON.stringify(access))void refresh('Les autorisations ont changé.');else if(live())await reloadFamily?.();}
+  try{const latest=normalizeAccess(await Auth.rpc('loulous_stats_access'));if(live()&&JSON.stringify(latest)!==JSON.stringify(access))void refresh('Les autorisations ont changé.');else if(live())await Promise.all([reloadFamily?.(),reloadReports?.()]);}
   catch{if(live()){disposeStats();box.replaceChildren(create('p','form-message','Autorisations non vérifiables. Rouvre Statistiques pour réessayer.'));}}
   finally{checking=false;}
  },30000);
@@ -53,6 +54,7 @@ export async function renderStatistics(box,{space,disabled=[],notice='',dailySel
  renderImports(root,access,rows,live,refresh);
  reloadFamily=renderFamily(root,access,rows,live,profile.role);
  void renderTransport(root,access,live,refresh,rows);
+ reloadReports=renderReports(root,access,rows,live,profile.role,disabled);
  if(space!=='traveler'||!allowed()||!can(access,'general','read')){
   root.append(create('p','hint',space==='visitor'?'Aucune statistique partagée pour le moment en dehors des relevés explicitement autorisés.':'Statistiques générales non autorisées pour ce compte.'));return;
  }

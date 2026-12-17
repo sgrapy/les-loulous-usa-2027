@@ -1,6 +1,6 @@
-import {Auth} from '../../services/auth.js?v=0.7.4';
-import {create} from '../../utils/dom.js?v=0.7.4';
-import {normalizeProjection,STATUSES} from './model.js?v=0.7.4';
+import {Auth} from '../../services/auth.js?v=0.7.5';
+import {create} from '../../utils/dom.js?v=0.7.5';
+import {normalizeProjection,STATUSES} from './model.js?v=0.7.5';
 export async function readShared(isPublic=false){return normalizeProjection(await (isPublic?Auth.publicGeo():Auth.rpc('loulous_geo_visible')));}
 export function drawShared(host,data){
  host.replaceChildren();

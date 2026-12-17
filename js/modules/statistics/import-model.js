@@ -1,6 +1,6 @@
-import {DAYS} from '../preparation/model.js?v=0.7.4';
-import {metrics,validateTrack} from '../gps/model.js?v=0.7.4';
-import {FIELDS,parseValues,can} from './daily-model.js?v=0.7.4';
+import {DAYS} from '../preparation/model.js?v=0.7.5';
+import {metrics,validateTrack} from '../gps/model.js?v=0.7.5';
+import {FIELDS,parseValues,can} from './daily-model.js?v=0.7.5';
 export const SOURCE_LABELS={manual:'Saisie manuelle',json:'Import JSON',csv:'Import CSV',watch:'Montre (fichier)',gpx:'GPX importé',gps:'Brouillon GPS',odometer:'Compteur kilométrique'};
 export const sourceLabel=s=>SOURCE_LABELS[s]||SOURCE_LABELS.manual;
 const limit=2000000;

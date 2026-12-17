@@ -1,0 +1,7 @@
+.reports-root>summary{font-weight:750;cursor:pointer}
+.reports-root .reports-editor,.reports-preview,.reports-period,.reports-records{display:grid;gap:.75rem;margin:1rem 0}
+.report-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:.75rem}
+.report-fields textarea{min-height:6rem;resize:vertical}
+.report-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.report-record{border:1px solid var(--line,#b9c3c4);border-radius:.7rem;padding:.7rem}
+.report-history{display:grid;gap:.5rem}

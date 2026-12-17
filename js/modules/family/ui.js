@@ -1,9 +1,9 @@
-import {Auth} from '../../services/auth.js?v=0.7.4';
-import {create} from '../../utils/dom.js?v=0.7.4';
-import {field,selectField,button} from '../../components/account-ui.js?v=0.7.4';
-import {can,sourceError,manualDistances,manualDurations} from '../statistics/daily-model.js?v=0.7.4';
-import {periods,datesFor,distanceLabel,timeLabel} from '../statistics/model.js?v=0.7.4';
-import {METRICS,GOALS,summarize,familySummary,goalProgress,parsePreferences,format} from './model.js?v=0.7.4';
+import {Auth} from '../../services/auth.js?v=0.7.5';
+import {create} from '../../utils/dom.js?v=0.7.5';
+import {field,selectField,button} from '../../components/account-ui.js?v=0.7.5';
+import {can,sourceError,manualDistances,manualDurations} from '../statistics/daily-model.js?v=0.7.5';
+import {periods,datesFor,distanceLabel,timeLabel} from '../statistics/model.js?v=0.7.5';
+import {METRICS,GOALS,summarize,familySummary,goalProgress,parsePreferences,format} from './model.js?v=0.7.5';
 const metric=(label,value,detail)=>{const a=create('div','statistics-metric');a.append(create('h3','',label),create('strong','',value),create('p','hint',detail));return a};
 const table=(heads,rows)=>{const wrap=create('div','statistics-scroll'),t=create('table','statistics-table'),h=create('thead'),hr=create('tr'),b=create('tbody');for(const x of heads){const th=create('th','',x);th.scope='col';hr.append(th)}h.append(hr);for(const row of rows){const tr=create('tr');for(const x of row)tr.append(create('td','',String(x)));b.append(tr)}t.append(h,b);wrap.append(t);return wrap};
 export function renderFamily(root,access,rows,live,role){
@@ -20,7 +20,7 @@ export function renderFamily(root,access,rows,live,role){
   my.replaceChildren();if(!personal){my.append(create('p','hint','Accès aux relevés personnels non accordé.'));return;}
   my.append(create('h3','','Mes relevés validés'));
   const grid=create('div','statistics-grid');for(const k of Object.keys(METRICS)){const s=summarize(own,dates(),k);grid.append(metric(METRICS[k],format(s.value),s.days+' / '+dates().length+' jour(s) renseignés'+(k==='altitude_max_m'?' · maximum':' · cumul')))}my.append(grid);
-  const k=cm.value,s=summarize(own,dates(),k);my.append(create('p','hint',s.record?'Record sur la période : '+format(s.record.value)+' · '+s.record.day:'Record : aucune donnée.'));
+  const k=cm.value,s=summarize(own,dates(),k);my.append(create('p','hint',can(access,'records','read')&&s.record?'Record sur la période : '+format(s.record.value)+' · '+s.record.day:can(access,'records','read')?'Record : aucune donnée.':'Records non autorisés.'));
   if(pref){const goals=GOALS.filter(k=>Number.isFinite(pref.goals[k]));if(goals.length){my.append(create('h4','','Mes objectifs quotidiens (privés)'));for(const g of goals){const p=goalProgress(own,dates(),g,pref.goals[g]);my.append(create('p','',METRICS[g]+' · objectif '+format(pref.goals[g])+' : '+p.met+' jour(s) atteint(s) sur '+p.known+' renseigné(s) / '+p.total));}}}
   const todayRows=own.filter(r=>dates().includes(r.day));if(todayRows.length)my.append(table(['Date',METRICS[k]],todayRows.map(r=>[r.day,format(r.values[k])])));
  }
@@ -38,7 +38,7 @@ export function renderFamily(root,access,rows,live,role){
   const max=Math.max(1,...group.people.map(p=>Math.abs(p.value)));
   for(const p of group.people){const line=create('div','family-person'),heading=create('div','family-person-label'),dot=create('span','family-color');dot.style.backgroundColor=/^#[0-9a-f]{6}$/i.test(p.color)?p.color:'#317a83';heading.append(dot,create('strong','',p.name),create('span','',format(p.value)+' · '+p.days+'/'+dates().length+' j')); const track=create('div','statistics-track'),bar=create('span','statistics-bar');bar.style.width=100*Math.abs(p.value)/max+'%';bar.style.backgroundColor=dot.style.backgroundColor;track.append(bar);line.append(heading);if(p.value>=0&&group.people.every(x=>x.value>=0))line.append(track);shared.append(line)}
   const details=create('details','account-panel');details.append(create('summary','','Détail journalier partagé'),table(['Voyageur','Date',METRICS[k]],sharedRows.filter(r=>dates().includes(r.day)&&Number.isFinite(r.values?.[k])).map(r=>[r.name,r.day,format(r.values[k])])));shared.append(details);
-  const ranks=create('details','account-panel');ranks.append(create('summary','','Classement facultatif'),create('p','hint','Seulement les participants volontaires ayant renseigné chaque jour de la période. Les ex æquo ont le même rang.'));if(group.ranked.length)ranks.append(table(['Rang','Voyageur','Valeur'],group.ranked.map(p=>[p.rank,p.name,format(p.value)])));else ranks.append(create('p','hint','Moins de deux participants volontaires avec une couverture complète.'));shared.append(ranks);
+  const ranks=create('details','account-panel');ranks.append(create('summary','','Classement facultatif'),create('p','hint','Seulement les participants volontaires ayant renseigné chaque jour de la période. Les ex æquo ont le même rang.'));if(!can(access,'records','read'))ranks.append(create('p','hint','Droit Records requis.'));else if(group.ranked.length)ranks.append(table(['Rang','Voyageur','Valeur'],group.ranked.map(p=>[p.rank,p.name,format(p.value)])));else ranks.append(create('p','hint','Moins de deux participants volontaires avec une couverture complète.'));shared.append(ranks);
  }
  const change=()=>{drawOwn();drawShared()};cp.onchange=cm.onchange=change;change();
  async function reloadShared(){if(!family||fetching||!live())return;fetching=true;const stamp=epoch;try{const data=await Auth.rpc('loulous_family_read');if(!Array.isArray(data))throw Error();if(live()&&stamp===epoch&&JSON.stringify(data)!==JSON.stringify(sharedRows)){sharedRows=data;drawShared()}}catch{if(live()&&stamp===epoch){sharedRows=null;drawShared()}}finally{fetching=false;if(live()&&stamp!==epoch)void reloadShared()}}

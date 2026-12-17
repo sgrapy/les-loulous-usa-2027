@@ -22,7 +22,7 @@ export function parseValues(category,raw){
 }
 export function normalizeAccess(raw){if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('Droits indisponibles.');const result={};for(const c of Object.keys(CATEGORIES)){const r=raw[c];if(!Array.isArray(r)||r.some(x=>!Object.hasOwn(RIGHTS,x)))throw Error('Droits indisponibles.');result[c]=r;}return result;}
 export const can=(access,category,right)=>access?.[category]?.includes(right)===true;
-export const sourceError=e=>e?.status===403||e?.status===401?'Accès refusé ou session expirée.':e?.message?.includes('STATS_CONFLICT')||e?.code==='STATS_CONFLICT'?'Conflit : une modification plus récente existe. Actualise avant de réessayer.':e?.status===404?'Migration SQL v0.7.4 manquante.':'Action non validée. Vérifie les droits, la connexion et les données, puis actualise.';
+export const sourceError=e=>e?.status===403||e?.status===401?'Accès refusé ou session expirée.':e?.message?.includes('STATS_CONFLICT')||e?.code==='STATS_CONFLICT'?'Conflit : une modification plus récente existe. Actualise avant de réessayer.':e?.status===404?'Migration SQL v0.7.5 manquante.':'Action non validée. Vérifie les droits, la connexion et les données, puis actualise.';
 export function manualDistances(rows,dates,mode='all'){
  const keys={car:'car_km',air:'air_km',train:'train_km',transit:'transit_km',ferry:'ferry_km'};
  const wanted=mode==='all'?Object.values(keys):keys[mode]?[keys[mode]]:[];

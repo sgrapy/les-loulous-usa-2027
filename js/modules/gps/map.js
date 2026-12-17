@@ -1,4 +1,4 @@
-import {loadEngine,mapStyle} from '../cartography/providers.js?v=0.7.4';
+import {loadEngine,mapStyle} from '../cartography/providers.js?v=0.7.5';
 export async function makeGPSMap(el,alive,onError,style='road'){
  const lib=await loadEngine();if(!alive())return null;
  const map=new lib.Map({container:el,style:mapStyle(style),center:[-115,39],zoom:3});let ready=false,current=null,planned=null,track=null,marker=null;

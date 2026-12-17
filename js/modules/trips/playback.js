@@ -1,4 +1,4 @@
-import {distance,point} from './model.js?v=0.6.12';
+import {distance,point} from './model.js?v=0.7.0';
 // Interpolation sur la longueur géométrique du tracé, non sur la vitesse réelle.
 export function makeTimeline(coordinates){
  if(!Array.isArray(coordinates)||coordinates.length<2||!coordinates.every(point))return null;

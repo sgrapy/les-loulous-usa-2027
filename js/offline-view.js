@@ -1,7 +1,7 @@
-import {renderMapPacks} from './modules/offline-maps/ui.js?v=0.6.12';
-import {readOfflineSnapshot,clearOfflineSnapshot,decryptSnapshot,OFFLINE_KEY,offlineVersion,decryptDraft,encryptDraft,compareStoreOffline,draftLock} from './services/offline.js?v=0.6.12';
-import {normalizePlan,normalizeRecord,defaults,newId,DAYS,dateLabel,dateNow,dayItems,CATEGORIES,STATUSES} from './modules/preparation/model.js?v=0.6.12';
-import {pendingChanges} from './modules/preparation/offline-merge.js?v=0.6.12';
+import {renderMapPacks} from './modules/offline-maps/ui.js?v=0.7.0';
+import {readOfflineSnapshot,clearOfflineSnapshot,decryptSnapshot,OFFLINE_KEY,offlineVersion,decryptDraft,encryptDraft,compareStoreOffline,draftLock} from './services/offline.js?v=0.7.0';
+import {normalizePlan,normalizeRecord,defaults,newId,DAYS,dateLabel,dateNow,dayItems,CATEGORIES,STATUSES} from './modules/preparation/model.js?v=0.7.0';
+import {pendingChanges} from './modules/preparation/offline-merge.js?v=0.7.0';
 const $=id=>document.getElementById(id);
 let plan=null,draft=null,secret='',raw=null,expiry=0,generation=0,busy=false,lastActivity=0;
 const available=()=>!!plan&&Date.now()<expiry;

@@ -1,26 +1,27 @@
-import {renderGeoSharing} from '../modules/geo-sharing/ui.js?v=0.6.12';
-import {renderTripStatistics} from '../modules/trips/statistics.js?v=0.6.12';
-import {renderGPS,disposeGPS,gpsOpen,mayLeaveGPS} from '../modules/gps/ui.js?v=0.6.12';
+import {renderGeoSharing} from '../modules/geo-sharing/ui.js?v=0.7.0';
+import {renderStatistics,disposeStats} from '../modules/statistics/ui.js?v=0.7.0';
+export {disposeStats};
+import {renderGPS,disposeGPS,gpsOpen,mayLeaveGPS} from '../modules/gps/ui.js?v=0.7.0';
 export {disposeGPS,gpsOpen};
-import {renderTrips,disposeTrips} from '../modules/trips/ui.js?v=0.6.12';
+import {renderTrips,disposeTrips} from '../modules/trips/ui.js?v=0.7.0';
 export {disposeTrips};
-import {renderMap,disposeMap} from '../modules/cartography/ui.js?v=0.6.12';
+import {renderMap,disposeMap} from '../modules/cartography/ui.js?v=0.7.0';
 export {disposeMap};
-import {renderPreparation} from '../modules/preparation/ui.js?v=0.6.12';
-import { $, create } from '../utils/dom.js?v=0.6.12';
-import { profile } from './session.js?v=0.6.12';
-import { ROLE_LABEL, allowedSpace, canInvite } from './permissions.js?v=0.6.12';
-import { modules, names } from './module-catalog.js?v=0.6.12';
-import { setTheme } from '../components/appearance.js?v=0.6.12';
-import { renderProfile } from '../modules/profile.js?v=0.6.12';
-import { renderMembers } from '../modules/admin/members.js?v=0.6.12';
-import { renderInvites } from '../modules/admin/invitations.js?v=0.6.12';
-import { renderSecurity } from '../modules/admin/security.js?v=0.6.12';
+import {renderPreparation} from '../modules/preparation/ui.js?v=0.7.0';
+import { $, create } from '../utils/dom.js?v=0.7.0';
+import { profile } from './session.js?v=0.7.0';
+import { ROLE_LABEL, allowedSpace, canInvite } from './permissions.js?v=0.7.0';
+import { modules, names } from './module-catalog.js?v=0.7.0';
+import { setTheme } from '../components/appearance.js?v=0.7.0';
+import { renderProfile } from '../modules/profile.js?v=0.7.0';
+import { renderMembers } from '../modules/admin/members.js?v=0.7.0';
+import { renderInvites } from '../modules/admin/invitations.js?v=0.7.0';
+import { renderSecurity } from '../modules/admin/security.js?v=0.7.0';
 
-import { settings } from '../services/settings.js?v=0.6.12';
-import { renderAdminDashboard } from '../modules/admin/dashboard.js?v=0.6.12';
-import { renderSiteSettings, renderModuleSettings } from '../modules/admin/settings.js?v=0.6.12';
-import { renderServices } from '../modules/admin/services.js?v=0.6.12';
+import { settings } from '../services/settings.js?v=0.7.0';
+import { renderAdminDashboard } from '../modules/admin/dashboard.js?v=0.7.0';
+import { renderSiteSettings, renderModuleSettings } from '../modules/admin/settings.js?v=0.7.0';
+import { renderServices } from '../modules/admin/services.js?v=0.7.0';
 
 const hasSpace = space => allowedSpace(profile, space);
 let activeSpace='visitor', activeModule='home';
@@ -58,7 +59,7 @@ function openModule(id,focus=false,context={}){
 }
 function moduleList(){return modules[activeSpace].filter(m=>(m[0]!=='invites'||canInvite(profile))&&(activeSpace==='admin'||!settings.disabled.includes(m[0]==='gps'?'trips':m[0])));}
 function renderWorkspace(context={}){
-  disposeMap();disposeTrips();disposeGPS();
+  disposeMap();disposeTrips();disposeGPS();disposeStats();
   if(!hasSpace(activeSpace))return;
   const list=moduleList();if(!list.some(m=>m[0]===activeModule))activeModule='home';$('space-title').textContent=names[activeSpace];
   document.querySelectorAll('[data-space]').forEach(btn=>{btn.hidden=!hasSpace(btn.dataset.space);btn.setAttribute('aria-pressed',String(btn.dataset.space===activeSpace))});
@@ -72,7 +73,7 @@ function renderWorkspace(context={}){
     if(activeModule==='modules'){renderModuleSettings(box,renderWorkspace);return}
     if(activeModule==='services'){renderServices(box);return}
   }
-  if(activeSpace==='traveler'&&activeModule==='stats'&&!settings.disabled.includes('trips')){renderTripStatistics(box);return}
+  if(['traveler','visitor'].includes(activeSpace)&&activeModule==='stats'){void renderStatistics(box,{space:activeSpace,disabled:settings.disabled});return}
   if(activeSpace==='traveler'&&activeModule==='gps'){renderGPS(box);return}
   if(activeSpace==='traveler'&&activeModule==='trips'){renderTrips(box);return}
   if(activeModule==='geo-sharing'&&['traveler','admin'].includes(activeSpace)){renderGeoSharing(box);return}

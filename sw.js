@@ -1,12 +1,12 @@
-/* v0.6.12 : instantané statique versionné. Aucune donnée privée dans le cache. */
+/* v0.7.0 : instantané statique versionné. Aucune donnée privée dans le cache. */
 const ROOT = new URL('./', self.location.href);
-const VERSION = '0.6.12';
+const VERSION = '0.7.0';
 const PREFIX = 'loulous-usa-offline:' + ROOT.pathname + ':';
 const CACHE = PREFIX + VERSION;
 const asset = path => new URL(path+'?v='+VERSION,ROOT).href;
 const OFFLINE = asset('offline.html');
 const STATIC = [OFFLINE, ...[
-  'assets/icons/app-192.png','assets/icons/app-512.png','assets/icons/app-maskable-512.png',
+  'assets/vendor/chartjs/chart.umd.js','assets/icons/app-192.png','assets/icons/app-512.png','assets/icons/app-maskable-512.png',
   'assets/icons/apple-touch-180.png','assets/icons/favicon.png','assets/images/brand/logo-web.webp',
   'js/offline-view.js','js/services/offline.js','js/modules/preparation/model.js',
   'js/modules/preparation/offline-merge.js','js/modules/preparation/poi.js',

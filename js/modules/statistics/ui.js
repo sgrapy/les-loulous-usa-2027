@@ -1,0 +1,82 @@
+import {CONFIG} from '../../config.js?v=0.7.0';
+import {create} from '../../utils/dom.js?v=0.7.0';
+import {selectField,button} from '../../components/account-ui.js?v=0.7.0';
+import {profile} from '../../core/session.js?v=0.7.0';
+import {loadPlan} from '../../services/plan.js?v=0.7.0';
+import {Auth} from '../../services/auth.js?v=0.7.0';
+import {normalize,MODES} from '../trips/model.js?v=0.7.0';
+import {buildStats,defaultSelections,datesFor,initialPeriod,periods,distanceLabel,timeLabel} from './model.js?v=0.7.0';
+let generation=0,chart=null,loadingChart=null;
+export function disposeStats(){generation++;chart?.destroy();chart=null}
+const allowed=()=>profile?.active&&['administrator','super_admin'].includes(profile.role);
+const count=v=>v===null?'—':String(v);
+const sources={ors:'Calcul ORS',imported:'Tracé importé',direct:'Vol d’oiseau'};
+const short=d=>d.slice(8)+' juillet';
+function loadChart(){
+ if(typeof globalThis.Chart==='function')return Promise.resolve(globalThis.Chart);
+ if(!loadingChart)loadingChart=new Promise(resolve=>{
+  const script=document.createElement('script');script.src=new URL('../../../assets/vendor/chartjs/chart.umd.js',import.meta.url).href+'?v='+CONFIG.version;
+  script.onload=()=>resolve(globalThis.Chart||null);script.onerror=()=>resolve(null);document.head.append(script);
+ });
+ return loadingChart;
+}
+function metric(label,value,detail){const c=create('div','statistics-metric');c.append(create('h3','',label),create('strong','',value),create('p','hint',detail));return c}
+function table(headers,rows){const wrap=create('div','statistics-scroll'),t=create('table','statistics-table'),head=create('thead'),hr=create('tr'),body=create('tbody');
+ for(const h of headers){const th=create('th','',h);th.scope='col';hr.append(th)}head.append(hr);
+ for(const values of rows){const tr=create('tr');for(const v of values)tr.append(create('td','',String(v)));body.append(tr)}t.append(head,body);wrap.append(t);return wrap}
+export async function renderStatistics(box,{space,disabled=[]}={}){
+ const run=++generation,uid=profile?.id;
+ const root=create('section','statistics-root');
+ root.append(create('h2','','Statistiques du voyage'));box.append(root);
+ if(space!=='traveler'||!allowed()){root.append(create('p','account-panel','Aucune statistique partagée pour le moment. Les indicateurs publiés seront disponibles ici après validation.'));return}
+ const live=()=>generation===run&&root.isConnected&&allowed()&&profile.id===uid;
+ const note=create('p','hint','Préparation · données du planning et des itinéraires enregistrés. Les distances réellement parcourues ne sont pas encore collectées par ce module.');
+ const status=create('p','form-message','Chargement des sources…');status.setAttribute('role','status');
+ const controls=create('div','statistics-controls'),content=create('div','statistics-content');root.append(note,status,controls,content);
+ const fetchPlan=()=>disabled.includes('planning')?Promise.resolve(null):loadPlan();
+ const fetchRoutes=()=>disabled.includes('trips')?Promise.resolve(null):Auth.rpc('loulous_routes_get').then(r=>({...r,document:normalize(r.document)}));
+ const [p,r]=await Promise.allSettled([Promise.resolve().then(fetchPlan),Promise.resolve().then(fetchRoutes)]);
+ if(!live())return;
+ const plan=p.status==='fulfilled'?p.value?.document??null:null,routes=r.status==='fulfilled'?r.value?.document.routes??null:null;
+ const stamp=v=>typeof v?.updated_at==='string'&&!Number.isNaN(Date.parse(v.updated_at))?' (mis à jour le '+new Date(v.updated_at).toLocaleDateString('fr-FR')+')':'';
+ const sourceText=(data,result,key)=>data!==null?'Disponible'+stamp(result.value):disabled.includes(key)?'Module désactivé':'Indisponible';
+ status.textContent='Planning : '+sourceText(plan,p,'planning')+' · Itinéraires : '+sourceText(routes,r,'trips')+'.';
+ controls.append(button('Actualiser',()=>{if(live()){disposeStats();box.replaceChildren();void renderStatistics(box,{space,disabled})}},'btn outline'));
+ let period=initialPeriod(),mode='all',unit='both',drawRun=0;
+ const selection=defaultSelections(routes);
+ const key='loulous-stats-units:'+uid;try{const saved=localStorage.getItem(key);if(['both','km','mi'].includes(saved))unit=saved}catch{}
+ const [lp,cp]=selectField('Période',periods,period),[lm,cm]=selectField('Transport',[['all','Tous'],...Object.entries(MODES)],mode),[lu,cu]=selectField('Unités',[['both','Kilomètres et miles'],['km','Kilomètres'],['mi','Miles']],unit);
+ controls.append(lp,lm,lu);cp.onchange=()=>{period=cp.value;draw()};cm.onchange=()=>{mode=cm.value;draw()};cu.onchange=()=>{unit=cu.value;try{localStorage.setItem(key,unit)}catch{}draw()};
+ function draw(){
+  if(!live())return;const revision=++drawRun;chart?.destroy();chart=null;content.replaceChildren();
+  const s=buildStats({plan,routes,selection,dates:datesFor(period),mode});
+  const grid=create('div','statistics-grid');grid.append(
+   metric('Distances de référence',distanceLabel(s.meters,unit),s.knownDays+' / '+s.days.length+' jours avec trajet calculé ou importé'),
+   metric('Distance réalisée','—','Aucune source réelle connectée dans cette version'),
+   metric('Durée de déplacement prévue',timeLabel(s.seconds),s.knownDurations+' jour(s) avec durée connue'),
+   metric('Programme déclaré réalisé',count(s.done)+' / '+count(s.planned),'Activités non annulées, tous transports'),
+   metric('Distance indicative',distanceLabel(s.direct,unit),'À vol d’oiseau, exclue du total de référence'),
+   metric('Activités annulées',count(s.cancelled),'État enregistré dans le planning'));
+  content.append(grid);
+  if(s.unresolved)content.append(create('p','statistics-warning',s.unresolved+' journée(s) avec plusieurs trajets : choisis une référence pour ne pas additionner des variantes.'));
+  const variants=create('details','account-panel');variants.append(create('summary','','Choisir les itinéraires de référence'));
+  for(const d of s.days.filter(d=>d.choices.length)){const [l,c]=selectField(short(d.date),[['','Ne pas comptabiliser'],...d.choices.map(r=>[r.id,r.name+' · '+MODES[r.mode]+(r.result?' · '+distanceLabel(r.result.distance_m,unit):' · non calculé')])],selection.get(d.date)||'');c.onchange=()=>{selection.set(d.date,c.value);draw();const detail=content.querySelector?.('details');if(detail)detail.open=true};variants.append(l)}
+  if(!s.days.some(d=>d.choices.length))variants.append(create('p','hint','Aucun itinéraire enregistré pour cette période.'));
+  content.append(variants);
+  const panel=create('div','account-panel statistics-chart');panel.append(create('h3','','Distances prévues par journée'));
+  const known=s.days.filter(d=>d.meters!==null);
+  if(!known.length)panel.append(create('p','hint','Aucune distance de référence disponible pour cette sélection.'));
+  else{
+   const bars=create('div','statistics-bars'),max=Math.max(1,...known.map(d=>d.meters));
+   for(const d of known){const line=create('div','statistics-bar-row'),track=create('div','statistics-track'),bar=create('span','statistics-bar');bar.style.width=(100*d.meters/max)+'%';track.append(bar);line.append(create('span','',short(d.date)),track,create('span','',distanceLabel(d.meters,unit)));bars.append(line)}
+   panel.append(bars);
+   if(document.head&&typeof document.createElement('canvas').getContext==='function')void loadChart().then(Chart=>{if(!Chart||!live()||revision!==drawRun)return;const canvas=create('canvas','statistics-canvas');canvas.setAttribute('aria-label','Distances prévues par journée ; tableau détaillé ci-dessous');canvas.setAttribute('role','img');panel.append(canvas);
+    try{const div=unit==='mi'?1609.344:1000;const theme=getComputedStyle(root);chart=new Chart(canvas,{type:'bar',data:{labels:s.days.map(d=>short(d.date)),datasets:[{label:unit==='mi'?'Miles prévus':'Kilomètres prévus',data:s.days.map(d=>d.meters===null?null:d.meters/div),backgroundColor:theme.getPropertyValue('--accent').trim()}]},options:{responsive:true,animation:false,scales:{x:{ticks:{color:theme.getPropertyValue('--ink').trim()}},y:{beginAtZero:true,ticks:{color:theme.getPropertyValue('--ink').trim()}}},plugins:{legend:{display:false}}}});bars.hidden=true}catch{canvas.remove()}
+   });
+  }
+  content.append(panel);
+  const breakdown=create('div','account-panel');breakdown.append(create('h3','','Par moyen de transport'),table(['Transport','Distance prévue','Durée connue'],Object.entries(s.modes).map(([m,v])=>[MODES[m],distanceLabel(v.meters,unit),timeLabel(v.seconds)+(v.knownDurations<v.days?' (partielle)':'')])));content.append(breakdown);
+  const daily=create('div','account-panel');daily.append(create('h3','','Détail journalier'),create('p','hint','— = information absente ou non sélectionnée. Les activités restent globales, même si un transport est filtré.'),table(['Date','Source itinéraire','Distance prévue','Durée prévue','Distance réalisée','Activités faites / prévues'],s.days.map(d=>[short(d.date),d.result?sources[d.result.source]:'—',distanceLabel(d.meters,unit),timeLabel(d.seconds),'—',count(d.done)+' / '+count(d.planned)])));content.append(daily);
+ }
+ draw();
+}

@@ -1,7 +1,8 @@
-import {Auth} from '../../services/auth.js?v=0.8.2';
-import {profile} from '../../core/session.js?v=0.8.2';
-import {create} from '../../utils/dom.js?v=0.8.2';
-import {compressPhoto,packet,formatBytes,LIMITS,eligible} from './compression.js?v=0.8.2';
+import {renderAV} from './av-ui.js?v=0.8.3';
+import {Auth} from '../../services/auth.js?v=0.8.3';
+import {profile} from '../../core/session.js?v=0.8.3';
+import {create} from '../../utils/dom.js?v=0.8.3';
+import {compressPhoto,packet,formatBytes,LIMITS,eligible} from './compression.js?v=0.8.3';
 let scope=null;
 const descriptions={
  MEDIA_PAUSED:'Les transferts sont suspendus ou non initialisés.',MEDIA_EXCLUSIVE_REQUIRED:'Configuration du stockage exclusif non validée.',MEDIA_QUOTA:'Plafond de 9 Go atteint : réserve protégée.',
@@ -15,14 +16,19 @@ const message=e=>descriptions[e?.code||e?.message]||'Opération non confirmée. 
 function button(label,fn,outline=false){const b=create('button',outline?'btn outline':'btn',label);b.type='button';b.onclick=fn;return b;}
 function objectURL(s,blob){const url=URL.createObjectURL(blob);s.urls.add(url);return url;}
 function clearURL(s,url){if(url&&s.urls.delete(url))URL.revokeObjectURL(url);}
-export function disposeMedia(){if(scope){scope.alive=false;window.removeEventListener('beforeunload',scope.unload);for(const url of scope.urls)URL.revokeObjectURL(url);scope.urls.clear();scope=null;}}
-export function mayLeaveMedia(){return !scope?.working&&!scope?.queue?.some(x=>x.state==='prepared')||confirm('Les photos préparées non envoyées seront perdues de cette page. Un transfert déjà commencé peut aboutir. Quitter ?');}
+export function disposeMedia(){if(scope){scope.alive=false;scope.cancel?.();window.removeEventListener('beforeunload',scope.unload);for(const url of scope.urls)URL.revokeObjectURL(url);scope.urls.clear();scope=null;}}
+export function mayLeaveMedia(){return !scope?.working&&!scope?.queue?.some(x=>x.state==='prepared')||confirm('Les médias préparés non envoyés seront perdues de cette page. Un transfert déjà commencé peut aboutir. Quitter ?');}
 function context(){disposeMedia();scope={alive:true,working:false,queue:[],urls:new Set()};const s=scope;s.unload=e=>{if(s.working||s.queue.some(x=>x.state==='prepared')){e.preventDefault();e.returnValue='';}};window.addEventListener('beforeunload',s.unload);return scope;}
 function quota(box,used){const p=create('progress','media-quota');p.max=9000000000;p.value=Math.min(p.max,used);const percent=used/9000000000*100;box.replaceChildren(create('strong','',formatBytes(used)+' comptabilisés / 9 Go utilisables'),p,create('p','',percent>=100?'Plafond atteint.':percent>=90?'Alerte 90 %':percent>=75?'Alerte 75 %':percent>=50?'Alerte 50 %':'1 Go de réserve protégé.'));}
 
-export function renderMedia(box,mode){
- const s=context();box.append(create('h2','',mode==='admin'?'Stockage et autorisations médias':'Mes photos privées'));
+export function renderMedia(box,mode,tab='photo'){
+ const s=context();box.append(create('h2','',mode==='admin'?'Stockage et autorisations médias':tab==='av'?'Mes vidéos et audios privés':'Mes photos privées'));
  if(mode==='visitor'){box.append(create('p','','Aucune photo n’est partagée dans cette version.'));return;}
+ if(mode!=='admin'){
+  const tabs=create('div','media-controls');
+  for(const [id,label] of [['photo','Photos'],['av','Vidéos et audio']]){const b=button(label,()=>{if(id===tab||!mayLeaveMedia())return;box.replaceChildren();renderMedia(box,mode,id);},tab!==id);b.setAttribute('aria-pressed',String(tab===id));tabs.append(b);}
+  box.append(tabs);if(tab==='av'){renderAV(box,s);return;}
+ }
  const status=create('p','media-status');status.setAttribute('role','status');
  const meter=create('div','media-panel');box.append(status,meter);
  if(mode==='admin'){
@@ -36,6 +42,10 @@ export function renderMedia(box,mode){
     members.append(create('p','',x.uncertain+' transfert(s) en cours ou non confirmés, toujours comptabilisés.'));
     if(!x.initialized)controls.append(button('Inventorier et activer',()=>{if(confirm('As-tu bloqué toutes les autres écritures vers ce bucket, révoqué les anciennes clés si nécessaire, vérifié l’absence de transfert multipartie et configuré les plafonds Backblaze ?'))void load('init');}));
     else controls.append(button(x.paused?'Réactiver':'Suspendre les transferts',()=>void load(x.paused?'resume':'pause')));
+    const video=create('input','');video.type='number';video.min='100000';video.max='6000000';video.step='1';video.value=String(x.video_limit);
+    const audio=create('input','');audio.type='number';audio.min='10000';audio.max='1000000';audio.step='1';audio.value=String(x.audio_limit);
+    const vl=create('label','');vl.append(create('span','','Vidéo : maximum en octets'),video);const al=create('label','');al.append(create('span','','Audio : maximum en octets'),audio);
+    controls.append(vl,al,button('Enregistrer les limites',()=>{if(!video.checkValidity()||!audio.checkValidity())return;void load('limits',{video_limit:Number(video.value),audio_limit:Number(audio.value)});},true));
     for(const m of x.members||[]){const row=create('div','media-row');row.append(create('span','',m.name+' · '+m.role),button(m.denied?'Autoriser':'Bloquer',()=>void load(m.denied?'allow':'deny',{member:m.id}),true));members.append(row);}
    }catch(e){if(s.alive){status.textContent=message(e);controls.append(button('Actualiser',()=>void load(),true));}}finally{s.working=false;}
   }void load();return;

@@ -1,4 +1,4 @@
-import {validateBlocks,plainBody} from './blocks.js?v=0.8.2';
+import {validateBlocks,plainBody} from './blocks.js?v=0.8.3';
 export const TYPES=Object.freeze({
  article:'Article',express:'Publication express',anecdote:'Anecdote',discovery:'Découverte touristique',daily:'Bilan libre',
  message:'Message court',favorite:'Coup de cœur',golden:'Golden hour',story:'Story (24 h)',comparison:'France / USA',unusual:'Moment insolite',retrospective:'Rétrospective'

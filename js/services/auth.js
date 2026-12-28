@@ -1,4 +1,4 @@
-import { CONFIG as C } from '../config.js?v=0.8.2';
+import { CONFIG as C } from '../config.js?v=0.8.3';
 const KEY='loulous.session.v3';
 const parse=(s)=>{try{return JSON.parse(s||'null')}catch{return null}};
 const load=(store)=>{try{return parse(store.getItem(KEY))}catch{return null}};
@@ -83,7 +83,7 @@ export const Auth={
   async routeCalculate(body){return http('/functions/v1/route-calculate',{method:'POST',token:await getToken(),body})},
   async media(action,body={},onProgress){
     const token=await getToken(),url=C.url+'/functions/v1/media-photos?action='+encodeURIComponent(action);
-    if(action==='upload'){
+    if(action==='upload'||action==='upload_av'){
       return new Promise((resolve,reject)=>{
         const x=new XMLHttpRequest();x.open('POST',url);x.timeout=100000;
         x.setRequestHeader('apikey',C.publishableKey);x.setRequestHeader('Authorization','Bearer '+token);x.setRequestHeader('Content-Type','application/octet-stream');

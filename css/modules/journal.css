@@ -1,0 +1,13 @@
+.journal-root,.journal-feed{min-width:0}
+.journal-list{display:grid;gap:14px}
+.journal-card,.journal-editor{padding:clamp(14px,3vw,24px);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin:12px 0;overflow-wrap:anywhere}
+.journal-meta{font-size:.85rem;color:var(--muted);margin:0 0 .45rem}
+.journal-summary{font-weight:600;white-space:pre-wrap}
+.journal-body{white-space:pre-wrap;line-height:1.6;overflow-wrap:anywhere}
+.journal-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
+.journal-actions .btn{white-space:normal;max-width:100%}
+.journal-filters,.journal-form{display:grid;gap:12px;margin:12px 0}
+.journal-filters{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.journal-share{padding:12px;border:1px dashed var(--line);border-radius:12px;margin-top:12px}
+.journal-people:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px;margin:10px 0}
+.journal-form textarea{resize:vertical;max-width:100%}

@@ -1,31 +1,33 @@
-import {renderPublished,renderPublicationEditor,renderPublicationAdmin,disposePublications} from '../modules/publications/ui.js?v=0.7.9';
+import {renderJournalEditor,renderJournalFeed,renderJournalAdmin,disposeJournal} from '../modules/journal/ui.js?v=0.8.0';
+export {disposeJournal};
+import {renderPublished,renderPublicationEditor,renderPublicationAdmin,disposePublications} from '../modules/publications/ui.js?v=0.8.0';
 export {disposePublications};
-import {renderStatsRights,disposeStatsRights} from '../modules/admin/statistics-rights.js?v=0.7.9';
+import {renderStatsRights,disposeStatsRights} from '../modules/admin/statistics-rights.js?v=0.8.0';
 export {disposeStatsRights};
-import {renderGeoSharing} from '../modules/geo-sharing/ui.js?v=0.7.9';
-import {renderStatistics,disposeStats} from '../modules/statistics/ui.js?v=0.7.9';
+import {renderGeoSharing} from '../modules/geo-sharing/ui.js?v=0.8.0';
+import {renderStatistics,disposeStats} from '../modules/statistics/ui.js?v=0.8.0';
 export {disposeStats};
-import {renderGPS,disposeGPS,gpsOpen,mayLeaveGPS} from '../modules/gps/ui.js?v=0.7.9';
+import {renderGPS,disposeGPS,gpsOpen,mayLeaveGPS} from '../modules/gps/ui.js?v=0.8.0';
 export {disposeGPS,gpsOpen};
-import {renderTrips,disposeTrips} from '../modules/trips/ui.js?v=0.7.9';
+import {renderTrips,disposeTrips} from '../modules/trips/ui.js?v=0.8.0';
 export {disposeTrips};
-import {renderMap,disposeMap} from '../modules/cartography/ui.js?v=0.7.9';
+import {renderMap,disposeMap} from '../modules/cartography/ui.js?v=0.8.0';
 export {disposeMap};
-import {renderPreparation} from '../modules/preparation/ui.js?v=0.7.9';
-import { $, create } from '../utils/dom.js?v=0.7.9';
-import { profile } from './session.js?v=0.7.9';
-import { ROLE_LABEL, allowedSpace, canInvite } from './permissions.js?v=0.7.9';
-import { modules, names } from './module-catalog.js?v=0.7.9';
-import { setTheme } from '../components/appearance.js?v=0.7.9';
-import { renderProfile } from '../modules/profile.js?v=0.7.9';
-import { renderMembers } from '../modules/admin/members.js?v=0.7.9';
-import { renderInvites } from '../modules/admin/invitations.js?v=0.7.9';
-import { renderSecurity } from '../modules/admin/security.js?v=0.7.9';
+import {renderPreparation} from '../modules/preparation/ui.js?v=0.8.0';
+import { $, create } from '../utils/dom.js?v=0.8.0';
+import { profile } from './session.js?v=0.8.0';
+import { ROLE_LABEL, allowedSpace, canInvite } from './permissions.js?v=0.8.0';
+import { modules, names } from './module-catalog.js?v=0.8.0';
+import { setTheme } from '../components/appearance.js?v=0.8.0';
+import { renderProfile } from '../modules/profile.js?v=0.8.0';
+import { renderMembers } from '../modules/admin/members.js?v=0.8.0';
+import { renderInvites } from '../modules/admin/invitations.js?v=0.8.0';
+import { renderSecurity } from '../modules/admin/security.js?v=0.8.0';
 
-import { settings } from '../services/settings.js?v=0.7.9';
-import { renderAdminDashboard } from '../modules/admin/dashboard.js?v=0.7.9';
-import { renderSiteSettings, renderModuleSettings } from '../modules/admin/settings.js?v=0.7.9';
-import { renderServices } from '../modules/admin/services.js?v=0.7.9';
+import { settings } from '../services/settings.js?v=0.8.0';
+import { renderAdminDashboard } from '../modules/admin/dashboard.js?v=0.8.0';
+import { renderSiteSettings, renderModuleSettings } from '../modules/admin/settings.js?v=0.8.0';
+import { renderServices } from '../modules/admin/services.js?v=0.8.0';
 
 const hasSpace = space => allowedSpace(profile, space);
 let activeSpace='visitor', activeModule='home';
@@ -63,7 +65,7 @@ function openModule(id,focus=false,context={}){
 }
 function moduleList(){return modules[activeSpace].filter(m=>(m[0]!=='invites'||canInvite(profile))&&(activeSpace==='admin'||!settings.disabled.includes(m[0]==='gps'?'trips':m[0])));}
 function renderWorkspace(context={}){
-  disposeMap();disposeTrips();disposeGPS();disposeStats();disposeStatsRights();disposePublications();
+  disposeMap();disposeTrips();disposeGPS();disposeStats();disposeStatsRights();disposePublications();disposeJournal();
   if(!hasSpace(activeSpace))return;
   const list=moduleList();if(!list.some(m=>m[0]===activeModule))activeModule='home';$('space-title').textContent=names[activeSpace];
   document.querySelectorAll('[data-space]').forEach(btn=>{btn.hidden=!hasSpace(btn.dataset.space);btn.setAttribute('aria-pressed',String(btn.dataset.space===activeSpace))});
@@ -72,7 +74,7 @@ function renderWorkspace(context={}){
   $('mobile-nav').replaceChildren(...mobile.map(k=>list.find(m=>m[0]===k)).filter(Boolean).map(navButton));
   const box=$('module-content');box.replaceChildren();
   if(activeSpace==='admin'){
-    if(activeModule==='journal'){renderPublicationAdmin(box);return}
+    if(activeModule==='journal'){renderJournalAdmin(box);renderPublicationAdmin(box);return}
     if(activeModule==='stats-rights'){void renderStatsRights(box);return}
     if(activeModule==='home'){renderAdminDashboard(box,list,openModule);return}
     if(activeModule==='settings'){renderSiteSettings(box,renderWorkspace);return}
@@ -80,8 +82,8 @@ function renderWorkspace(context={}){
     if(activeModule==='services'){renderServices(box);return}
   }
   if(activeModule==='published'&&activeSpace==='traveler'){renderPublished(box);return}
-  if(activeModule==='journal'&&activeSpace==='traveler'){renderPublicationEditor(box);return}
-  if(activeModule==='journal'&&activeSpace==='visitor'){renderPublished(box,'reports');return}
+  if(activeModule==='journal'&&activeSpace==='traveler'){renderJournalEditor(box);renderJournalFeed(box);renderPublicationEditor(box);return}
+  if(activeModule==='journal'&&activeSpace==='visitor'){renderJournalFeed(box);renderPublished(box,'reports');return}
   if(['traveler','visitor'].includes(activeSpace)&&activeModule==='stats'){if(activeSpace==='visitor')renderPublished(box,'metrics');void renderStatistics(box,{space:activeSpace,disabled:settings.disabled});return}
   if(activeSpace==='traveler'&&activeModule==='gps'){renderGPS(box);return}
   if(activeSpace==='traveler'&&activeModule==='trips'){renderTrips(box);return}
@@ -97,6 +99,7 @@ function renderWorkspace(context={}){
     const title=activeSpace==='visitor'?'Le voyage commence ici.':activeSpace==='traveler'?'Prêts pour la prochaine étape ?':'Les coulisses du voyage.';
     const desc=activeSpace==='visitor'?'Retrouve ici les souvenirs qui seront partagés pendant le voyage.':activeSpace==='traveler'?'Organisation, photos, itinéraires : un espace pour préparer et vivre le road trip.':'Les futurs outils de configuration, de gestion et de contrôle.';
     hero.append(create('h2','',title),create('p','',desc));box.append(hero);
+    if(activeSpace==='visitor'&&!settings.disabled.includes('journal'))renderJournalFeed(box,true);
     const heading=create('div','module-heading');heading.append(create('h2','','Les modules'),create('p','','Sélectionne un module. Les contenus seront ajoutés progressivement.'));box.append(heading);
     const grid=create('div','dashboard-grid');
     for(const entry of list.slice(1)){

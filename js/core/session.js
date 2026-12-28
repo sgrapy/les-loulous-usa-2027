@@ -1,13 +1,13 @@
-import {clearStatsVault,readStatsVault} from '../modules/stats-transfer/vault.js?v=0.7.9';
-import {disposePublicMap} from '../components/public-map.js?v=0.7.9';
-import {clearVaults,hasVault} from '../modules/gps/vault.js?v=0.7.9';
-import {clearOfflineSnapshot,readOfflineSnapshot} from '../services/offline.js?v=0.7.9';
-import { Auth } from '../services/auth.js?v=0.7.9';
-import { $ } from '../utils/dom.js?v=0.7.9';
-import { readable } from '../utils/errors.js?v=0.7.9';
-import { ROLE_LABEL } from './permissions.js?v=0.7.9';
-import { acceptSettings, fetchMemberSettings, resetMemberSettings, settings } from '../services/settings.js?v=0.7.9';
-import { invitationPattern } from './validation.js?v=0.7.9';
+import {clearStatsVault,readStatsVault} from '../modules/stats-transfer/vault.js?v=0.8.0';
+import {disposePublicMap} from '../components/public-map.js?v=0.8.0';
+import {clearVaults,hasVault} from '../modules/gps/vault.js?v=0.8.0';
+import {clearOfflineSnapshot,readOfflineSnapshot} from '../services/offline.js?v=0.8.0';
+import { Auth } from '../services/auth.js?v=0.8.0';
+import { $ } from '../utils/dom.js?v=0.8.0';
+import { readable } from '../utils/errors.js?v=0.8.0';
+import { ROLE_LABEL } from './permissions.js?v=0.8.0';
+import { acceptSettings, fetchMemberSettings, resetMemberSettings, settings } from '../services/settings.js?v=0.8.0';
+import { invitationPattern } from './validation.js?v=0.8.0';
 
 export let session = null, profile = null;
 let signInPending = false, checkPending = false, generation = 0;
@@ -16,7 +16,7 @@ export function setProfile(value) { profile = value; }
 const message=str=>{$('login-message').textContent=str;};
 let incoming='';
 function publicScreen(notice=''){
- workspace.disposeMap?.();workspace.disposeTrips?.();workspace.disposeGPS?.();workspace.disposeStats?.();workspace.disposeStatsRights?.();workspace.disposePublications?.();
+ workspace.disposeMap?.();workspace.disposeTrips?.();workspace.disposeGPS?.();workspace.disposeStats?.();workspace.disposeStatsRights?.();workspace.disposePublications?.();workspace.disposeJournal?.();
  resetMemberSettings();
  $('member-view').hidden=true;$('public-view').hidden=false;$('public-nav').hidden=false;$('login-link').hidden=false;$('logout').hidden=true;
  $('module-content').replaceChildren();$('module-nav').replaceChildren();$('mobile-nav').replaceChildren();$('menu-toggle').setAttribute('aria-controls','public-nav');

@@ -16,7 +16,7 @@ export const modules = {
     ['flights','✈','Vols','Informations utiles aux voyageurs.'],
     ['stays','▤','Hébergements','Étapes et informations pratiques.'],
     ['visits','⌖','Bibliothèque de lieux','Lieux à découvrir, visites et coups de cœur.'],
-    ['journal','✎','Publications','Publier les bilans personnels validés.'],
+    ['journal','✎','Publications','Rédiger des brouillons, partager les nouvelles et publier les bilans validés.'],
     ['published','▤','Bilans et chiffres partagés','Ce qui est visible selon tes droits.'],
     ['photos','▧','Photos','Import, albums et gestion des médias.'],
     ['map','⌖','Carte','Carte interactive des lieux et étapes du carnet.'],

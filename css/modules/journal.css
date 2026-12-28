@@ -11,3 +11,25 @@
 .journal-share{padding:12px;border:1px dashed var(--line);border-radius:12px;margin-top:12px}
 .journal-people:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px;margin:10px 0}
 .journal-form textarea{resize:vertical;max-width:100%}
+.journal-block-editor,.journal-block-area,.journal-import{display:grid;gap:12px;min-width:0}
+.journal-import{border:1px solid var(--line);border-radius:12px;padding:12px}
+.journal-import[open]>*{margin-top:8px}
+.journal-edit-block,.journal-preview{border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0;overflow-wrap:anywhere}
+.journal-preview{background:var(--surface)}
+.journal-block-render{margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.journal-block-render[data-style="bold"]{font-weight:700}
+.journal-block-render[data-style="italic"]{font-style:italic}
+.journal-block-render[data-style="underline"]{text-decoration:underline}
+.journal-block-render[data-style="strike"]{text-decoration:line-through}
+.journal-block-render[data-color="accent"]{color:var(--accent)}
+.journal-block-render[data-color="muted"]{color:var(--muted)}
+.journal-block-render[data-highlight="true"]{background:var(--soft);border-radius:5px;padding:4px 8px}
+.journal-block-render[data-kind="fact"],.journal-block-render[data-kind="anecdote"],.journal-block-render[data-kind="quote"]{border-inline-start:4px solid var(--accent);padding:10px 14px;background:var(--soft)}
+.journal-block-render ul,.journal-block-render ol{padding-inline-start:24px}
+.journal-block-render h4,.journal-block-render h5{margin:0}
+.journal-block-render[data-kind="table"]{overflow-x:auto}
+.journal-block-table{border-collapse:collapse;min-width:60%}
+.journal-block-table th,.journal-block-table td{border:1px solid var(--line);padding:8px;text-align:left}
+.journal-drag-handle{cursor:grab}
+.journal-preview[data-width="tablet"]{width:min(100%,760px);margin-inline:auto}
+.journal-preview[data-width="phone"]{width:min(100%,390px);margin-inline:auto}

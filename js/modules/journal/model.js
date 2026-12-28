@@ -1,3 +1,4 @@
+import {validateBlocks,plainBody} from './blocks.js?v=0.8.1';
 export const TYPES=Object.freeze({
  article:'Article',express:'Publication express',anecdote:'Anecdote',discovery:'Découverte touristique',daily:'Bilan libre',
  message:'Message court',favorite:'Coup de cœur',golden:'Golden hour',story:'Story (24 h)',comparison:'France / USA',unusual:'Moment insolite',retrospective:'Rétrospective'
@@ -5,19 +6,20 @@ export const TYPES=Object.freeze({
 export const AUDIENCES=Object.freeze({private:'Personnel (brouillon)',public:'Internet (public)',members:'Membres connectés',travelers:'Voyageurs uniquement',selected:'Membres sélectionnés'});
 export const emptyContent=()=>({type:'article',title:'',summary:'',body:'',city:''});
 export function validateContent(value){
- if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).length!==5||!Object.hasOwn(TYPES,value.type))throw new Error('JOURNAL_INVALID');
+ if(!value||typeof value!=='object'||Array.isArray(value)||!Object.keys(value).every(k=>['type','title','summary','body','city','blocks'].includes(k))||typeof value.type!=='string'||!Object.hasOwn(TYPES,value.type))throw new Error('JOURNAL_INVALID');
  const out={type:value.type};
  for(const [k,max] of Object.entries({title:120,summary:500,body:16000,city:80})){
   if(typeof value[k]!=='string'||Array.from(value[k]).length>max)throw new Error('JOURNAL_INVALID');
   out[k]=value[k].trim();
  }
  if(!out.title)throw new Error('JOURNAL_INVALID');
+ if(Object.hasOwn(value,'blocks')){out.blocks=validateBlocks(value.blocks);const body=plainBody(out.blocks);if(body!==value.body||Array.from(body).length>16000)throw new Error('JOURNAL_INVALID');out.body=body}
  return out;
 }
 export function normalizeFeed(value){
  if(!Array.isArray(value))throw new Error('JOURNAL_INVALID');
  return value.map(p=>{
-  const c=validateContent({type:p.type,title:p.title,summary:p.summary,body:p.body,city:p.city});
+  const c=validateContent({type:p.type,title:p.title,summary:p.summary,body:p.body,city:p.city,...(p.blocks!==undefined?{blocks:p.blocks}:{})});
   if(typeof p.id!=='string'||typeof p.author!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(p.date))throw new Error('JOURNAL_INVALID');
   return {...c,id:p.id,author:p.author,date:p.date};
  });

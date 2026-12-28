@@ -1,13 +1,13 @@
-import {clearStatsVault,readStatsVault} from '../modules/stats-transfer/vault.js?v=0.8.0';
-import {disposePublicMap} from '../components/public-map.js?v=0.8.0';
-import {clearVaults,hasVault} from '../modules/gps/vault.js?v=0.8.0';
-import {clearOfflineSnapshot,readOfflineSnapshot} from '../services/offline.js?v=0.8.0';
-import { Auth } from '../services/auth.js?v=0.8.0';
-import { $ } from '../utils/dom.js?v=0.8.0';
-import { readable } from '../utils/errors.js?v=0.8.0';
-import { ROLE_LABEL } from './permissions.js?v=0.8.0';
-import { acceptSettings, fetchMemberSettings, resetMemberSettings, settings } from '../services/settings.js?v=0.8.0';
-import { invitationPattern } from './validation.js?v=0.8.0';
+import {clearStatsVault,readStatsVault} from '../modules/stats-transfer/vault.js?v=0.8.1';
+import {disposePublicMap} from '../components/public-map.js?v=0.8.1';
+import {clearVaults,hasVault} from '../modules/gps/vault.js?v=0.8.1';
+import {clearOfflineSnapshot,readOfflineSnapshot} from '../services/offline.js?v=0.8.1';
+import { Auth } from '../services/auth.js?v=0.8.1';
+import { $ } from '../utils/dom.js?v=0.8.1';
+import { readable } from '../utils/errors.js?v=0.8.1';
+import { ROLE_LABEL } from './permissions.js?v=0.8.1';
+import { acceptSettings, fetchMemberSettings, resetMemberSettings, settings } from '../services/settings.js?v=0.8.1';
+import { invitationPattern } from './validation.js?v=0.8.1';
 
 export let session = null, profile = null;
 let signInPending = false, checkPending = false, generation = 0;
@@ -53,6 +53,7 @@ async function login(email,password,persist){
  await loadProfile();
 }
 export async function logout(scope='local'){
+ if(workspace.mayLeaveJournal&&!workspace.mayLeaveJournal())return;
  if(readStatsVault()&&!confirm('La déconnexion efface le coffre de statistiques et ses modifications non synchronisées. Continuer ?'))return;
  if(readOfflineSnapshot()&&!confirm('La déconnexion efface le carnet local et toutes ses modifications non synchronisées. Synchronise-les avant de te déconnecter. Continuer ?'))return;
  if(profile?.id&&hasVault(profile.id)&&!confirm('La déconnexion efface le brouillon GPS chiffré de cet appareil. Si nécessaire, annule et exporte le GPX avant de te déconnecter. Continuer ?'))return;

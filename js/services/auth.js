@@ -1,4 +1,4 @@
-import { CONFIG as C } from '../config.js?v=0.8.1';
+import { CONFIG as C } from '../config.js?v=0.8.2';
 const KEY='loulous.session.v3';
 const parse=(s)=>{try{return JSON.parse(s||'null')}catch{return null}};
 const load=(store)=>{try{return parse(store.getItem(KEY))}catch{return null}};
@@ -81,6 +81,20 @@ export const Auth={
   async publicGeo(){return http('/rest/v1/rpc/loulous_geo_public',{method:'POST',body:{}})},
   async publicSettings(){return http('/rest/v1/rpc/loulous_public_settings',{method:'POST',body:{}})},
   async routeCalculate(body){return http('/functions/v1/route-calculate',{method:'POST',token:await getToken(),body})},
+  async media(action,body={},onProgress){
+    const token=await getToken(),url=C.url+'/functions/v1/media-photos?action='+encodeURIComponent(action);
+    if(action==='upload'){
+      return new Promise((resolve,reject)=>{
+        const x=new XMLHttpRequest();x.open('POST',url);x.timeout=100000;
+        x.setRequestHeader('apikey',C.publishableKey);x.setRequestHeader('Authorization','Bearer '+token);x.setRequestHeader('Content-Type','application/octet-stream');
+        x.upload.onprogress=e=>{if(e.lengthComputable)onProgress?.(Math.round(100*e.loaded/e.total))};
+        x.onload=()=>{let data;try{data=JSON.parse(x.responseText)}catch{}if(x.status>=200&&x.status<300&&data)resolve(data);else reject(Object.assign(Error(data?.message||'MEDIA_NETWORK'),{code:data?.message||'MEDIA_NETWORK',status:x.status}));};
+        x.onerror=x.ontimeout=x.onabort=()=>reject(Error('MEDIA_NETWORK'));x.send(body);
+      });
+    }
+    const r=await fetch(url,{method:'POST',headers:{apikey:C.publishableKey,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(action==='init'?120000:30000)});
+    let data;try{data=await r.json()}catch{}if(!r.ok||!data)throw Error(data?.message||'MEDIA_NETWORK');return data;
+  },
   async backblazeStatus(){return http('/functions/v1/b2-test',{method:'POST',token:await getToken(),body:{action:'list'}})},
   async anonymousProbe(){return http('/rest/v1/loulous_access_probe?select=scope')},
   async signOut(scope='local'){

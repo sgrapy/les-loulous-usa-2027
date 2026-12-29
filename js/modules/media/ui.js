@@ -1,10 +1,12 @@
-import {renderRetouch} from './retouch-ui.js?v=0.8.7';
-import {renderAlbums} from './albums-ui.js?v=0.8.7';
-import {renderAV} from './av-ui.js?v=0.8.7';
-import {Auth} from '../../services/auth.js?v=0.8.7';
-import {profile} from '../../core/session.js?v=0.8.7';
-import {create} from '../../utils/dom.js?v=0.8.7';
-import {compressPhoto,packet,formatBytes,LIMITS,eligible} from './compression.js?v=0.8.7';
+import {inspect} from './exif.js?v=0.8.8';
+import {records,memories} from './memories.js?v=0.8.8';
+import {renderRetouch} from './retouch-ui.js?v=0.8.8';
+import {renderAlbums} from './albums-ui.js?v=0.8.8';
+import {renderAV} from './av-ui.js?v=0.8.8';
+import {Auth} from '../../services/auth.js?v=0.8.8';
+import {profile} from '../../core/session.js?v=0.8.8';
+import {create} from '../../utils/dom.js?v=0.8.8';
+import {compressPhoto,packet,formatBytes,LIMITS,eligible} from './compression.js?v=0.8.8';
 let scope=null;
 const descriptions={
  MEDIA_PAUSED:'Les transferts sont suspendus ou non initialisés.',MEDIA_EXCLUSIVE_REQUIRED:'Configuration du stockage exclusif non validée.',MEDIA_QUOTA:'Plafond de 9 Go atteint : réserve protégée.',
@@ -24,12 +26,12 @@ function context(){disposeMedia();scope={alive:true,working:false,queue:[],urls:
 function quota(box,used){const p=create('progress','media-quota');p.max=9000000000;p.value=Math.min(p.max,used);const percent=used/9000000000*100;box.replaceChildren(create('strong','',formatBytes(used)+' comptabilisés / 9 Go utilisables'),p,create('p','',percent>=100?'Plafond atteint.':percent>=90?'Alerte 90 %':percent>=75?'Alerte 75 %':percent>=50?'Alerte 50 %':'1 Go de réserve protégé.'));}
 
 export function renderMedia(box,mode,tab='photo',initialId=null){
- const s=context();box.append(create('h2','',mode==='admin'?'Stockage et autorisations médias':tab==='av'?'Mes vidéos et audios privés':tab==='albums'?'Albums et collections':tab==='retouch'?'Studio de retouche':'Mes photos privées'));
+ const s=context();box.append(create('h2','',mode==='admin'?'Stockage et autorisations médias':tab==='memories'?'Carte des souvenirs':tab==='av'?'Mes vidéos et audios privés':tab==='albums'?'Albums et collections':tab==='retouch'?'Studio de retouche':'Mes photos privées'));
  if(mode==='visitor'){box.append(create('p','','Aucune photo n’est partagée dans cette version.'));return;}
  if(mode!=='admin'){
   const tabs=create('div','media-controls');
-  for(const [id,label] of [['photo','Photos'],['av','Vidéos et audio'],['albums','Albums et collections'],['retouch','Retouche photo']]){const b=button(label,()=>{if(id===tab||!mayLeaveMedia())return;box.replaceChildren();renderMedia(box,mode,id);},tab!==id);b.setAttribute('aria-pressed',String(tab===id));tabs.append(b);}
-  box.append(tabs);if(tab==='av'){renderAV(box,s);return;}if(tab==='albums'){renderAlbums(box,s,id=>{if(!mayLeaveMedia())return;box.replaceChildren();renderMedia(box,mode,'retouch',id);});return;}if(tab==='retouch'){renderRetouch(box,s,initialId);return;}
+  for(const [id,label] of [['photo','Photos'],['av','Vidéos et audio'],['albums','Albums et collections'],['retouch','Retouche photo'],['memories','Carte des souvenirs']]){const b=button(label,()=>{if(id===tab||!mayLeaveMedia())return;box.replaceChildren();renderMedia(box,mode,id);},tab!==id);b.setAttribute('aria-pressed',String(tab===id));tabs.append(b);}
+  box.append(tabs);if(tab==='memories'){void memories(box,s,profile,initialId);return;}if(tab==='av'){renderAV(box,s);return;}if(tab==='albums'){renderAlbums(box,s,id=>{if(!mayLeaveMedia())return;box.replaceChildren();renderMedia(box,mode,'retouch',id);});return;}if(tab==='retouch'){renderRetouch(box,s,initialId);return;}
  }
  const status=create('p','media-status');status.setAttribute('role','status');
  const meter=create('div','media-panel');box.append(status,meter);
@@ -81,7 +83,7 @@ export function renderMedia(box,mode,tab='photo',initialId=null){
    card.append(preview,create('strong','',p.width+' × '+p.height+' px'),create('p','',formatBytes(p.bytes+p.thumb_bytes)+' · '+new Date(p.created_at).toLocaleDateString('fr-FR')));
    if(p.state==='ready'){
     const loadPreview=button('Afficher',async()=>{loadPreview.disabled=true;try{const d=await Auth.media('read',{id:p.id,thumbnail:true});if(!s.alive||!card.isConnected)return;const img=create('img','');img.alt='Miniature privée';img.referrerPolicy='no-referrer';img.src=d.url;img.onerror=()=>{preview.replaceChildren(loadPreview);loadPreview.disabled=false;};preview.replaceChildren(img);}catch(e){if(s.alive){status.textContent=message(e);loadPreview.disabled=false;}}},true);
-    preview.append(loadPreview);card.append(button('Retoucher',()=>{if(!mayLeaveMedia())return;box.replaceChildren();renderMedia(box,mode,'retouch',p.id);},true));card.append(button('Consulter le JPEG',async()=>{try{const d=await Auth.media('read',{id:p.id});if(!s.alive||!card.isConnected)return;const link=create('a','btn outline','Ouvrir (lien valable 15 min)');link.href=d.url;link.target='_blank';link.rel='noopener noreferrer';card.querySelector('.media-signed')?.remove();link.classList.add('media-signed');card.append(link);}catch(e){if(s.alive)status.textContent=message(e);}},true));
+    preview.append(loadPreview);card.append(button('Localiser',()=>{if(!mayLeaveMedia())return;box.replaceChildren();renderMedia(box,mode,'memories',p.id);},true));card.append(button('Retoucher',()=>{if(!mayLeaveMedia())return;box.replaceChildren();renderMedia(box,mode,'retouch',p.id);},true));card.append(button('Consulter le JPEG',async()=>{try{const d=await Auth.media('read',{id:p.id});if(!s.alive||!card.isConnected)return;const link=create('a','btn outline','Ouvrir (lien valable 15 min)');link.href=d.url;link.target='_blank';link.rel='noopener noreferrer';card.querySelector('.media-signed')?.remove();link.classList.add('media-signed');card.append(link);}catch(e){if(s.alive)status.textContent=message(e);}},true));
    }else card.append(create('p','','Transfert non confirmé · espace réservé.'));
    gallery.append(card);
   }
@@ -96,7 +98,7 @@ export function renderMedia(box,mode,tab='photo',initialId=null){
   for(const f of files){
    if(!s.alive)break;const x={name:f.name,state:'compressing',detail:'Compression locale…'};s.queue.push(x);update();
    try{
-    if(!eligible(f))throw Error('MEDIA_FORMAT');const c=await compressPhoto(f);if(!s.alive)break;
+    if(!eligible(f))throw Error('MEDIA_FORMAT');x.meta=await inspect(f);const c=await compressPhoto(f);if(!s.alive)break;
     if(s.queue.some(y=>y!==x&&y.state==='prepared'&&y.digest===c.digest)){x.state='duplicate';x.detail='Doublon exact de la version compressée.';continue;}
     Object.assign(x,c,{state:'prepared',url:objectURL(s,c.thumb),detail:formatBytes(f.size)+' → '+formatBytes(c.main.size+c.thumb.size)+' (miniature incluse)'});
    }catch(e){x.state='error';x.detail=message(e);}finally{update();}
@@ -112,7 +114,7 @@ export function renderMedia(box,mode,tab='photo',initialId=null){
    x.state='sending';x.detail='Envoi vers le serveur…';update();
    try{const data=await packet(x.main,x.thumb);if(!s.alive)break;
     const r=await Auth.media('upload',data,n=>{x.detail=n===100?'Contrôle Backblaze…':'Envoi '+n+' %';update();});
-    x.state=r.state==='ready'?'done':'uncertain';x.detail=r.duplicate?(r.state==='ready'?'Déjà enregistrée.':'Doublon non confirmé, espace réservé.'):'Envoi confirmé.';
+    if(s.alive&&profile&&r.id&&r.state==='ready'&&!records(profile).has(r.id))records(profile).set(r.id,{meta:x.meta});x.state=r.state==='ready'?'done':'uncertain';x.detail=r.duplicate?(r.state==='ready'?'Déjà enregistrée.':'Doublon non confirmé, espace réservé.'):'Envoi confirmé.';
     if(r.state!=='ready'&&!r.duplicate)x.detail='Réponse non confirmée.';
    }catch(e){x.state='error';x.detail=message(e);}
    finally{clearURL(s,x.url);x.url=null;x.main=x.thumb=null;update();}

@@ -1,0 +1,6 @@
+.memory-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:1rem;margin:1rem 0}
+.memory-form label,.memory-form input,.memory-form select{display:block;width:100%;min-width:0}
+.memory-form input,.memory-form select{padding:.65rem;margin-top:.4rem;border:1px solid currentColor;border-radius:.5rem;color:inherit;background:var(--bg)}
+.memory-map{height:clamp(320px,57vh,640px);margin:1rem 0;border-radius:1rem;overflow:hidden}
+.memory-pin{background:#154c45;color:white;border:3px solid white;border-radius:50%;min-width:38px;height:38px;cursor:pointer;box-shadow:0 2px 6px #0005}
+.memory-preview img{max-width:100%;max-height:210px;border-radius:.8rem}

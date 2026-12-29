@@ -1,13 +1,13 @@
-import {clearStatsVault,readStatsVault} from '../modules/stats-transfer/vault.js?v=0.8.7';
-import {disposePublicMap} from '../components/public-map.js?v=0.8.7';
-import {clearVaults,hasVault} from '../modules/gps/vault.js?v=0.8.7';
-import {clearOfflineSnapshot,readOfflineSnapshot} from '../services/offline.js?v=0.8.7';
-import { Auth } from '../services/auth.js?v=0.8.7';
-import { $ } from '../utils/dom.js?v=0.8.7';
-import { readable } from '../utils/errors.js?v=0.8.7';
-import { ROLE_LABEL } from './permissions.js?v=0.8.7';
-import { acceptSettings, fetchMemberSettings, resetMemberSettings, settings } from '../services/settings.js?v=0.8.7';
-import { invitationPattern } from './validation.js?v=0.8.7';
+import {clearStatsVault,readStatsVault} from '../modules/stats-transfer/vault.js?v=0.8.8';
+import {disposePublicMap} from '../components/public-map.js?v=0.8.8';
+import {clearVaults,hasVault} from '../modules/gps/vault.js?v=0.8.8';
+import {clearOfflineSnapshot,readOfflineSnapshot} from '../services/offline.js?v=0.8.8';
+import { Auth } from '../services/auth.js?v=0.8.8';
+import { $ } from '../utils/dom.js?v=0.8.8';
+import { readable } from '../utils/errors.js?v=0.8.8';
+import { ROLE_LABEL } from './permissions.js?v=0.8.8';
+import { acceptSettings, fetchMemberSettings, resetMemberSettings, settings } from '../services/settings.js?v=0.8.8';
+import { invitationPattern } from './validation.js?v=0.8.8';
 
 export let session = null, profile = null;
 let signInPending = false, checkPending = false, generation = 0;

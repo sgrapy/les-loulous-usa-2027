@@ -1,0 +1,88 @@
+import {create as el} from '../../utils/dom.js?v=0.8.8';
+import {Auth} from '../../services/auth.js?v=0.8.8';
+import {loadEngine,mapStyle} from '../cartography/providers.js?v=0.8.8';
+import {encryptSnapshot,decryptSnapshot} from '../../services/offline.js?v=0.8.8';
+import {nearestDestination,DESTINATIONS} from './stickers-model.js?v=0.8.8';
+import {inspect,point} from './exif.js?v=0.8.8';
+const sessions=new WeakMap();
+export function records(owner){
+ if(!sessions.has(owner))sessions.set(owner,new Map());
+ return sessions.get(owner);
+}
+function button(label,fn){const b=el('button','btn outline',label);b.type='button';b.onclick=fn;return b}
+export async function memories(box,s,owner,initial){
+ const db=records(owner),msg=el('p','media-status','Chargement des photos…');msg.role='status';box.append(msg);
+ let photos;
+ try{photos=(await Auth.media('list')).photos.filter(p=>p.state==='ready')}catch{msg.textContent='Photothèque inaccessible. Vérifie ta connexion et tes droits.';return}
+ if(!s.alive)return;
+ if(!photos.length){msg.textContent='Envoie une première photo privée pour la localiser.';return}
+ const form=el('div','memory-form'),panel=el('div','media-panel'),mapBox=el('div','memory-map'),preview=el('div','memory-preview'),details=el('p'),list=el('div','media-controls');
+ function field(label,type,parent=form){
+ const l=el('label','',label),i=el(type==='select'?'select':'input');if(type!=='select')i.type=type;l.append(i);parent.append(l);return i;
+ }
+ const pick=field('Photo privée','select'),file=field('Relire le JPEG original sur cet appareil','file'),title=field('Légende','text'),date=field('Heure de prise de vue sur l’appareil','datetime-local'),city=field('Destination','select'),lat=field('Latitude','number'),lon=field('Longitude','number');
+ file.accept='image/jpeg';title.maxLength=120;date.step=1;lat.step=lon.step='any';
+ photos.forEach((p,i)=>pick.add(new Option((i+1)+' · '+new Date(p.created_at).toLocaleString('fr-FR')+' · '+p.width+' × '+p.height,p.id)));
+ city.add(new Option('Autre lieu',''));for(const [name] of DESTINATIONS)city.add(new Option(name,name));
+ let map,engine,markers=[],source='',meta={},revision=0;
+ s.cancel=()=>map?.remove();
+ function locate(p,origin){
+ lat.value=p?.lat??'';lon.value=p?.lon??'';source=origin;
+ const near=p&&nearestDestination(p.lat,p.lon,50);city.value=near?.city||'';
+ msg.textContent=p?origin+(near?' · près de '+near.city:'')+' · vérifie puis valide.':'Position inconnue. Choisis une ville ou clique sur la carte.';
+ }
+ function showMeta(){
+ details.textContent=Object.entries({Marque:meta.make,Modèle:meta.model,ISO:meta.iso,'Focale (mm)':meta.focal,Ouverture:meta.aperture,'Exposition (s)':meta.exposure,'Altitude (m)':meta.altitude,Orientation:meta.orientation,'Décalage UTC':meta.offset}).filter(([,v])=>v!=null).map(([k,v])=>k+' '+v).join(' · ')||'Aucune donnée technique disponible.';
+ }
+ function read(m){meta=m;date.value=m.date||'';showMeta();locate(point(m.lat,m.lon),'EXIF')}
+ async function open(id){
+ const stamp=++revision;pick.value=id;preview.replaceChildren();file.value='';
+ const r=db.get(id)||{};title.value=r.title||'';read(r.meta||{});
+ if(r.saved){date.value=r.date||'';locate(r,r.source);city.value=r.city||'';msg.textContent='Position validée · '+r.source;map?.jumpTo({center:[r.lon,r.lat],zoom:12})}
+ try{const x=await Auth.media('read',{id,thumbnail:true});if(!s.alive||revision!==stamp)return;const img=el('img');img.alt='Photo sélectionnée';img.referrerPolicy='no-referrer';img.src=x.url;preview.append(img)}catch{if(stamp===revision)preview.textContent='Miniature indisponible.'}
+ }
+ pick.onchange=()=>open(pick.value);
+ file.onchange=async()=>{const f=file.files[0],stamp=revision;if(!f)return;const m=await inspect(f);if(s.alive&&stamp===revision){read(m);if(!Object.keys(m).length)msg.textContent='EXIF absent ou illisible. Saisie manuelle disponible.'}};
+ city.onchange=()=>{const d=DESTINATIONS.find(x=>x[0]===city.value);if(d)locate({lat:d[2],lon:d[3]},'Centre-ville approximatif')};
+ lat.oninput=lon.oninput=()=>{source='Saisie manuelle';city.value=''};
+ const filters=el('div','memory-form'),day=field('Filtrer par date','date',filters),query=field('Ville ou légende','search',filters);
+ function draw(fit=true){
+ markers.forEach(m=>m.remove());markers=[];list.replaceChildren();const pts=[];
+ for(const p of photos){
+ const r=db.get(p.id);if(!r?.saved||day.value&&!r.date.startsWith(day.value)||!(r.city+' '+r.title).toLowerCase().includes(query.value.toLowerCase()))continue;
+ const label=(r.date.slice(0,10)+' '+(r.title||r.city||'Photo')).trim();pts.push([r.lon,r.lat]);
+ list.append(button(pts.length+' · '+label,()=>open(p.id)));
+ if(map){const pin=button(String(pts.length),()=>open(p.id));pin.className='memory-pin';pin.title=label;markers.push(new engine.Marker({element:pin}).setLngLat([r.lon,r.lat]).addTo(map))}
+ }
+ if(!pts.length)list.append(el('p','','Aucun souvenir localisé pour cette sélection.'));
+ if(map&&fit&&pts.length){const bounds=new engine.LngLatBounds();pts.forEach(p=>bounds.extend(p));map.fitBounds(bounds,{padding:50,maxZoom:13,duration:0})}
+ }
+ day.onchange=query.oninput=()=>draw();
+ const save=button('Valider la position',()=>{
+ const p=point(lat.value,lon.value);if(!p){msg.textContent='Vérifie les deux coordonnées.';return}
+ db.set(pick.value,{...p,source:source||'Manuel',title:title.value.trim(),date:date.value,city:city.value,meta,saved:true});draw();msg.textContent='Position validée pour cette session. Exporte la copie chiffrée pour la retrouver.';
+ });
+ const remove=button('Effacer la fiche',()=>{if(confirm('Effacer les métadonnées de cette session et conserver la photo ?')){db.delete(pick.value);open(pick.value);draw()}});
+ const launch=button('Ouvrir la carte',async()=>{
+ launch.disabled=true;
+ try{engine=await loadEngine();if(!s.alive)return;mapBox.hidden=false;map=new engine.Map({container:mapBox,style:mapStyle('road'),center:[-120,41],zoom:4});
+ map.addControl(new engine.NavigationControl());map.on('click',e=>{if(!e.originalEvent.target.closest('.memory-pin'))locate(point(e.lngLat.lat,e.lngLat.wrap().lng),'Carte')});draw();
+ }catch{launch.disabled=false;mapBox.hidden=true;msg.textContent='Carte indisponible. Vérifie MapLibre et le réseau. La liste reste disponible.'}
+ });
+ mapBox.hidden=true;
+ panel.append(el('h3','','Copie privée valable 7 jours'),el('p','','Les fiches restent en mémoire pendant la session. Garde le fichier chiffré et sa phrase pour les rouvrir avec ce compte. Les images ne sont pas incluses.'));
+ const pass=field('Phrase secrète de 12 à 256 caractères','password',panel);pass.autocomplete='new-password';
+ const backup=button('Exporter les fiches validées',async()=>{
+ try{const rows=photos.filter(p=>db.get(p.id)?.saved).map(p=>[p.id,db.get(p.id)]);if(!rows.length)throw Error();
+ const raw=await encryptSnapshot({owner:owner.id,rows},pass.value);if(!s.alive)return;if(raw.length>500000)throw Error();
+ const a=el('a');a.href=URL.createObjectURL(new Blob([raw],{type:'application/json'}));a.download='souvenirs-prives.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);pass.value='';msg.textContent='Export lancé. Vérifie le fichier téléchargé.'}catch{msg.textContent='Vérifie la phrase, la présence de fiches et la taille de la copie (500 ko maximum).'}
+ });panel.append(backup);
+ const restore=field('Importer une copie chiffrée','file',panel);
+ restore.onchange=async()=>{try{const f=restore.files[0];if(!f||f.size>500000)throw Error();const {snapshot:x}=await decryptSnapshot(await f.text(),pass.value);if(!s.alive)return;
+ if(!owner.id||x.owner!==owner.id||!Array.isArray(x.rows))throw Error();
+ const rows=x.rows.filter(([id,r])=>photos.some(p=>p.id===id)&&r.saved&&point(r.lat,r.lon)&&['date','city','source','title'].every(k=>typeof r[k]==='string'));
+ if(rows.length&&confirm('Restaurer '+rows.length+' fiche(s) et remplacer les fiches correspondantes en mémoire ?')){for(const [id,r] of rows)db.set(id,{...r,...point(r.lat,r.lon)});draw();open(rows[0][0])}else if(!rows.length)msg.textContent='Aucune photo correspondante.';
+ }catch{msg.textContent='Copie invalide, expirée, autre compte ou phrase incorrecte.'}finally{pass.value='';restore.value=''}};
+ box.append(el('p','','Photos privées · coordonnées conservées en mémoire. La carte charge les fonds OpenFreeMap de la zone consultée.'),preview,form,details,save,remove,launch,mapBox,filters,list,panel);
+ draw();open(photos.find(p=>p.id===initial)?.id||photos[0].id);
+}

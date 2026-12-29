@@ -1,0 +1,15 @@
+.album-toolbar,.album-filters{display:flex;flex-wrap:wrap;align-items:end;gap:.75rem;margin:.75rem 0}
+.album-field{display:flex;flex-direction:column;gap:.25rem;min-width:0;max-width:100%}
+.album-field input,.album-field select,.album-field textarea{max-width:100%;min-width:0}
+.album-field input[type=checkbox]{width:1.2rem;margin:.4rem 0;accent-color:var(--accent)}
+.album-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:.8rem;align-items:start}
+.album-card{margin:0;display:grid;gap:.35rem;overflow-wrap:anywhere}
+.album-card p{margin:.15rem 0}
+.album-preview{display:grid;place-items:center;background:var(--bg,#f4f6f7);border-radius:.5rem;min-height:110px;overflow:hidden}
+.album-preview img,.album-cover img{max-width:100%;max-height:300px;object-fit:contain}
+.album-mosaic .album-card:nth-child(5n+1) .album-preview{min-height:165px}
+.album-mosaic .album-card:nth-child(5n+3) .album-preview{min-height:140px}
+.album-list{grid-template-columns:1fr}
+.album-list .album-card{grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));align-items:center}
+.album-cover{width:min(180px,100%);display:grid;place-items:center}
+@media(max-width:600px){.album-toolbar,.album-filters{align-items:stretch}.album-filters .album-field{flex:1 1 43%}.album-toolbar .album-field{flex:1 1 100%}}

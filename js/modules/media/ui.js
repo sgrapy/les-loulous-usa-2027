@@ -1,12 +1,12 @@
-import {inspect} from './exif.js?v=0.8.8';
-import {records,memories} from './memories.js?v=0.8.8';
-import {renderRetouch} from './retouch-ui.js?v=0.8.8';
-import {renderAlbums} from './albums-ui.js?v=0.8.8';
-import {renderAV} from './av-ui.js?v=0.8.8';
-import {Auth} from '../../services/auth.js?v=0.8.8';
-import {profile} from '../../core/session.js?v=0.8.8';
-import {create} from '../../utils/dom.js?v=0.8.8';
-import {compressPhoto,packet,formatBytes,LIMITS,eligible} from './compression.js?v=0.8.8';
+import {inspect} from './exif.js?v=0.8.9';
+import {records,memories} from './memories.js?v=0.8.9';
+import {renderRetouch} from './retouch-ui.js?v=0.8.9';
+import {renderAlbums} from './albums-ui.js?v=0.8.9';
+import {renderAV} from './av-ui.js?v=0.8.9';
+import {Auth} from '../../services/auth.js?v=0.8.9';
+import {profile} from '../../core/session.js?v=0.8.9';
+import {create} from '../../utils/dom.js?v=0.8.9';
+import {compressPhoto,packet,formatBytes,LIMITS,eligible} from './compression.js?v=0.8.9';
 let scope=null;
 const descriptions={
  MEDIA_PAUSED:'Les transferts sont suspendus ou non initialisés.',MEDIA_EXCLUSIVE_REQUIRED:'Configuration du stockage exclusif non validée.',MEDIA_QUOTA:'Plafond de 9 Go atteint : réserve protégée.',

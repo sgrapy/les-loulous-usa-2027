@@ -1,5 +1,5 @@
-import { CONFIG as C } from '../config.js?v=0.8.8';
-import { $ } from '../utils/dom.js?v=0.8.8';
+import { CONFIG as C } from '../config.js?v=0.8.9';
+import { $ } from '../utils/dom.js?v=0.8.9';
 
 function countdown(){
   const now=Date.now(), target=Date.parse(C.departure), end=Date.parse(C.returnDate);

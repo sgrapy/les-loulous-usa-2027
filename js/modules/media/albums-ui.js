@@ -1,7 +1,7 @@
-import {Auth} from '../../services/auth.js?v=0.8.8';
-import {create} from '../../utils/dom.js?v=0.8.8';
-import {formatBytes} from './compression.js?v=0.8.8';
-import {THEMES,PAGE_SIZE,queryData,metadataData,nextOffset,selectionData} from './albums-model.js?v=0.8.8';
+import {Auth} from '../../services/auth.js?v=0.8.9';
+import {create} from '../../utils/dom.js?v=0.8.9';
+import {formatBytes} from './compression.js?v=0.8.9';
+import {THEMES,PAGE_SIZE,queryData,metadataData,nextOffset,selectionData} from './albums-model.js?v=0.8.9';
 const el=create;
 const btn=(label,fn)=>{const b=el('button','btn outline',label);b.type='button';b.onclick=fn;return b;};
 const makeInput=(value='',type='text',max=80)=>{const i=el('input','');i.type=type;i.value=value??'';if(type==='text')i.maxLength=max;return i;};

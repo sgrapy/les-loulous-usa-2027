@@ -1,4 +1,4 @@
-import {dimensions} from './stickers-model.js?v=0.8.6';
+import {dimensions} from './stickers-model.js?v=0.8.7';
 function rounded(c,x,y,w,h,r){c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,Math.min(r,h/2,w/2));else c.rect(x,y,w,h);}
 function words(c,l,w,h,ink='#fff',outline=false){
  const size=Math.max(1,Math.min(h*.42,w*.18));c.font='900 '+size+'px '+l.font;c.textAlign='center';c.textBaseline='middle';c.fillStyle=ink;c.lineJoin='round';
@@ -9,7 +9,7 @@ function words(c,l,w,h,ink='#fff',outline=false){
 export function drawSticker(c,l,w,h,images=new Map()){
  const d=dimensions(l,w,h),a=d.w,b=d.h,x=-a/2,y=-b/2;c.save();c.translate(w*l.x/100,h*l.y/100);c.rotate(l.rotation*Math.PI/180);c.scale(l.mirror?-1:1,1);c.globalAlpha=l.opacity;
  c.lineJoin='round';c.lineCap='round';
- if(l.style==='image'){const img=images.get(l.image);if(img?.naturalWidth)c.drawImage(img,x,y,a,b);}
+ if(l.style==='image'||l.style==='artwork'){const img=images.get(l.style==='artwork'?l.asset:l.image);if(img?.naturalWidth)c.drawImage(img,x,y,a,b);}
  else if(l.style==='text'){words(c,l,a,b,l.color,true);}
  else if(l.style==='neon'){c.fillStyle='#192137';rounded(c,x,y,a,b,b*.2);c.fill();c.strokeStyle=l.color;c.lineWidth=b*.045;c.stroke();c.shadowColor=l.color;c.shadowBlur=b*.12;words(c,l,a,b,'#fff');}
  else if(l.style==='stamp'){c.fillStyle='#fff4d9';rounded(c,x,y,a,b,b*.06);c.fill();c.strokeStyle=l.color;c.lineWidth=b*.045;c.stroke();c.setLineDash([b*.08,b*.045]);rounded(c,x+b*.1,y+b*.1,a-b*.2,b*.8,b*.04);c.stroke();c.setLineDash([]);words(c,l,a,b,l.color);}

@@ -1,4 +1,4 @@
-import {normalizeLayers,MAX_PROJECT_CHARS} from './stickers-model.js?v=0.8.6';
+import {normalizeLayers,MAX_PROJECT_CHARS} from './stickers-model.js?v=0.8.7';
 export const RANGES=Object.freeze({
  brightness:[-100,100],exposure:[-100,100],contrast:[-100,100],saturation:[-100,100],vibrance:[-100,100],temperature:[-100,100],tint:[-100,100],highlights:[-100,100],shadows:[-100,100],whites:[-100,100],blacks:[-100,100],sharpness:[0,100],grain:[0,100],vignette:[0,100],blur:[0,100],straighten:[-15,15],left:[0,80],right:[0,80],top:[0,80],bottom:[0,80],textSize:[2,15],textX:[0,100],textY:[0,100],border:[0,10]});
 export const RATIOS={'free':0,'1:1':1,'4:5':4/5,'9:16':9/16,'16:9':16/9,'3:2':1.5,'4:3':4/3};
@@ -27,8 +27,8 @@ export function geometry(w,h,raw,maxSide=2560){
  return {x,y,cw,ch,width:Math.max(1,Math.round(ow*scale)),height:Math.max(1,Math.round(oh*scale))};
 }
 export function applyPreset(raw,name){if(!Object.hasOwn(PRESETS,name))return normalize(raw);const base=normalize(raw);for(const k of Object.keys(RANGES).slice(0,15))base[k]=0;return normalize({...base,...PRESETS[name]});}
-export function projectJSON(settings){return JSON.stringify({format:'loulous-retouche',version:2,settings:normalize(settings)},null,2);}
-export function readProject(str){if(typeof str!=='string'||str.length>MAX_PROJECT_CHARS)throw Error('PROJET_INVALIDE');const p=JSON.parse(str);if(p?.format!=='loulous-retouche'||![1,2].includes(p?.version)||!p.settings||typeof p.settings!=='object'||Array.isArray(p.settings))throw Error('PROJET_INVALIDE');return normalize(p.settings);}
+export function projectJSON(settings){return JSON.stringify({format:'loulous-retouche',version:3,settings:normalize(settings)},null,2);}
+export function readProject(str){if(typeof str!=='string'||str.length>MAX_PROJECT_CHARS)throw Error('PROJET_INVALIDE');const p=JSON.parse(str);if(p?.format!=='loulous-retouche'||![1,2,3].includes(p?.version)||!p.settings||typeof p.settings!=='object'||Array.isArray(p.settings))throw Error('PROJET_INVALIDE');return normalize(p.settings);}
 export class History{
  constructor(initial=defaults()){this.values=[normalize(initial)];this.index=0;}
  get value(){return this.values[this.index];}

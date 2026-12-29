@@ -1,12 +1,13 @@
-import {create as el} from '../../utils/dom.js?v=0.8.6';
-import {MAX_STICKERS,MAX_IMAGE_CHARS,DESTINATIONS,STYLES,TEMPLATES,THEMES,normalizeLayer,layerFromTemplate,nearestDestination,recommended,hitLayer,positionLayer,rotateAngle,moveOrder} from './stickers-model.js?v=0.8.6';
-import {drawSelection} from './stickers-render.js?v=0.8.6';
+import {COLLECTIONS,ARTWORK,artworkURL} from './sticker-catalog.js?v=0.8.7';
+import {create as el} from '../../utils/dom.js?v=0.8.7';
+import {MAX_STICKERS,MAX_IMAGE_CHARS,DESTINATIONS,STYLES,TEMPLATES,THEMES,normalizeLayer,layerFromTemplate,nearestDestination,recommended,hitLayer,positionLayer,rotateAngle,moveOrder} from './stickers-model.js?v=0.8.7';
+import {drawSelection} from './stickers-render.js?v=0.8.7';
 const b=(t,fn)=>{const a=el('button','btn outline',t);a.type='button';a.onclick=fn;return a;};
 const select=(options)=>{const a=el('select','');for(const [v,t] of options){const o=el('option','',t);o.value=v;a.append(o);}return a;};
 const field=(t,i)=>{const a=el('label','retouch-label');a.append(el('span','',t),i);return a;};
 const input=(type='text')=>{const a=el('input','');a.type=type;if(type==='text')a.maxLength=80;return a;};
 export function stickerUI({group,canvas,get,commit,preview,redraw,alive,busy,compare,status}){
- let selected=-1,mode=false,gesture=null,city='',state='',search='',favOnly=false,recentOnly=false;
+ let selected=-1,mode=false,gesture=null,city='',state='',search='',favOnly=false,recentOnly=false,page=0;
  const favorites=new Set(),recent=new Set(),images=new Map(),pending=new Map(),pointers=new Map();
  const zone=el('div','sticker-zone'),library=el('div','sticker-library'),layers=el('div','sticker-layer-list'),props=el('div','sticker-properties'),msg=el('p','');
  msg.setAttribute('role','status');
@@ -14,11 +15,16 @@ export function stickerUI({group,canvas,get,commit,preview,redraw,alive,busy,com
  const manualState=select([['','État à choisir'],...['Washington','Oregon','Idaho','Nevada','Californie'].map(x=>[x,x])]);
  const gps=b('Suggérer la ville par GPS',()=>{if(!navigator.geolocation){msg.textContent='GPS indisponible.';return;}if(!confirm('Utiliser ta position une seule fois pour proposer une ville ? Les coordonnées ne sont ni enregistrées ni transférées.'))return;gps.disabled=true;navigator.geolocation.getCurrentPosition(p=>{if(!alive())return;gps.disabled=false;const found=nearestDestination(p.coords.latitude,p.coords.longitude,50);if(!found){msg.textContent='Aucune destination connue à moins de 50 km.';return;}choose(found.city,found.state);msg.textContent='Suggestion : '+found.city+' (ville proche). Vérifie avant d’ajouter.';},()=>{if(alive()){gps.disabled=false;msg.textContent='Position indisponible ou permission refusée.';}},{enableHighAccuracy:false,maximumAge:0,timeout:12000});});
  citySelect.onchange=()=>{const d=DESTINATIONS.find(x=>x[0]===citySelect.value);choose(d?.[0]||'',d?.[1]||manualState.value);};
- manualState.onchange=()=>{state=manualState.value;drawLibrary();};
- function choose(c,s){city=c;state=s;citySelect.value=c;manualState.value=s;drawLibrary();}
- const filter=input();filter.placeholder='Rechercher un sticker';filter.oninput=()=>{search=filter.value;drawLibrary();};
- const fav=b('Favoris',()=>{favOnly=!favOnly;fav.setAttribute('aria-pressed',String(favOnly));drawLibrary();});
- const used=b('Récents',()=>{recentOnly=!recentOnly;used.setAttribute('aria-pressed',String(recentOnly));drawLibrary();});
+ manualState.onchange=()=>{state=manualState.value;page=0;drawLibrary();};
+ function choose(c,s){city=c;state=s;citySelect.value=c;manualState.value=s;page=0;drawLibrary();}
+ const filter=input();filter.placeholder='Rechercher un sticker';filter.oninput=()=>{search=filter.value;page=0;drawLibrary();};
+ const fav=b('Favoris',()=>{favOnly=!favOnly;page=0;fav.setAttribute('aria-pressed',String(favOnly));drawLibrary();});
+ const used=b('Récents',()=>{recentOnly=!recentOnly;page=0;used.setAttribute('aria-pressed',String(recentOnly));drawLibrary();});
+ const collection=select([['suggestions','Suggestions par destination'],['all','Toutes les illustrations'],['text','Stickers typographiques'],...COLLECTIONS.map(c=>[c.id,c.label+' · '+({ville:'Ville',etat:'État',theme:'Thème'}[c.kind])])]);
+ const styleFilter=select([['','Tous les styles'],...[...new Set(ARTWORK.map(x=>x.visual))].map(x=>[x,x])]);
+ const count=el('span','sticker-count'),previous=b('Précédent',()=>{page=Math.max(0,page-1);drawLibrary();}),next=b('Suivant',()=>{page++;drawLibrary();});
+ collection.onchange=()=>{page=0;if(collection.value==='text')styleFilter.value='';styleFilter.disabled=collection.value==='text';drawLibrary();};styleFilter.onchange=()=>{page=0;drawLibrary();};
+ const paging=el('div','sticker-pages');paging.append(previous,count,next);
  const edit=b('Activer le déplacement tactile',()=>{mode=!mode;canvas.classList.toggle('sticker-touch',mode);edit.textContent=mode?'Quitter le déplacement tactile':'Activer le déplacement tactile';edit.setAttribute('aria-pressed',String(mode));redraw();});
  const value=input();value.placeholder='Ex. 10 juillet, 28 °C, 120 km';const subtitle=input();subtitle.placeholder='Facultatif';
  const dynamic=select(Object.values(TEMPLATES).map(x=>[x.id,x.label]));
@@ -41,14 +47,22 @@ export function stickerUI({group,canvas,get,commit,preview,redraw,alive,busy,com
   add(normalizeLayer({style:'image',image:data,aspect:buffer.width/buffer.height,text:f.name.slice(0,40),size:40}));
  }catch{if(alive())msg.textContent='Sticker illisible ou trop volumineux. Utilise un PNG/WebP transparent de 5 Mio maximum.';}finally{image?.close();if(buffer)buffer.width=buffer.height=1;}
  };
- zone.append(field('Destination',citySelect),field('État',manualState),gps,msg,field('Rechercher',filter),fav,used,library,el('h4','','Sticker dynamique / texte'),field('Type',dynamic),field('Valeur réelle (saisie)',value),field('Sous-titre',subtitle),addDynamic,field('Date de prise de vue (saisie)',date),dateAdd,dayAdd,el('h4','','Image personnelle'),field('PNG / WebP transparent',importImage),edit,el('h4','','Calques · du fond vers le premier plan'),layers,props);
+ zone.append(field('Destination',citySelect),field('État',manualState),gps,msg,field('Collection',collection),field('Style illustré',styleFilter),field('Rechercher',filter),fav,used,library,paging,el('h4','','Sticker dynamique / texte'),field('Type',dynamic),field('Valeur réelle (saisie)',value),field('Sous-titre',subtitle),addDynamic,field('Date de prise de vue (saisie)',date),dateAdd,dayAdd,el('h4','','Image personnelle'),field('PNG / WebP transparent',importImage),edit,el('h4','','Calques · du fond vers le premier plan'),layers,props);
  group.append(zone);
  function add(l){if(!l||busy()||!alive())return;const a=get();if(a.length>=MAX_STICKERS){msg.textContent='20 stickers maximum.';return;}selected=a.length;commit([...a,{...l,x:50,y:Math.max(20,76-(selected%5)*10)}]);msg.textContent='Sticker ajouté.';}
- function drawLibrary(){library.replaceChildren();for(const t of recommended(city,state)){
-  if((favOnly&&!favorites.has(t.id))||(recentOnly&&!recent.has(t.id))||(search&&!((t.label+' '+t.text+' '+t.forPlace).toLowerCase().includes(search.toLowerCase()))))continue;
-  const item=el('div','sticker-choice'),tile=b(t.text,()=>{recent.add(t.id);add(layerFromTemplate(t));drawLibrary();});tile.classList.add('sticker-tile','style-'+t.style);tile.style.setProperty('--sticker-color',t.color);tile.setAttribute('aria-label','Ajouter '+t.label);
-  const star=b(favorites.has(t.id)?'★':'☆',()=>{favorites.has(t.id)?favorites.delete(t.id):favorites.add(t.id);drawLibrary();});star.setAttribute('aria-label','Favori '+t.label);item.append(tile,star);library.append(item);
- }if(!library.childNodes.length)library.append(el('p','','Aucun résultat.'));}
+ function drawLibrary(){
+  library.replaceChildren();
+  const fold=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const score=t=>{const places=t.forPlace.split(',');return (city&&places.includes(city)?4:0)+(state&&places.includes(state)?2:0)+(COLLECTIONS.find(c=>c.id===t.collection)?.kind==='ville'&&city&&places.includes(city)?2:0);};
+  let list=collection.value==='text'?recommended(city,state):collection.value==='all'?ARTWORK:collection.value==='suggestions'?[...ARTWORK].sort((a,b)=>score(b)-score(a)):ARTWORK.filter(t=>t.collection===collection.value);
+  list=list.filter(t=>(!styleFilter.value||t.visual===styleFilter.value)&&(!favOnly||favorites.has(t.id))&&(!recentOnly||recent.has(t.id))&&(!search||fold([t.label,t.text,t.forPlace,t.visual,COLLECTIONS.find(c=>c.id===t.collection)?.label].join(' ')).includes(fold(search))));
+  const pages=Math.max(1,Math.ceil(list.length/24));page=Math.min(page,pages-1);previous.disabled=page===0;next.disabled=page>=pages-1;count.textContent=list.length+' stickers · '+(page+1)+' / '+pages;
+  for(const t of list.slice(page*24,page*24+24)){
+   const item=el('div','sticker-choice'),tile=b(t.text,()=>{recent.add(t.id);add(layerFromTemplate(t));drawLibrary();});tile.classList.add('sticker-tile','style-'+t.style);tile.style.setProperty('--sticker-color',t.color);tile.setAttribute('aria-label','Ajouter '+t.label);
+   if(t.style==='artwork'){const im=el('img','sticker-artwork');im.src=artworkURL(t.id);im.alt='';im.loading='lazy';tile.replaceChildren(im,el('span','',t.label));}
+   const star=b(favorites.has(t.id)?'★':'☆',()=>{favorites.has(t.id)?favorites.delete(t.id):favorites.add(t.id);drawLibrary();});star.setAttribute('aria-label','Favori '+t.label);item.append(tile,star);library.append(item);
+  }if(!library.childNodes.length)library.append(el('p','','Aucun résultat.'));
+ }
  function update(p,save=true){if(busy()||selected<0)return;const a=get();if(!a[selected]||a[selected].locked&&Object.keys(p).some(k=>k!=='locked'))return;const next=[...a];next[selected]=normalizeLayer({...a[selected],...p});(save?commit:preview)(next);}
  function remove(){const a=get();if(!a[selected]||a[selected].locked)return;const n=a.filter((_,i)=>i!==selected);selected=Math.min(selected,n.length-1);commit(n);}
  function order(d){if(get()[selected]?.locked)return;const a=moveOrder(get(),selected,d);selected=a.index;commit(a.layers);}
@@ -62,12 +76,12 @@ export function stickerUI({group,canvas,get,commit,preview,redraw,alive,busy,com
  prop('font','Police',select([['sans-serif','Sans sérif'],['serif','Sérif'],['monospace','Machine à écrire']]),x=>x.value);
  prop('mirror','Miroir',input('checkbox'),x=>x.checked);prop('locked','Verrouiller',input('checkbox'),x=>x.checked);
  const dup=b('Dupliquer',()=>{const l=get()[selected];if(l&&!l.locked)add({...l,locked:false});}),down=b('Vers le fond',()=>order(-1)),up=b('Vers le devant',()=>order(1)),del=b('Supprimer',remove);props.append(dup,down,up,del);
- function ensure(l){if(l.style!=='image'||images.has(l.image))return Promise.resolve();if(pending.has(l.image))return pending.get(l.image);const task=new Promise((res,rej)=>{const im=new Image();im.onload=()=>{images.set(l.image,im);pending.delete(l.image);if(alive())redraw();res();};im.onerror=()=>{pending.delete(l.image);rej(Error('STICKER_IMAGE'));};im.src=l.image;});pending.set(l.image,task);return task;}
+ function ensure(l){if(!['image','artwork'].includes(l.style))return Promise.resolve();const key=l.style==='artwork'?l.asset:l.image,src=l.style==='artwork'?artworkURL(l.asset):l.image;if(!src)return Promise.reject(Error('STICKER_IMAGE'));if(images.has(key))return Promise.resolve();if(pending.has(key))return pending.get(key);const task=new Promise((res,rej)=>{const im=new Image();im.onload=()=>{images.set(key,im);pending.delete(key);if(alive())redraw();res();};im.onerror=()=>{pending.delete(key);rej(Error('STICKER_IMAGE'));};im.src=src;});pending.set(key,task);return task;}
  function sync(rebuild=false){
   const a=get();if(selected>=a.length)selected=a.length-1;
   if(rebuild||chooser.options.length!==a.length){chooser.replaceChildren();for(let i=0;i<a.length;i++){const o=el('option','',(i+1)+' · '+(a[i].text||STYLES[a[i].style])+(a[i].locked?' 🔒':''));o.value=String(i);chooser.append(o);}}
   chooser.value=String(selected);chooser.disabled=busy()||!a.length;const l=a[selected];props.hidden=!l;
-  if(l)for(const [k,i] of pfields){if(i.type==='checkbox')i.checked=!!l[k];else i.value=String(l[k]);i.disabled=busy()||(l.locked&&k!=='locked')||(l.style==='image'&&['text','subtitle','color','font'].includes(k));}
+  if(l)for(const [k,i] of pfields){if(i.type==='checkbox')i.checked=!!l[k];else i.value=String(l[k]);i.disabled=busy()||(l.locked&&k!=='locked')||(['image','artwork'].includes(l.style)&&['text','subtitle','color','font'].includes(k));}
   for(const x of [dup,down,up,del])x.disabled=busy()||!l||l.locked;
   for(const layer of a)ensure(layer).catch(()=>{if(alive())msg.textContent='Un sticker image n’a pas pu être décodé.';});
  }

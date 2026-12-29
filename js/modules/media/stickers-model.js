@@ -1,7 +1,8 @@
+import {ART_BY_ID} from './sticker-catalog.js?v=0.8.7';
 export const MAX_STICKERS=20,MAX_IMAGE_CHARS=160000,MAX_PROJECT_CHARS=3500000;
 export const DESTINATIONS=[
  ['Seattle','Washington',47.6062,-122.3321],['Baker City','Oregon',44.7749,-117.8344],['Elko','Nevada',40.8324,-115.7631],['Las Vegas','Nevada',36.1699,-115.1398],['Palm Springs','Californie',33.8303,-116.5453],['San Diego','Californie',32.7157,-117.1611],['Los Angeles','Californie',34.0522,-118.2437],['Hollywood','Californie',34.0928,-118.3287],['Malibu','Californie',34.0259,-118.7798],['Santa Monica','Californie',34.0195,-118.4912],['Beverly Hills','Californie',34.0736,-118.4004],['San Francisco','Californie',37.7749,-122.4194],['Sacramento','Californie',38.5816,-121.4944],['Eureka','Californie',40.8021,-124.1637],['Eugene','Oregon',44.0521,-123.0868],['Salem','Oregon',44.9429,-123.0351],['Portland','Oregon',45.5152,-122.6784],['Forks','Washington',47.9504,-124.3855]];
-export const STYLES={road:'Panneau routier',stamp:'Tampon de passeport',retro:'Carte postale rétro',neon:'Néon',ribbon:'Bandeau',badge:'Écusson',text:'Texte libre',image:'Image personnelle'};
+export const STYLES={road:'Panneau routier',stamp:'Tampon de passeport',retro:'Carte postale rétro',neon:'Néon',ribbon:'Bandeau',badge:'Écusson',text:'Texte libre',image:'Image personnelle',artwork:'Autocollant illustré'};
 const templates=[
  ['city','Ville','road','Ville', '#286348'],['state','État','stamp','État', '#91342c'],['date','Date de prise de vue','ribbon','Date','#263a50'],['time','Heure locale','ribbon','Heure','#263a50'],['day','Jour du voyage','badge','JOUR','#274b70'],['temperature','Température','badge','TEMPÉRATURE','#b35b30'],['weather','Météo','retro','MÉTÉO','#315c71'],['distance','Distance parcourue','road','DISTANCE','#286348'],['altitude','Altitude','badge','ALTITUDE','#405c46'],['steps','Nombre de pas','ribbon','PAS','#30547c'],['sunset','Golden hour','retro','GOLDEN HOUR','#a64f29'],['place','Lieu touristique','stamp','SOUVENIR','#994c44'],['custom','Texte libre','text','Mon road trip','#ffffff']];
 export const TEMPLATES=Object.fromEntries(templates.map(([id,label,style,text,color])=>[id,{id,label,style,text,color}]));
@@ -20,11 +21,12 @@ export function normalizeLayer(o){
  if(!o||typeof o!=='object'||Array.isArray(o))return null;
  const style=Object.hasOwn(STYLES,o.style)?o.style:'text';
  if(style==='image'&&!validImage(o.image))return null;
- return {style,text:clean(o.text,80),subtitle:clean(o.subtitle,60),x:cap(o.x,0,100,50),y:cap(o.y,0,100,76),size:cap(o.size,5,120,45),rotation:cap(o.rotation,-180,180,0),opacity:cap(o.opacity,0.1,1,1),color:/^#[0-9a-f]{6}$/i.test(o.color)?o.color:'#286348',font:['sans-serif','serif','monospace'].includes(o.font)?o.font:'sans-serif',mirror:o.mirror===true,locked:o.locked===true,...(style==='image'?{image:o.image,aspect:cap(o.aspect,.1,10,1)}:{})};
+ if(style==='artwork'&&(typeof o.asset!=='string'||!Object.hasOwn(ART_BY_ID,o.asset)))return null;
+ return {style,text:style==='artwork'?ART_BY_ID[o.asset].label:clean(o.text,80),subtitle:clean(o.subtitle,60),x:cap(o.x,0,100,50),y:cap(o.y,0,100,76),size:cap(o.size,5,120,45),rotation:cap(o.rotation,-180,180,0),opacity:cap(o.opacity,0.1,1,1),color:/^#[0-9a-f]{6}$/i.test(o.color)?o.color:'#286348',font:['sans-serif','serif','monospace'].includes(o.font)?o.font:'sans-serif',mirror:o.mirror===true,locked:o.locked===true,...(style==='image'?{image:o.image,aspect:cap(o.aspect,.1,10,1)}:{}),...(style==='artwork'?{asset:o.asset}:{})};
 }
 export function normalizeLayers(a){return Array.isArray(a)?a.slice(0,MAX_STICKERS).map(normalizeLayer).filter(Boolean):[];}
 export function layerFromTemplate(t,value='',subtitle=''){
- return normalizeLayer({style:t.style,text:value||t.text,subtitle,color:t.color});
+ return normalizeLayer({style:t.style,text:value||t.text,subtitle,color:t.color,asset:t.style==='artwork'?t.id:undefined});
 }
 export function nearestDestination(lat,lon,maxKm=50){
  if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)return null;
@@ -35,7 +37,7 @@ export function nearestDestination(lat,lon,maxKm=50){
 export function recommended(city,state){return [...THEMES].sort((a,b)=>Number(b.forPlace.split(',').includes(city)||b.forPlace.split(',').includes(state))-Number(a.forPlace.split(',').includes(city)||a.forPlace.split(',').includes(state)));}
 export function dimensions(layer,w,h){
  const sw=Math.min(w,h)*layer.size/100;
- return {w:sw,h:layer.style==='image'?sw/layer.aspect:layer.style==='badge'?sw*.78:layer.style==='stamp'?sw*.58:sw*.43};
+ return {w:sw,h:layer.style==='artwork'?sw*ART_BY_ID[layer.asset].height/ART_BY_ID[layer.asset].width:layer.style==='image'?sw/layer.aspect:layer.style==='badge'?sw*.78:layer.style==='stamp'?sw*.58:sw*.43};
 }
 export function hitLayer(layers,x,y,w,h){
  for(let i=layers.length-1;i>=0;i--){const l=layers[i],a=-l.rotation*Math.PI/180,dx=x-l.x*w/100,dy=y-l.y*h/100;const qx=dx*Math.cos(a)-dy*Math.sin(a),qy=dx*Math.sin(a)+dy*Math.cos(a),r=dimensions(l,w,h);

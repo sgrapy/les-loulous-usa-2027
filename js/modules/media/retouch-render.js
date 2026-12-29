@@ -1,5 +1,6 @@
-import {normalize,geometry} from './retouch-model.js?v=0.8.5';
-import {eligible,LIMITS} from './compression.js?v=0.8.5';
+import {drawStickers} from './stickers-render.js?v=0.8.6';
+import {normalize,geometry} from './retouch-model.js?v=0.8.6';
+import {eligible,LIMITS} from './compression.js?v=0.8.6';
 export async function decodeImage(file){
  if(!eligible(file))throw Error('FORMAT_IMAGE');
  let image,close;
@@ -28,7 +29,7 @@ export function adjustPixels(data,s,w,h){
  if(s.sharpness){const copy=new Uint8ClampedArray(data),a=s.sharpness/100*.55;for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=(y*w+x)*4;for(let c=0;c<3;c++){const j=i+c;data[j]=clamp(copy[j]+a*(4*copy[j]-copy[j-4]-copy[j+4]-copy[j-4*w]-copy[j+4*w]));}}}
  return data;
 }
-export function renderImage(canvas,source,settings,maxSide=1000,logo=null){
+export function renderImage(canvas,source,settings,maxSide=1000,logo=null,stickerImages=new Map()){
  const s=normalize(settings),g=geometry(source.width,source.height,s,maxSide),{width:w,height:h}=g;
  canvas.width=w;canvas.height=h;const c=canvas.getContext('2d',{alpha:false,willReadFrequently:true});if(!c)throw Error('CANVAS');
  c.fillStyle='#fff';c.fillRect(0,0,w,h);c.save();c.translate(w/2,h/2);
@@ -43,6 +44,7 @@ export function renderImage(canvas,source,settings,maxSide=1000,logo=null){
  if(s.border){const border=Math.min(w,h)*s.border/100;c.strokeStyle=s.borderColor;c.lineWidth=border*2;c.strokeRect(0,0,w,h);}
  if(s.text){const size=Math.max(9,Math.min(w,h)*s.textSize/100);c.font='bold '+size+'px '+s.font;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.lineWidth=Math.max(1,size*.08);c.strokeStyle='#000';c.fillStyle=s.color;const x=w*s.textX/100,y=h*s.textY/100; c.strokeText(s.text,x,y,w*.94);c.fillText(s.text,x,y,w*.94);}
  if(s.logo&&logo?.naturalWidth){const lw=Math.min(w*.2,h*.33),lh=lw*logo.naturalHeight/logo.naturalWidth;c.drawImage(logo,w-lw-w*.025,h-lh-h*.025,lw,lh);}
+ drawStickers(c,s.stickers,w,h,stickerImages);
  return g;
 }
 export function encodeCanvas(canvas,type,quality){return new Promise((resolve,reject)=>canvas.toBlob(b=>b&&b.type===type?resolve(b):reject(Error('ENCODAGE_INDISPONIBLE')),type,quality));}

@@ -1,10 +1,10 @@
-import {renderRetouch} from './retouch-ui.js?v=0.8.5';
-import {renderAlbums} from './albums-ui.js?v=0.8.5';
-import {renderAV} from './av-ui.js?v=0.8.5';
-import {Auth} from '../../services/auth.js?v=0.8.5';
-import {profile} from '../../core/session.js?v=0.8.5';
-import {create} from '../../utils/dom.js?v=0.8.5';
-import {compressPhoto,packet,formatBytes,LIMITS,eligible} from './compression.js?v=0.8.5';
+import {renderRetouch} from './retouch-ui.js?v=0.8.6';
+import {renderAlbums} from './albums-ui.js?v=0.8.6';
+import {renderAV} from './av-ui.js?v=0.8.6';
+import {Auth} from '../../services/auth.js?v=0.8.6';
+import {profile} from '../../core/session.js?v=0.8.6';
+import {create} from '../../utils/dom.js?v=0.8.6';
+import {compressPhoto,packet,formatBytes,LIMITS,eligible} from './compression.js?v=0.8.6';
 let scope=null;
 const descriptions={
  MEDIA_PAUSED:'Les transferts sont suspendus ou non initialisés.',MEDIA_EXCLUSIVE_REQUIRED:'Configuration du stockage exclusif non validée.',MEDIA_QUOTA:'Plafond de 9 Go atteint : réserve protégée.',

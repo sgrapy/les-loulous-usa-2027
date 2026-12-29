@@ -1,9 +1,10 @@
-import {renderAlbums} from './albums-ui.js?v=0.8.4';
-import {renderAV} from './av-ui.js?v=0.8.4';
-import {Auth} from '../../services/auth.js?v=0.8.4';
-import {profile} from '../../core/session.js?v=0.8.4';
-import {create} from '../../utils/dom.js?v=0.8.4';
-import {compressPhoto,packet,formatBytes,LIMITS,eligible} from './compression.js?v=0.8.4';
+import {renderRetouch} from './retouch-ui.js?v=0.8.5';
+import {renderAlbums} from './albums-ui.js?v=0.8.5';
+import {renderAV} from './av-ui.js?v=0.8.5';
+import {Auth} from '../../services/auth.js?v=0.8.5';
+import {profile} from '../../core/session.js?v=0.8.5';
+import {create} from '../../utils/dom.js?v=0.8.5';
+import {compressPhoto,packet,formatBytes,LIMITS,eligible} from './compression.js?v=0.8.5';
 let scope=null;
 const descriptions={
  MEDIA_PAUSED:'Les transferts sont suspendus ou non initialisés.',MEDIA_EXCLUSIVE_REQUIRED:'Configuration du stockage exclusif non validée.',MEDIA_QUOTA:'Plafond de 9 Go atteint : réserve protégée.',
@@ -18,17 +19,17 @@ function button(label,fn,outline=false){const b=create('button',outline?'btn out
 function objectURL(s,blob){const url=URL.createObjectURL(blob);s.urls.add(url);return url;}
 function clearURL(s,url){if(url&&s.urls.delete(url))URL.revokeObjectURL(url);}
 export function disposeMedia(){if(scope){scope.alive=false;scope.cancel?.();window.removeEventListener('beforeunload',scope.unload);for(const url of scope.urls)URL.revokeObjectURL(url);scope.urls.clear();scope=null;}}
-export function mayLeaveMedia(){return !scope?.working&&!scope?.queue?.some(x=>x.state==='prepared')||confirm('Les médias préparés non envoyés seront perdues de cette page. Un transfert déjà commencé peut aboutir. Quitter ?');}
-function context(){disposeMedia();scope={alive:true,working:false,queue:[],urls:new Set()};const s=scope;s.unload=e=>{if(s.working||s.queue.some(x=>x.state==='prepared')){e.preventDefault();e.returnValue='';}};window.addEventListener('beforeunload',s.unload);return scope;}
+export function mayLeaveMedia(){return !scope?.dirty&&!scope?.working&&!scope?.queue?.some(x=>x.state==='prepared')||confirm('Les retouches ou médias préparés non enregistrés seront perdus de cette page. Un transfert déjà commencé peut aboutir. Quitter ?');}
+function context(){disposeMedia();scope={alive:true,working:false,queue:[],urls:new Set()};const s=scope;s.unload=e=>{if(s.dirty||s.working||s.queue.some(x=>x.state==='prepared')){e.preventDefault();e.returnValue='';}};window.addEventListener('beforeunload',s.unload);return scope;}
 function quota(box,used){const p=create('progress','media-quota');p.max=9000000000;p.value=Math.min(p.max,used);const percent=used/9000000000*100;box.replaceChildren(create('strong','',formatBytes(used)+' comptabilisés / 9 Go utilisables'),p,create('p','',percent>=100?'Plafond atteint.':percent>=90?'Alerte 90 %':percent>=75?'Alerte 75 %':percent>=50?'Alerte 50 %':'1 Go de réserve protégé.'));}
 
-export function renderMedia(box,mode,tab='photo'){
- const s=context();box.append(create('h2','',mode==='admin'?'Stockage et autorisations médias':tab==='av'?'Mes vidéos et audios privés':tab==='albums'?'Albums et collections':'Mes photos privées'));
+export function renderMedia(box,mode,tab='photo',initialId=null){
+ const s=context();box.append(create('h2','',mode==='admin'?'Stockage et autorisations médias':tab==='av'?'Mes vidéos et audios privés':tab==='albums'?'Albums et collections':tab==='retouch'?'Studio de retouche':'Mes photos privées'));
  if(mode==='visitor'){box.append(create('p','','Aucune photo n’est partagée dans cette version.'));return;}
  if(mode!=='admin'){
   const tabs=create('div','media-controls');
-  for(const [id,label] of [['photo','Photos'],['av','Vidéos et audio'],['albums','Albums et collections']]){const b=button(label,()=>{if(id===tab||!mayLeaveMedia())return;box.replaceChildren();renderMedia(box,mode,id);},tab!==id);b.setAttribute('aria-pressed',String(tab===id));tabs.append(b);}
-  box.append(tabs);if(tab==='av'){renderAV(box,s);return;}if(tab==='albums'){renderAlbums(box,s);return;}
+  for(const [id,label] of [['photo','Photos'],['av','Vidéos et audio'],['albums','Albums et collections'],['retouch','Retouche photo']]){const b=button(label,()=>{if(id===tab||!mayLeaveMedia())return;box.replaceChildren();renderMedia(box,mode,id);},tab!==id);b.setAttribute('aria-pressed',String(tab===id));tabs.append(b);}
+  box.append(tabs);if(tab==='av'){renderAV(box,s);return;}if(tab==='albums'){renderAlbums(box,s,id=>{if(!mayLeaveMedia())return;box.replaceChildren();renderMedia(box,mode,'retouch',id);});return;}if(tab==='retouch'){renderRetouch(box,s,initialId);return;}
  }
  const status=create('p','media-status');status.setAttribute('role','status');
  const meter=create('div','media-panel');box.append(status,meter);
@@ -80,7 +81,7 @@ export function renderMedia(box,mode,tab='photo'){
    card.append(preview,create('strong','',p.width+' × '+p.height+' px'),create('p','',formatBytes(p.bytes+p.thumb_bytes)+' · '+new Date(p.created_at).toLocaleDateString('fr-FR')));
    if(p.state==='ready'){
     const loadPreview=button('Afficher',async()=>{loadPreview.disabled=true;try{const d=await Auth.media('read',{id:p.id,thumbnail:true});if(!s.alive||!card.isConnected)return;const img=create('img','');img.alt='Miniature privée';img.referrerPolicy='no-referrer';img.src=d.url;img.onerror=()=>{preview.replaceChildren(loadPreview);loadPreview.disabled=false;};preview.replaceChildren(img);}catch(e){if(s.alive){status.textContent=message(e);loadPreview.disabled=false;}}},true);
-    preview.append(loadPreview);card.append(button('Consulter le JPEG',async()=>{try{const d=await Auth.media('read',{id:p.id});if(!s.alive||!card.isConnected)return;const link=create('a','btn outline','Ouvrir (lien valable 15 min)');link.href=d.url;link.target='_blank';link.rel='noopener noreferrer';card.querySelector('.media-signed')?.remove();link.classList.add('media-signed');card.append(link);}catch(e){if(s.alive)status.textContent=message(e);}},true));
+    preview.append(loadPreview);card.append(button('Retoucher',()=>{if(!mayLeaveMedia())return;box.replaceChildren();renderMedia(box,mode,'retouch',p.id);},true));card.append(button('Consulter le JPEG',async()=>{try{const d=await Auth.media('read',{id:p.id});if(!s.alive||!card.isConnected)return;const link=create('a','btn outline','Ouvrir (lien valable 15 min)');link.href=d.url;link.target='_blank';link.rel='noopener noreferrer';card.querySelector('.media-signed')?.remove();link.classList.add('media-signed');card.append(link);}catch(e){if(s.alive)status.textContent=message(e);}},true));
    }else card.append(create('p','','Transfert non confirmé · espace réservé.'));
    gallery.append(card);
   }

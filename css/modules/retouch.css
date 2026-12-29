@@ -1,0 +1,17 @@
+.retouch-studio{min-width:0}
+.retouch-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:1rem;align-items:start}
+.retouch-layout[hidden],.retouch-output[hidden]{display:none}
+.retouch-preview{position:sticky;top:.5rem;min-width:0;background:var(--bg,#f4f6f7);border:1px solid var(--line,#a5b1b8);border-radius:12px;padding:.7rem;display:grid;justify-items:center;gap:.5rem}
+.retouch-preview canvas{max-width:100%;height:auto;max-height:65vh;object-fit:contain}
+.retouch-preview p{margin:0}
+.retouch-tools{display:grid;gap:.65rem;min-width:0}
+.retouch-group{border:1px solid var(--line,#a5b1b8);padding:.75rem;border-radius:10px}
+.retouch-group summary{font-weight:700;cursor:pointer;margin-bottom:.5rem}
+.retouch-label{display:flex;flex-direction:column;gap:.3rem;min-width:0;margin:.35rem 0}
+.retouch-label select,.retouch-label input{max-width:100%;min-width:0}
+.retouch-range{display:grid;grid-template-columns:1fr 3ch;gap:.6rem;align-items:center}
+.retouch-range input{width:100%;accent-color:var(--accent)}
+.retouch-range output{text-align:right;font-variant-numeric:tabular-nums}
+.retouch-output{border-top:1px solid var(--line,#aaa);margin-top:1rem;padding-top:1rem;display:flex;flex-wrap:wrap;gap:.7rem;align-items:flex-end}
+.retouch-output h3,.retouch-output p{flex-basis:100%}
+@media(max-width:750px){.retouch-layout{grid-template-columns:1fr}.retouch-preview{position:relative;top:auto}.retouch-preview canvas{max-height:45vh}}

@@ -1,6 +1,6 @@
-import {decorate} from './layers.js?v=0.8.17';
-import {Auth} from '../../services/auth.js?v=0.8.17';
-import {create as el} from '../../utils/dom.js?v=0.8.17';
+import {decorate} from './layers.js?v=0.8.18';
+import {Auth} from '../../services/auth.js?v=0.8.18';
+import {create as el} from '../../utils/dom.js?v=0.8.18';
 function button(label,fn){
  const b=el('button','btn outline',label);b.type='button';b.onclick=fn;return b;
 }

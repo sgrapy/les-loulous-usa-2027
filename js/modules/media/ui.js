@@ -1,13 +1,13 @@
-import {storage} from './storage.js?v=0.8.17';
-import {inspect} from './exif.js?v=0.8.17';
-import {records,memories} from './memories.js?v=0.8.17';
-import {renderRetouch} from './retouch-ui.js?v=0.8.17';
-import {renderAlbums} from './albums-ui.js?v=0.8.17';
-import {renderAV} from './av-ui.js?v=0.8.17';
-import {Auth} from '../../services/auth.js?v=0.8.17';
-import {profile} from '../../core/session.js?v=0.8.17';
-import {create} from '../../utils/dom.js?v=0.8.17';
-import {compressPhoto,packet,formatBytes,LIMITS,eligible} from './compression.js?v=0.8.17';
+import {storage} from './storage.js?v=0.8.18';
+import {inspect} from './exif.js?v=0.8.18';
+import {records,memories} from './memories.js?v=0.8.18';
+import {renderRetouch} from './retouch-ui.js?v=0.8.18';
+import {renderAlbums} from './albums-ui.js?v=0.8.18';
+import {renderAV} from './av-ui.js?v=0.8.18';
+import {Auth} from '../../services/auth.js?v=0.8.18';
+import {profile} from '../../core/session.js?v=0.8.18';
+import {create} from '../../utils/dom.js?v=0.8.18';
+import {compressPhoto,packet,formatBytes,LIMITS,eligible} from './compression.js?v=0.8.18';
 let scope=null;
 const descriptions={
  MEDIA_PAUSED:'Les transferts sont suspendus ou non initialisés.',MEDIA_EXCLUSIVE_REQUIRED:'Configuration du stockage exclusif non validée.',MEDIA_QUOTA:'Plafond global, individuel ou par type atteint.',

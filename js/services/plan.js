@@ -1,5 +1,5 @@
-import { Auth } from './auth.js?v=0.8.17';
-import { normalizePlan } from '../modules/preparation/model.js?v=0.8.17';
+import { Auth } from './auth.js?v=0.8.18';
+import { normalizePlan } from '../modules/preparation/model.js?v=0.8.18';
 function validate(response){
  if(!response||!Number.isInteger(response.revision)||response.revision<1||typeof response.updated_at!=='string')throw new Error('Réponse de planning incorrecte.');
  return {...response,document:normalizePlan(response.document)};

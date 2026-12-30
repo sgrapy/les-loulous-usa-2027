@@ -1,6 +1,6 @@
-import {create as el} from '../../utils/dom.js?v=0.8.17';
-import {cities,states,stateIndex,skies,dates,badge} from './context-values.js?v=0.8.17';
-import {COLLECTIONS} from '../media/sticker-catalog.js?v=0.8.17';
+import {create as el} from '../../utils/dom.js?v=0.8.18';
+import {cities,states,stateIndex,skies,dates,badge} from './context-values.js?v=0.8.18';
+import {COLLECTIONS} from '../media/sticker-catalog.js?v=0.8.18';
 export function contextPanel(meta,city,add,packs){
  const box=el('details','context-badges'),fields=el('div'),choices=el('div','layer-tools');
  box.append(el('summary','','Stickers du voyage · lieu, heure et chiffres'),el('p','','Suggestions locales à vérifier. Heure de l’appareil sans conversion. Météo et kilomètres à renseigner. Seuls les stickers ajoutés seront partagés.'),fields,choices);

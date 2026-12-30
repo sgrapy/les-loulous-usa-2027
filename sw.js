@@ -1,6 +1,6 @@
-/* v0.8.12 : instantané statique versionné. Aucune donnée privée dans le cache. */
+/* v0.8.13 : instantané statique versionné. Aucune donnée privée dans le cache. */
 const ROOT = new URL('./', self.location.href);
-const VERSION = '0.8.12';
+const VERSION = '0.8.13';
 const PREFIX = 'loulous-usa-offline:' + ROOT.pathname + ':';
 const CACHE = PREFIX + VERSION;
 const asset = path => new URL(path+'?v='+VERSION,ROOT).href;

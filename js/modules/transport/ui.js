@@ -1,9 +1,9 @@
-import {Auth} from '../../services/auth.js?v=0.8.12';
-import {create} from '../../utils/dom.js?v=0.8.12';
-import {field,selectField,button} from '../../components/account-ui.js?v=0.8.12';
-import {DAYS,dateNow} from '../preparation/model.js?v=0.8.12';
-import {can,sourceError} from '../statistics/daily-model.js?v=0.8.12';
-import {KINDS,CATEGORY,IDS,FIELDS,FUEL,EXPENSE,GALLON_L,MILE_KM,parseTransport,consumption,expenseTotals,decimal,money,round} from './model.js?v=0.8.12';
+import {Auth} from '../../services/auth.js?v=0.8.13';
+import {create} from '../../utils/dom.js?v=0.8.13';
+import {field,selectField,button} from '../../components/account-ui.js?v=0.8.13';
+import {DAYS,dateNow} from '../preparation/model.js?v=0.8.13';
+import {can,sourceError} from '../statistics/daily-model.js?v=0.8.13';
+import {KINDS,CATEGORY,IDS,FIELDS,FUEL,EXPENSE,GALLON_L,MILE_KM,parseTransport,consumption,expenseTotals,decimal,money,round} from './model.js?v=0.8.13';
 const labelOf=(r)=>r.kind==='vehicle'?r.payload.make+' '+(r.payload.model||''):r.kind==='fuel'?r.payload.station:r.kind==='expense'?EXPENSE[r.payload.expense_type]:r.kind==='rate'?'1 USD = '+r.payload.eur_per_usd+' EUR':r.payload.name;
 const liveRows=rows=>rows.filter(r=>!r.deleted);
 export async function renderTransport(root,access,live,refresh,dailyRows=[]){

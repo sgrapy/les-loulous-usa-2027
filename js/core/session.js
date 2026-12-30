@@ -1,13 +1,14 @@
-import {clearStatsVault,readStatsVault} from '../modules/stats-transfer/vault.js?v=0.8.12';
-import {disposePublicMap} from '../components/public-map.js?v=0.8.12';
-import {clearVaults,hasVault} from '../modules/gps/vault.js?v=0.8.12';
-import {clearOfflineSnapshot,readOfflineSnapshot} from '../services/offline.js?v=0.8.12';
-import { Auth } from '../services/auth.js?v=0.8.12';
-import { $ } from '../utils/dom.js?v=0.8.12';
-import { readable } from '../utils/errors.js?v=0.8.12';
-import { ROLE_LABEL } from './permissions.js?v=0.8.12';
-import { acceptSettings, fetchMemberSettings, resetMemberSettings, settings } from '../services/settings.js?v=0.8.12';
-import { invitationPattern } from './validation.js?v=0.8.12';
+import {pending as photoKeys,remove as removePhoto} from "../modules/journal/outbox.js?v=0.8.13";
+import {clearStatsVault,readStatsVault} from '../modules/stats-transfer/vault.js?v=0.8.13';
+import {disposePublicMap} from '../components/public-map.js?v=0.8.13';
+import {clearVaults,hasVault} from '../modules/gps/vault.js?v=0.8.13';
+import {clearOfflineSnapshot,readOfflineSnapshot} from '../services/offline.js?v=0.8.13';
+import { Auth } from '../services/auth.js?v=0.8.13';
+import { $ } from '../utils/dom.js?v=0.8.13';
+import { readable } from '../utils/errors.js?v=0.8.13';
+import { ROLE_LABEL } from './permissions.js?v=0.8.13';
+import { acceptSettings, fetchMemberSettings, resetMemberSettings, settings } from '../services/settings.js?v=0.8.13';
+import { invitationPattern } from './validation.js?v=0.8.13';
 
 export let session = null, profile = null;
 let signInPending = false, checkPending = false, generation = 0;
@@ -58,6 +59,7 @@ export async function logout(scope='local'){
  if(readStatsVault()&&!confirm('La déconnexion efface le coffre de statistiques et ses modifications non synchronisées. Continuer ?'))return;
  if(readOfflineSnapshot()&&!confirm('La déconnexion efface le carnet local et toutes ses modifications non synchronisées. Synchronise-les avant de te déconnecter. Continuer ?'))return;
  if(profile?.id&&hasVault(profile.id)&&!confirm('La déconnexion efface le brouillon GPS chiffré de cet appareil. Si nécessaire, annule et exporte le GPX avant de te déconnecter. Continuer ?'))return;
+ if(profile?.id&&globalThis.indexedDB){try{const ids=await photoKeys(profile.id);if(ids.length&&!confirm("Effacer "+ids.length+" brouillon(s) photo non synchronisé(s) et se déconnecter ?"))return;await Promise.all(ids.map(removePhoto))}catch{if(!confirm("Effacement des copies photo non confirmé. Continuer la déconnexion ?"))return}}
  clearOfflineSnapshot();clearVaults();clearStatsVault();generation++;session=null;profile=null;incoming='';publicScreen('Tu es déconnecté.');location.hash='connexion';
  try{await Auth.signOut(scope)}catch{message('Session locale fermée ; révocation distante non confirmée.');}
 }

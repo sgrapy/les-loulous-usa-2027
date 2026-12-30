@@ -3,7 +3,7 @@ export const MAX_AGE=7*24*60*60*1000;
 const enc=new TextEncoder(),dec=new TextDecoder();
 const b64=bytes=>btoa(Array.from(bytes,x=>String.fromCharCode(x)).join(''));
 const un64=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0));
-async function derive(phrase,salt){
+export async function derive(phrase,salt){
  const base=await crypto.subtle.importKey('raw',enc.encode(phrase),'PBKDF2',false,['deriveKey']);
  return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
 }
@@ -30,7 +30,7 @@ export function clearOfflineSnapshot(){try{localStorage.removeItem(OFFLINE_KEY)}
 export function storeOfflineSnapshot(raw){localStorage.setItem(OFFLINE_KEY,raw)}
 
 // V2 : base serveur et document local dans le même coffre authentifié.
-import {normalizePlan} from '../modules/preparation/model.js?v=0.8.12';
+import {normalizePlan} from '../modules/preparation/model.js?v=0.8.13';
 export const VALID_DAYS=[7,14,30];
 const DAY=86400000;
 export function makeOfflineDraft(snapshot,owner,days=7,now=Date.now()){

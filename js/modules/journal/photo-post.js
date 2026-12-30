@@ -1,8 +1,9 @@
-import {Auth} from '../../services/auth.js?v=0.8.12';
-import {create as el} from '../../utils/dom.js?v=0.8.12';
-import {compressPhoto,packet} from '../media/compression.js?v=0.8.12';
-import {ARTWORK,artworkURL,COLLECTIONS} from '../media/sticker-catalog.js?v=0.8.12';
-import {AUDIENCES} from './model.js?v=0.8.12';
+import {queuePanel} from "./queue-ui.js?v=0.8.13";
+import {Auth} from '../../services/auth.js?v=0.8.13';
+import {create as el} from '../../utils/dom.js?v=0.8.13';
+import {compressPhoto,packet} from '../media/compression.js?v=0.8.13';
+import {ARTWORK,artworkURL,COLLECTIONS} from '../media/sticker-catalog.js?v=0.8.13';
+import {AUDIENCES} from './model.js?v=0.8.13';
 const btn=(t,fn)=>{const a=el('button','btn outline',t);a.type='button';a.onclick=fn;return a};
 const select=(items)=>{const a=el('select');for(const [v,t] of items){const o=el('option','',t);o.value=v;a.append(o)}a.value=items[0][0];return a};
 function label(t,i){const l=el('label','moment-field',t);l.append(i);return l}
@@ -26,7 +27,7 @@ export function gallery(host,photos,post){
  if(typeof IntersectionObserver==='undefined')void load();else{const obs=new IntersectionObserver(([e])=>{if(e.isIntersecting){obs.disconnect();void load()}});obs.observe(tile)}
  }
 }
-export function composer(root,state,live,refresh){
+export function composer(root,state,live,refresh,owner){
  const panel=el('fieldset','moment'),status=el('p'),grid=el('div','moment-grid'),files=el('input'),text=el('textarea'),city=el('input'),people=el('div','journal-people'),tray=el('div','moment-grid'),library=el('details');
  const rows=[],urls=new Set();let busy=false,current=null,editing=null;
  const url=blob=>{const u=URL.createObjectURL(blob);urls.add(u);return u};
@@ -74,10 +75,10 @@ export function composer(root,state,live,refresh){
  }catch{tray.textContent='Photothèque inaccessible.'}
  }
  library.ontoggle=()=>{if(library.open){page=0;browse()}};
- const cancel=btn('Annuler la saisie',()=>{
- if(!confirm('Effacer la saisie sans modifier le journal ?'))return;
+ function clearForm(){
  editing=null;rows.length=0;current=null;release();text.value=city.value=mood.value='';checks.forEach(c=>c.checked=false);audience.value='private';audience.onchange();draw();status.textContent='';
- });
+ }
+ const cancel=btn("Annuler la saisie",()=>{if(confirm("Effacer la saisie ?"))clearForm()});
  const submit=btn('',async()=>{
  const a=audience.value,recipients=a==='selected'?checks.filter(x=>x.checked).map(x=>x.value):[];
  if(!rows.length||a==='selected'&&!recipients.length){status.textContent='Vérifie la sélection de photos et les destinataires.';return}
@@ -116,5 +117,6 @@ export function composer(root,state,live,refresh){
  audience.value='private';checks.forEach(c=>c.checked=false);audience.onchange();draw();status.textContent='Modification en cours · choisis de nouveau les destinataires.';panel.scrollIntoView();
  }catch{status.textContent='Impossible de charger les images.'}finally{busy=panel.disabled=false}
  }
- return {release,edit,dirty:()=>busy||!!rows.length||!!text.value||!!city.value||!!mood.value}
+ const stop=owner&&globalThis.indexedDB?queuePanel(panel,owner,live,refresh,()=>{if(editing||busy||!rows.length)return null;return {rows,fields:{type:"express",title:rows.length===1?"Un instant du voyage":rows.length+" photos du voyage",body:text.value.trim(),city:city.value.trim(),summary:mood.value}}},clearForm):null;
+ return {release:()=>{stop?.();release()},edit,dirty:()=>busy||!!rows.length||!!text.value||!!city.value||!!mood.value}
 }

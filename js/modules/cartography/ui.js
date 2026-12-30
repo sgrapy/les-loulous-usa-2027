@@ -1,21 +1,22 @@
-import {mapPoint,measure,initialDay,daySummary,routeGeometry} from './tools.js?v=0.8.20';
-import {readShared,drawShared} from '../geo-sharing/shared.js?v=0.8.20';
-import {sharedRecords,STATUSES as GEO_STATUSES} from '../geo-sharing/model.js?v=0.8.20';
-import {Auth} from '../../services/auth.js?v=0.8.20';
-import {normalize as normalizeRoutes} from '../trips/model.js?v=0.8.20';
-import {CITY_LIST,CITY_ROUTES,cityRecord,guideRecords,isCity,routeLine,nearbyPlaces,samePlace,GUIDE} from './guide.js?v=0.8.20';
-import {VISIT_STATUSES,MARKER_COLORS} from '../preparation/poi.js?v=0.8.20';
-import {appendPOIDetails,renderPOIEditor} from '../preparation/poi-ui.js?v=0.8.20';
-import {create} from '../../utils/dom.js?v=0.8.20';
-import {button,selectField,field} from '../../components/account-ui.js?v=0.8.20';
-import {profile} from '../../core/session.js?v=0.8.20';
-import {allowedSpace} from '../../core/permissions.js?v=0.8.20';
-import {settings} from '../../services/settings.js?v=0.8.20';
-import {loadPlan,savePlan,planError} from '../../services/plan.js?v=0.8.20';
-import {DAYS,dateLabel,normalizePlan} from '../preparation/model.js?v=0.8.20';
-import {makeRecords,filterRecords,validPoint,recordKey,kindLabel,glyph,CATEGORIES,PRIORITIES,STATUSES} from './model.js?v=0.8.20';
-import {styles,styleChoices,loadEngine,mapStyle} from './providers.js?v=0.8.20';
-import {readPrefs,savePrefs} from './preferences.js?v=0.8.20';
+import {photoLayer} from './photos.js?v=0.8.21';
+import {mapPoint,measure,initialDay,daySummary,routeGeometry} from './tools.js?v=0.8.21';
+import {readShared,drawShared} from '../geo-sharing/shared.js?v=0.8.21';
+import {sharedRecords,STATUSES as GEO_STATUSES} from '../geo-sharing/model.js?v=0.8.21';
+import {Auth} from '../../services/auth.js?v=0.8.21';
+import {normalize as normalizeRoutes} from '../trips/model.js?v=0.8.21';
+import {CITY_LIST,CITY_ROUTES,cityRecord,guideRecords,isCity,routeLine,nearbyPlaces,samePlace,GUIDE} from './guide.js?v=0.8.21';
+import {VISIT_STATUSES,MARKER_COLORS} from '../preparation/poi.js?v=0.8.21';
+import {appendPOIDetails,renderPOIEditor} from '../preparation/poi-ui.js?v=0.8.21';
+import {create} from '../../utils/dom.js?v=0.8.21';
+import {button,selectField,field} from '../../components/account-ui.js?v=0.8.21';
+import {profile} from '../../core/session.js?v=0.8.21';
+import {allowedSpace} from '../../core/permissions.js?v=0.8.21';
+import {settings} from '../../services/settings.js?v=0.8.21';
+import {loadPlan,savePlan,planError} from '../../services/plan.js?v=0.8.21';
+import {DAYS,dateLabel,normalizePlan} from '../preparation/model.js?v=0.8.21';
+import {makeRecords,filterRecords,validPoint,recordKey,kindLabel,glyph,CATEGORIES,PRIORITIES,STATUSES} from './model.js?v=0.8.21';
+import {styles,styleChoices,loadEngine,mapStyle} from './providers.js?v=0.8.21';
+import {readPrefs,savePrefs} from './preferences.js?v=0.8.21';
 
 let disposeCurrent=()=>{};
 export function disposeMap(){disposeCurrent();disposeCurrent=()=>{}}
@@ -63,6 +64,7 @@ export function renderMap(box,space,openModule,engine=loadEngine,context={}){
  const selectedStyle=create('p','hint');
  function styleText(){selectedStyle.textContent='Fond affiché : '+styles[prefs.style].actual}
  toolbar.append(styleL,fitBtn,north,fullBtn,panelBtn,legendBtn,retry);retry.hidden=true;
+ const gallery=settings.disabled.includes('photos')?null:photoLayer(toolbar,uid,traveler,permitted);
  if(traveler){toolbar.append(button('Partage de la carte',()=>openModule('geo-sharing',true),'btn outline'),add,place,refresh);add.disabled=true;place.disabled=true;if(!settings.disabled.includes('trips'))toolbar.append(button('Trajets',()=>openModule('trips',true),'btn outline'));if(!settings.disabled.includes('visits'))toolbar.append(button('Bibliothèque de lieux',()=>openModule('visits',true),'btn outline'));}
  const advanced=create('details','map-advanced'),advancedFields=create('div','map-filters');advanced.append(create('summary','','Filtres et réglages avancés'),advancedFields);
  const viewNote=create('p','hint');
@@ -299,7 +301,7 @@ export function renderMap(box,space,openModule,engine=loadEngine,context={}){
   }catch{if(permitted()&&stamp===shareStamp)sharedBox.append(create('p','hint','Annonces de progression indisponibles.'));}
  }
  function onVisibility(){if(!document.hidden)void refreshShared();}
- function removeMap(){clearTimeout(timeout);timeout=null;clearMeasure();removeDraft();setPlacing(false);removeMarkers();if(map){map.remove();map=null}ready=false;canvas.replaceChildren();updateWriteControls()}
+ function removeMap(){gallery?.detach();clearTimeout(timeout);timeout=null;clearMeasure();removeDraft();setPlacing(false);removeMarkers();if(map){map.remove();map=null}ready=false;canvas.replaceChildren();updateWriteControls()}
  function fail(message){removeMap();status.textContent=message+' La liste des lieux reste disponible.';retry.hidden=false;fitBtn.disabled=true}
  async function startEngine(){
   if(!permitted())return;
@@ -313,7 +315,7 @@ export function renderMap(box,space,openModule,engine=loadEngine,context={}){
    candidate.addControl(new lib.ScaleControl({unit:'metric'}),'bottom-left');
    if(!prefs.rotation){candidate.touchZoomRotate.disableRotation();candidate.touchPitch?.disable();candidate.keyboard?.disableRotation?.()}
    timeout=setTimeout(()=>{if(current()&&!ready)fail('Le fond cartographique n’a pas répondu.')},25000);
-   candidate.on('load',()=>{if(!current())return;clearTimeout(timeout);ready=true;fitBtn.disabled=false;status.textContent='Carte disponible · '+styles[prefs.style].provider;retry.hidden=true;updateWriteControls();renderResults(true)});
+   candidate.on('load',()=>{if(!current())return;clearTimeout(timeout);ready=true;fitBtn.disabled=false;status.textContent='Carte disponible · '+styles[prefs.style].provider;retry.hidden=true;updateWriteControls();renderResults(true);gallery?.attach(map,lib)});
    candidate.on('click',e=>{if(!current()||!ready)return;if(measureMode){const p=mapPoint(e.lngLat);if(p)addMeasure(p);return;}if(!placing||!traveler||saving)return;const p=coords(e.lngLat);if(!p)return;setPlacing(false);if(editor)setDraft(p.latitude,p.longitude);else beginEdit(null,p)});
    candidate.on('error',()=>{if(!current())return;status.textContent='Certaines ressources cartographiques sont indisponibles. Réessaie si le fond ne s’affiche pas.';retry.hidden=false});
    candidate.on('style.load',()=>{if(!current()||!ready)return;clearTimeout(timeout);status.textContent='Carte disponible · '+styles[prefs.style].provider;retry.hidden=true;drawLines()});

@@ -1,5 +1,5 @@
-import {Auth} from '../../services/auth.js?v=0.8.20';
-import {create as el} from '../../utils/dom.js?v=0.8.20';
+import {Auth} from '../../services/auth.js?v=0.8.21';
+import {create as el} from '../../utils/dom.js?v=0.8.21';
 export const phrase='VIDER PHOTOS ET JOURNAL';
 export function canStart(p,text){
  return !!p?.token&&p.pending===0&&p.blocked===0&&(p.photos>0||p.posts>0)&&text===phrase;

@@ -1,7 +1,7 @@
-import {create as el} from '../../utils/dom.js?v=0.8.20';
-import {Auth} from '../../services/auth.js?v=0.8.20';
-import {inspect} from './exif.js?v=0.8.20';
-import {importGPX} from '../gps/formats.js?v=0.8.20';
+import {create as el} from '../../utils/dom.js?v=0.8.21';
+import {Auth} from '../../services/auth.js?v=0.8.21';
+import {inspect} from './exif.js?v=0.8.21';
+import {importGPX} from '../gps/formats.js?v=0.8.21';
 export function nearestFix(track,date,offset){
  if(!date||!/^([+-]\d\d:\d\d|Z)$/.test(offset))return null;
  const t=Date.parse(date+offset);if(!Number.isFinite(t))return null;

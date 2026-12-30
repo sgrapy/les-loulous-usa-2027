@@ -30,7 +30,9 @@ export const modules = {
     ['profile','◎','Mon profil','Prénom, nom et avatar.']
   ],
   admin: [
+
     ['home','⌂','Administration','Vue générale des modules et contrôles.'],
+    ['map','⌖','Carte','Carte du voyage et photos autorisées.'],
     ['members','◎','Membres et droits','Invitations, accès et permissions.'],
     ['stats-rights','▥','Autorisations statistiques','Droits individuels, véhicule et finances.'],
     ['modules','▦','Modules','Activation et configuration des fonctions.'],

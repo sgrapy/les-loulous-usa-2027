@@ -1,11 +1,11 @@
-import { Auth } from '../../services/auth.js?v=0.8.20';
-import { $, create } from '../../utils/dom.js?v=0.8.20';
-import { readable } from '../../utils/errors.js?v=0.8.20';
-import { field, button, section, statusNode } from '../../components/account-ui.js?v=0.8.20';
-import { profile } from '../../core/session.js?v=0.8.20';
-import { canInvite } from '../../core/permissions.js?v=0.8.20';
-import { invitationPattern } from '../../core/validation.js?v=0.8.20';
-import { CONFIG } from '../../config.js?v=0.8.20';
+import { Auth } from '../../services/auth.js?v=0.8.21';
+import { $, create } from '../../utils/dom.js?v=0.8.21';
+import { readable } from '../../utils/errors.js?v=0.8.21';
+import { field, button, section, statusNode } from '../../components/account-ui.js?v=0.8.21';
+import { profile } from '../../core/session.js?v=0.8.21';
+import { canInvite } from '../../core/permissions.js?v=0.8.21';
+import { invitationPattern } from '../../core/validation.js?v=0.8.21';
+import { CONFIG } from '../../config.js?v=0.8.21';
 
 export async function renderInvites(box){
  if(!canInvite(profile))return;

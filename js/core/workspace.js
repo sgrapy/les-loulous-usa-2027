@@ -1,37 +1,37 @@
-import {journalRights} from '../modules/journal/rights.js?v=0.8.20';
-import {notices} from '../modules/journal/notices.js?v=0.8.20';
-import {renderMedia,disposeMedia,mayLeaveMedia} from '../modules/media/ui.js?v=0.8.20';
+import {journalRights} from '../modules/journal/rights.js?v=0.8.21';
+import {notices} from '../modules/journal/notices.js?v=0.8.21';
+import {renderMedia,disposeMedia,mayLeaveMedia} from '../modules/media/ui.js?v=0.8.21';
 export {disposeMedia,mayLeaveMedia};
-import {renderJournalEditor,renderJournalFeed,renderJournalAdmin,disposeJournal,mayLeaveJournal} from '../modules/journal/ui.js?v=0.8.20';
+import {renderJournalEditor,renderJournalFeed,renderJournalAdmin,disposeJournal,mayLeaveJournal} from '../modules/journal/ui.js?v=0.8.21';
 export {disposeJournal,mayLeaveJournal};
-import {renderPublished,renderPublicationEditor,renderPublicationAdmin,disposePublications} from '../modules/publications/ui.js?v=0.8.20';
+import {renderPublished,renderPublicationEditor,renderPublicationAdmin,disposePublications} from '../modules/publications/ui.js?v=0.8.21';
 export {disposePublications};
-import {renderStatsRights,disposeStatsRights} from '../modules/admin/statistics-rights.js?v=0.8.20';
+import {renderStatsRights,disposeStatsRights} from '../modules/admin/statistics-rights.js?v=0.8.21';
 export {disposeStatsRights};
-import {renderGeoSharing} from '../modules/geo-sharing/ui.js?v=0.8.20';
-import {renderStatistics,disposeStats} from '../modules/statistics/ui.js?v=0.8.20';
+import {renderGeoSharing} from '../modules/geo-sharing/ui.js?v=0.8.21';
+import {renderStatistics,disposeStats} from '../modules/statistics/ui.js?v=0.8.21';
 export {disposeStats};
-import {renderGPS,disposeGPS,gpsOpen,mayLeaveGPS} from '../modules/gps/ui.js?v=0.8.20';
+import {renderGPS,disposeGPS,gpsOpen,mayLeaveGPS} from '../modules/gps/ui.js?v=0.8.21';
 export {disposeGPS,gpsOpen};
-import {renderTrips,disposeTrips} from '../modules/trips/ui.js?v=0.8.20';
+import {renderTrips,disposeTrips} from '../modules/trips/ui.js?v=0.8.21';
 export {disposeTrips};
-import {renderMap,disposeMap} from '../modules/cartography/ui.js?v=0.8.20';
+import {renderMap,disposeMap} from '../modules/cartography/ui.js?v=0.8.21';
 export {disposeMap};
-import {renderPreparation} from '../modules/preparation/ui.js?v=0.8.20';
-import { $, create } from '../utils/dom.js?v=0.8.20';
-import { profile } from './session.js?v=0.8.20';
-import { ROLE_LABEL, allowedSpace, canInvite } from './permissions.js?v=0.8.20';
-import { modules, names } from './module-catalog.js?v=0.8.20';
-import { setTheme } from '../components/appearance.js?v=0.8.20';
-import { renderProfile } from '../modules/profile.js?v=0.8.20';
-import { renderMembers } from '../modules/admin/members.js?v=0.8.20';
-import { renderInvites } from '../modules/admin/invitations.js?v=0.8.20';
-import { renderSecurity } from '../modules/admin/security.js?v=0.8.20';
+import {renderPreparation} from '../modules/preparation/ui.js?v=0.8.21';
+import { $, create } from '../utils/dom.js?v=0.8.21';
+import { profile } from './session.js?v=0.8.21';
+import { ROLE_LABEL, allowedSpace, canInvite } from './permissions.js?v=0.8.21';
+import { modules, names } from './module-catalog.js?v=0.8.21';
+import { setTheme } from '../components/appearance.js?v=0.8.21';
+import { renderProfile } from '../modules/profile.js?v=0.8.21';
+import { renderMembers } from '../modules/admin/members.js?v=0.8.21';
+import { renderInvites } from '../modules/admin/invitations.js?v=0.8.21';
+import { renderSecurity } from '../modules/admin/security.js?v=0.8.21';
 
-import { settings } from '../services/settings.js?v=0.8.20';
-import { renderAdminDashboard } from '../modules/admin/dashboard.js?v=0.8.20';
-import { renderSiteSettings, renderModuleSettings } from '../modules/admin/settings.js?v=0.8.20';
-import { renderServices } from '../modules/admin/services.js?v=0.8.20';
+import { settings } from '../services/settings.js?v=0.8.21';
+import { renderAdminDashboard } from '../modules/admin/dashboard.js?v=0.8.21';
+import { renderSiteSettings, renderModuleSettings } from '../modules/admin/settings.js?v=0.8.21';
+import { renderServices } from '../modules/admin/services.js?v=0.8.21';
 
 const hasSpace = space => allowedSpace(profile, space);
 let activeSpace='visitor', activeModule='home';
@@ -95,7 +95,7 @@ function renderWorkspace(context={}){
   if(activeSpace==='traveler'&&activeModule==='gps'){renderGPS(box);return}
   if(activeSpace==='traveler'&&activeModule==='trips'){renderTrips(box);return}
   if(activeModule==='geo-sharing'&&['traveler','admin'].includes(activeSpace)){renderGeoSharing(box);return}
-  if(activeModule==='map'&&['visitor','traveler'].includes(activeSpace)){renderMap(box,activeSpace,openModule,undefined,context);return}
+  if(activeModule==='map'&&['visitor','traveler','admin'].includes(activeSpace)){renderMap(box,activeSpace==='admin'?'traveler':activeSpace,openModule,undefined,context);return}
   if(activeSpace==='traveler'&&['planning','visits','stays','flights'].includes(activeModule)){renderPreparation(box,activeModule==='visits'?'places':activeModule,{date:context.date,openModule});return}
   if(activeModule==='profile'){renderProfile(box, renderWorkspace);return}
   if(activeModule==='members'){renderMembers(box, renderWorkspace);return}

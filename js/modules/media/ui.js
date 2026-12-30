@@ -1,12 +1,12 @@
-import {inspect} from './exif.js?v=0.8.10';
-import {records,memories} from './memories.js?v=0.8.10';
-import {renderRetouch} from './retouch-ui.js?v=0.8.10';
-import {renderAlbums} from './albums-ui.js?v=0.8.10';
-import {renderAV} from './av-ui.js?v=0.8.10';
-import {Auth} from '../../services/auth.js?v=0.8.10';
-import {profile} from '../../core/session.js?v=0.8.10';
-import {create} from '../../utils/dom.js?v=0.8.10';
-import {compressPhoto,packet,formatBytes,LIMITS,eligible} from './compression.js?v=0.8.10';
+import {inspect} from './exif.js?v=0.8.11';
+import {records,memories} from './memories.js?v=0.8.11';
+import {renderRetouch} from './retouch-ui.js?v=0.8.11';
+import {renderAlbums} from './albums-ui.js?v=0.8.11';
+import {renderAV} from './av-ui.js?v=0.8.11';
+import {Auth} from '../../services/auth.js?v=0.8.11';
+import {profile} from '../../core/session.js?v=0.8.11';
+import {create} from '../../utils/dom.js?v=0.8.11';
+import {compressPhoto,packet,formatBytes,LIMITS,eligible} from './compression.js?v=0.8.11';
 let scope=null;
 const descriptions={
  MEDIA_PAUSED:'Les transferts sont suspendus ou non initialisés.',MEDIA_EXCLUSIVE_REQUIRED:'Configuration du stockage exclusif non validée.',MEDIA_QUOTA:'Plafond de 9 Go atteint : réserve protégée.',
@@ -27,7 +27,7 @@ function quota(box,used){const p=create('progress','media-quota');p.max=90000000
 
 export function renderMedia(box,mode,tab='photo',initialId=null){
  const s=context();box.append(create('h2','',mode==='admin'?'Stockage et autorisations médias':tab==='memories'?'Carte des souvenirs':tab==='av'?'Mes vidéos et audios privés':tab==='albums'?'Albums et collections':tab==='retouch'?'Studio de retouche':'Mes photos privées'));
- if(mode==='visitor'){box.append(create('p','','Aucune photo n’est partagée dans cette version.'));return;}
+ if(mode==='visitor'){box.append(create('p','','Retrouve les photos partagées avec toi dans le journal de bord.'));return;}
  if(mode!=='admin'){
   const tabs=create('div','media-controls');
   for(const [id,label] of [['photo','Photos'],['av','Vidéos et audio'],['albums','Albums et collections'],['retouch','Retouche photo'],['memories','Carte des souvenirs']]){const b=button(label,()=>{if(id===tab||!mayLeaveMedia())return;box.replaceChildren();renderMedia(box,mode,id);},tab!==id);b.setAttribute('aria-pressed',String(tab===id));tabs.append(b);}

@@ -1,4 +1,4 @@
-import {point,resultFromLine} from './model.js?v=0.8.10';
+import {point,resultFromLine} from './model.js?v=0.8.11';
 export function parseTrace(name,text){
  if(text.length>2000000)throw Error('Fichier trop volumineux (2 Mo).');
  let c;const ext=name.split('.').at(-1).toLowerCase();

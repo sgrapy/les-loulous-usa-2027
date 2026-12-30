@@ -1,4 +1,4 @@
-import {validateBlocks,plainBody} from './blocks.js?v=0.8.10';
+import {validateBlocks,plainBody} from './blocks.js?v=0.8.11';
 export const TYPES=Object.freeze({
  article:'Article',express:'Publication express',anecdote:'Anecdote',discovery:'Découverte touristique',daily:'Bilan libre',
  message:'Message court',favorite:'Coup de cœur',golden:'Golden hour',story:'Story (24 h)',comparison:'France / USA',unusual:'Moment insolite',retrospective:'Rétrospective'
@@ -21,6 +21,10 @@ export function normalizeFeed(value){
  return value.map(p=>{
   const c=validateContent({type:p.type,title:p.title,summary:p.summary,body:p.body,city:p.city,...(p.blocks!==undefined?{blocks:p.blocks}:{})});
   if(typeof p.id!=='string'||typeof p.author!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(p.date))throw new Error('JOURNAL_INVALID');
+  if(p.photos!==undefined){
+   if(p.type!=='express'||!Array.isArray(p.photos)||!p.photos.length||p.photos.length>20||p.photos.some(f=>!f||typeof f.id!=='string'||!/^[a-f0-9-]{36}$/.test(f.id)||typeof f.sticker!=='string'||!/^[a-z0-9-]{0,64}$/.test(f.sticker)))throw Error('JOURNAL_INVALID');
+   c.photos=p.photos.map(({id,sticker})=>({id,sticker}));
+  }
   return {...c,id:p.id,author:p.author,date:p.date};
  });
 }

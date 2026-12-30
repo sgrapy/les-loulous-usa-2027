@@ -1,21 +1,24 @@
-import {discussion} from './social.js?v=0.8.10';
-import {Auth} from '../../services/auth.js?v=0.8.10';
-import {profile} from '../../core/session.js?v=0.8.10';
-import {create} from '../../utils/dom.js?v=0.8.10';
-import {button,field,selectField,statusNode} from '../../components/account-ui.js?v=0.8.10';
-import {TYPES,AUDIENCES,emptyContent,validateContent,normalizeFeed,filterFeed,postStatus} from './model.js?v=0.8.10';
+import {composer,gallery} from './photo-post.js?v=0.8.11';
+let moment=null;
+import {discussion} from './social.js?v=0.8.11';
+import {Auth} from '../../services/auth.js?v=0.8.11';
+import {profile} from '../../core/session.js?v=0.8.11';
+import {create} from '../../utils/dom.js?v=0.8.11';
+import {button,field,selectField,statusNode} from '../../components/account-ui.js?v=0.8.11';
+import {TYPES,AUDIENCES,emptyContent,validateContent,normalizeFeed,filterFeed,postStatus} from './model.js?v=0.8.11';
 
-import {createBlockEditor,renderBlocks} from './block-ui.js?v=0.8.10';
+import {createBlockEditor,renderBlocks} from './block-ui.js?v=0.8.11';
 
 let editorPending=()=>false,unloadHandler=null;
 export function mayLeaveJournal(){return !editorPending()||confirm('Des modifications du journal ne sont pas encore confirmées par le serveur. Quitter quand même ?')}
-const msg=e=>e?.code==='JOURNAL_CONFLICT'?'Une version plus récente existe. Copie tes modifications avant d’actualiser.':e?.code==='JOURNAL_INVALID'||e?.message==='JOURNAL_INVALID'?'Vérifie le titre, le contenu et l’audience.':e?.status===401||e?.status===403?'Accès refusé par le serveur.':'Journal indisponible. Vérifie la connexion et la migration v0.8.10.';
+const msg=e=>e?.code==='JOURNAL_CONFLICT'?'Une version plus récente existe. Copie tes modifications avant d’actualiser.':e?.code==='JOURNAL_INVALID'||e?.message==='JOURNAL_INVALID'?'Vérifie le titre, le contenu et l’audience.':e?.status===401||e?.status===403?'Accès refusé par le serveur.':'Journal indisponible. Vérifie la connexion et la migration v0.8.11.';
 let generation=0;const timers=[];
-export function disposeJournal(){generation++;editorPending=()=>false;if(unloadHandler){window.removeEventListener('beforeunload',unloadHandler);unloadHandler=null;}for(const timer of timers)globalThis.clearInterval?.(timer);timers.length=0}
+export function disposeJournal(){moment?.release();moment=null;generation++;editorPending=()=>false;if(unloadHandler){window.removeEventListener('beforeunload',unloadHandler);unloadHandler=null;}for(const timer of timers)globalThis.clearInterval?.(timer);timers.length=0}
 const guard=root=>{const stamp=generation,uid=profile?.id;return ()=>root.isConnected&&stamp===generation&&profile?.active&&profile.id===uid};
 const actions=(...buttons)=>{const a=create('div','journal-actions');a.append(...buttons);return a};
 function article(card,p,meta=''){
  card.append(create('p','journal-meta',TYPES[p.type]+(meta?' · '+meta:'')),create('h3','',p.title));
+ if(p.photos)gallery(card,p.photos,p.id);
  if(p.city)card.append(create('p','journal-meta',p.city));
  if(p.summary)card.append(create('p','journal-summary',p.summary));
  if(p.blocks){try{renderBlocks(card,p.blocks)}catch{card.append(create('p','journal-body',p.body||''))}}else if(p.body)card.append(create('p','journal-body',p.body));
@@ -42,7 +45,7 @@ function feed(host,fetchPosts,live,{compact=false,publicFeed=false}={}){
  };
  root.append(button('Actualiser le journal',reload,'btn outline'),status,results);
  void reload();
- const timer=setInterval(()=>{if(live()&&!document.hidden&&!results.querySelector?.('.social[open]'))void reload()},30000);
+ const timer=setInterval(()=>{if(live()&&!document.hidden&&!results.querySelector?.('.social[open],dialog[open]'))void reload()},30000);
  if(!publicFeed)timers.push(timer);
  if(publicFeed){window.addEventListener('online',reload);window.addEventListener('offline',()=>{seq++;items=[];results.replaceChildren();status.textContent='Journal indisponible hors connexion.'})}
 }
@@ -50,13 +53,13 @@ export function initPublicJournal(){const host=document.getElementById('public-j
 export function renderJournalFeed(box,compact=false){const root=create('div');box.append(root);feed(root,()=>Auth.rpc('loulous_journal_visible'),guard(root),{compact})}
 
 export function renderJournalEditor(box){
- const root=create('section','account-panel journal-root');box.append(root);root.append(create('h2','','Mes publications'),create('p','hint','Écris et enregistre ton brouillon. Rien ne sera partagé sans publication volontaire. Compose tes blocs, puis vérifie l’aperçu. Les médias arriveront dans les prochaines versions.'));
- const live=guard(root),status=statusNode(),formArea=create('div'),listArea=create('div');root.append(status);let state=null,busy=false,dirty=false,activeEditor=null;editorPending=()=>dirty;
+ const root=create('section','account-panel journal-root');box.append(root);const quick=create('div');root.append(quick,create('h2','','Mes publications'),create('p','hint','Pour un récit plus long, choisis « Rédiger un article ».'));
+ const live=guard(root),status=statusNode(),formArea=create('div'),listArea=create('div');root.append(status);let state=null,busy=false,dirty=false,activeEditor=null;editorPending=()=>dirty||moment?.dirty();
  async function load(){
   if(busy||!live())return;busy=true;status.textContent='Chargement…';
   try{const s=await Auth.rpc('loulous_journal_editor');if(!live())return;
    if(!Array.isArray(s?.posts)||!Array.isArray(s?.members)||!Array.isArray(s?.policy?.audiences))throw new Error('JOURNAL_INVALID');
-   state=s;renderList();status.textContent=!s.enabled?'Journal désactivé.':!s.allowed?'Rédaction et publication suspendues pour ton compte.':s.policy.paused?'Diffusion suspendue. Tu peux enregistrer des brouillons.':'';return true;
+   state=s;if(s.enabled&&s.allowed&&!moment)moment=composer(quick,state,live,load);renderList();status.textContent=!s.enabled?'Journal désactivé.':!s.allowed?'Rédaction et publication suspendues pour ton compte.':s.policy.paused?'Diffusion suspendue. Tu peux enregistrer des brouillons.':'';return true;
   }catch(e){if(live())status.textContent=msg(e);return false}finally{busy=false}
  }
  function edit(post=null,historyContent=null){
@@ -112,13 +115,13 @@ export function renderJournalEditor(box){
  function publication(post,host){
   const area=create('div','journal-share');host.append(area);
   area.append(create('p','hint','Aperçu de la version enregistrée, seule version qui peut être publiée. Ton prénom, la ville et la date de publication (UTC) seront visibles. Vérifie que le texte ne contient pas d’adresse, de GPS ou d’information privée.'));
-  const [la,a]=selectField('Audience du journal',[['','Choisir…'],...state.policy.audiences.map(k=>[k,AUDIENCES[k]])],'');
+  const [la,a]=selectField('Audience du journal',[['','Choisir…'],...state.policy.audiences.filter(k=>!post.content.photos||k!=='public').map(k=>[k,AUDIENCES[k]])],'');
   const people=create('div','journal-people'),checks={};people.hidden=true;
   for(const m of state.members){const [l,x]=field(m.name||'Membre','input',{type:'checkbox'});checks[m.id]=x;people.append(l)}a.onchange=()=>people.hidden=a.value!=='selected';
   area.append(la,people,button('Publier la version enregistrée',async()=>{
    const recipients=a.value==='selected'?Object.keys(checks).filter(k=>checks[k].checked):[];
    if(!a.value||a.value==='selected'&&!recipients.length){status.textContent='Choisis une audience et ses destinataires.';return}
-   if(!confirm('Publier ce texte et ton prénom pour « '+AUDIENCES[a.value]+' » ? Vérifie les informations sensibles.'))return;
+   if(!confirm('Publier ce contenu, ses éventuelles photos et ton prénom pour « '+AUDIENCES[a.value]+' » ? Vérifie les informations sensibles.'))return;
    await write(post.id,post.revision,'publish',{audience:a.value,recipients});
   }));
  }
@@ -131,8 +134,9 @@ export function renderJournalEditor(box){
    const card=create('article','journal-card');card.append(create('p','journal-meta',postStatus(p)+' · Révision '+p.revision));article(card,p.content);
    const opts=[];
    if(!p.deleted){
-    if(active)opts.push(button('Modifier',()=>edit(p),'btn outline'));
-    if(active)opts.push(button('Historique privé',async()=>{if(busy||!live())return;try{const versions=await Auth.rpc('loulous_journal_history',{p_id:p.id});if(!live()||!Array.isArray(versions))return;share.replaceChildren(create('h4','','Versions précédentes (50 dernières)'));for(const v of versions){const row=create('div','journal-card');row.append(create('p','journal-meta','Révision '+v.revision));article(row,v.content);row.append(button('Restaurer cette version dans l’éditeur',()=>edit(p,v.content),'btn outline'));share.append(row)}if(!versions.length)share.append(create('p','hint','Aucune version enregistrée depuis v0.8.10.'))}catch(e){status.textContent=msg(e)}},'btn outline'));
+    if(active&&p.content.photos)opts.push(button('Modifier les photos',()=>moment.edit(p),'btn outline'));
+    if(active&&!p.content.photos)opts.push(button('Modifier',()=>edit(p),'btn outline'));
+    if(active&&!p.content.photos)opts.push(button('Historique privé',async()=>{if(busy||!live())return;try{const versions=await Auth.rpc('loulous_journal_history',{p_id:p.id});if(!live()||!Array.isArray(versions))return;share.replaceChildren(create('h4','','Versions précédentes (50 dernières)'));for(const v of versions){const row=create('div','journal-card');row.append(create('p','journal-meta','Révision '+v.revision));article(row,v.content);row.append(button('Restaurer cette version dans l’éditeur',()=>edit(p,v.content),'btn outline'));share.append(row)}if(!versions.length)share.append(create('p','hint','Aucune version enregistrée depuis v0.8.11.'))}catch(e){status.textContent=msg(e)}},'btn outline'));
     if(p.audience!=='private')opts.push(button('Retirer du journal',()=>{if(confirm('Retirer cette publication ?'))return write(p.id,p.revision,'retract')},'btn outline'));
     opts.push(button('Mettre à la corbeille',()=>{if(confirm('Retirer et placer ce texte dans la corbeille ?'))return write(p.id,p.revision,'trash')},'btn outline'));
     if(active&&!state.policy.paused&&state.policy.audiences.length)opts.push(button('Choisir la diffusion',()=>{share.replaceChildren();publication(p,share)},'btn outline'));
@@ -141,9 +145,9 @@ export function renderJournalEditor(box){
   }
   newButton.disabled=!active;
  }
- const newButton=button('Nouvelle publication',()=>edit());newButton.disabled=true;
+ const newButton=button('Rédiger un article',()=>edit());newButton.disabled=true;
  root.append(actions(newButton,button('Actualiser mes publications',()=>load(),'btn outline')),formArea,listArea);
- unloadHandler=e=>{if(live()&&dirty){e.preventDefault();e.returnValue=''}};window.addEventListener('beforeunload',unloadHandler);
+ unloadHandler=e=>{if(live()&&editorPending()){e.preventDefault();e.returnValue=''}};window.addEventListener('beforeunload',unloadHandler);
  void load();
 }
 export function renderJournalAdmin(box){

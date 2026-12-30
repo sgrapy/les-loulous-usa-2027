@@ -1,0 +1,25 @@
+.moment{min-width:0;margin:0 0 2rem;border:1px solid #81928d70;border-radius:20px;padding:clamp(.8rem,3vw,2rem);display:grid;gap:1rem}
+.moment legend{font:700 clamp(1.5rem,4vw,2.1rem) Georgia,serif;padding-inline:.4rem}
+.moment summary{cursor:pointer;padding:.5rem 0;font-weight:650}
+.moment-add{cursor:pointer;color:inherit;background:#619e8a18;border:2px dashed #619e8a;border-radius:14px;padding:2rem .7rem;font:inherit;font-weight:700}
+.moment textarea,.moment-field input:not([type=checkbox]),.moment select{width:100%;padding:.85rem;border:1px solid #879a9580;border-radius:10px;background:var(--bg);color:inherit;font:inherit;min-width:0}
+.moment-field{display:grid;gap:.45rem;min-width:0}
+.moment-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:.8rem}
+.moment-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.moment-grid:empty{display:none}
+.moment-grid>.moment-tile:first-child:nth-last-child(odd){grid-column:1/-1}
+.moment-open{display:block;width:100%;padding:0;cursor:zoom-in;border:none;background:transparent;border-radius:14px}
+.moment .moment-open{cursor:pointer}
+.moment-open[aria-pressed=true]{outline:3px solid #df845f;outline-offset:1px}
+.moment-frame{position:relative;overflow:hidden;border-radius:12px;background:#10292c}
+.moment-frame>img:first-child{width:100%;display:block;height:clamp(150px,30vw,390px);object-fit:contain}
+.moment-art{position:absolute;bottom:2%;right:2%;width:30%;max-height:44%;object-fit:contain}
+.moment-tile .btn{font-size:.85rem;margin:.4rem .2rem;padding:.45rem}
+.moment-stickers{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:.3rem}
+.moment-stickers .btn{padding:.1rem}
+.moment-stickers img{width:100%}
+.moment-dialog{background:#10292c;border:0;border-radius:14px;padding:.6rem;color:white;width:min(95vw,1100px)}
+.moment-dialog::backdrop{background:#08191ad9}
+.moment-dialog .moment-frame>img:first-child{height:78vh}
+.moment-dialog .btn{color:white}
+.moment [hidden]{display:none}

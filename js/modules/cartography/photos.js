@@ -1,7 +1,7 @@
-import {DESTINATIONS} from '../media/stickers-model.js?v=0.8.21';
-import {decorate} from '../journal/layers.js?v=0.8.21';
-import {Auth} from '../../services/auth.js?v=0.8.21';
-import {create as el} from '../../utils/dom.js?v=0.8.21';
+import {DESTINATIONS} from '../media/stickers-model.js?v=0.8.22';
+import {decorate} from '../journal/layers.js?v=0.8.22';
+import {Auth} from '../../services/auth.js?v=0.8.22';
+import {create as el} from '../../utils/dom.js?v=0.8.22';
 
 export function rows(data,privateMode,now=Date.now()){
  const all=new Map();
@@ -13,7 +13,9 @@ export function rows(data,privateMode,now=Date.now()){
  for(const p of data.shared){
   if(p.expires_at&&!(Date.parse(p.expires_at)>now))continue;
   for(const f of p.photos||[]){
-   const loc=city(p.city);
+   const pin=data.pins?.[f.id];
+   const precise=Number.isFinite(pin?.lat)&&Number.isFinite(pin?.lon)&&Math.abs(pin.lat)<=90&&Math.abs(pin.lon)<=180;
+   const loc=precise?{point:[pin.lon,pin.lat],label:'Lieu précis autorisé'}:city(p.city);
    if(!all.has(f.id)||(!all.get(f.id).point&&loc.point))
     all.set(f.id,{id:f.id,post:p.id,sticker:f.sticker,...loc});
   }
@@ -63,9 +65,13 @@ export function photoLayer(toolbar,uid,privateMode,allowed){
   const prev=el('button','btn outline','←'),next=el('button','btn outline','→'),close=el('button','btn','Fermer');
   select.setAttribute('aria-label','Choisir une photo');
   group.forEach((f,i)=>select.append(el('option','',(i+1)+' / '+group.length+' · '+f.label)));
-  nav.append(prev,select,next,close);d.append(nav);toolbar.parentNode.append(d);
+  const locate=el('button','btn outline','Situer sur la carte');
+  nav.append(prev,select,next,locate,close);d.append(nav);toolbar.parentNode.append(d);
   function open(i){
    select.selectedIndex=(i+group.length)%group.length;
+   const current=group[select.selectedIndex];
+   locate.hidden=!current.point;
+   locate.onclick=()=>{if(enabled()&&current.point){d.close();map.jumpTo({center:current.point,zoom:current.label.includes('centre-ville')?11:16})}};
    const stage=el('div','mp-stage');d.replaceChildren(nav,stage);
    image(stage,group[select.selectedIndex],false);
   }

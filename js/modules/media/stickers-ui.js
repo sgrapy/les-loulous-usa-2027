@@ -1,9 +1,9 @@
-import {geo,weather,locationOf} from './photo-geo.js?v=0.8.21';
-import {inspect} from './exif.js?v=0.8.21';
-import {COLLECTIONS,ARTWORK,artworkURL} from './sticker-catalog.js?v=0.8.21';
-import {create as el} from '../../utils/dom.js?v=0.8.21';
-import {MAX_STICKERS,MAX_IMAGE_CHARS,DESTINATIONS,STYLES,TEMPLATES,THEMES,normalizeLayer,layerFromTemplate,nearestDestination,recommended,hitLayer,positionLayer,rotateAngle,moveOrder} from './stickers-model.js?v=0.8.21';
-import {drawSelection} from './stickers-render.js?v=0.8.21';
+import {geo,weather,locationOf} from './photo-geo.js?v=0.8.22';
+import {inspect} from './exif.js?v=0.8.22';
+import {COLLECTIONS,ARTWORK,artworkURL} from './sticker-catalog.js?v=0.8.22';
+import {create as el} from '../../utils/dom.js?v=0.8.22';
+import {MAX_STICKERS,MAX_IMAGE_CHARS,DESTINATIONS,STYLES,TEMPLATES,THEMES,normalizeLayer,layerFromTemplate,nearestDestination,recommended,hitLayer,positionLayer,rotateAngle,moveOrder} from './stickers-model.js?v=0.8.22';
+import {drawSelection} from './stickers-render.js?v=0.8.22';
 const b=(t,fn)=>{const a=el('button','btn outline',t);a.type='button';a.onclick=fn;return a;};
 const select=(options)=>{const a=el('select','');for(const [v,t] of options){const o=el('option','',t);o.value=v;a.append(o);}return a;};
 const field=(t,i)=>{const a=el('label','retouch-label');a.append(el('span','',t),i);return a;};

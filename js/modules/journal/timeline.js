@@ -1,6 +1,6 @@
-import {decorate} from './layers.js?v=0.8.21';
-import {Auth} from '../../services/auth.js?v=0.8.21';
-import {create as el} from '../../utils/dom.js?v=0.8.21';
+import {decorate} from './layers.js?v=0.8.22';
+import {Auth} from '../../services/auth.js?v=0.8.22';
+import {create as el} from '../../utils/dom.js?v=0.8.22';
 const icons={sun:'☀',mountain:'▲',road:'↔',cactus:'🌵',star:'★'};
 export function avatar(p){
  return Object.hasOwn(icons,p.avatar)?icons[p.avatar]:Array.from(p.author.trim())[0]?.toLocaleUpperCase('fr')||'?';

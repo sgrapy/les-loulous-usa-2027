@@ -1,12 +1,13 @@
-import {pins,gpxForm} from './memory-tools.js?v=0.8.21';
-import {geo,weather,locationOf,cleanDigest} from './photo-geo.js?v=0.8.21';
-import {compressPhoto} from './compression.js?v=0.8.21';
-import {create as el} from '../../utils/dom.js?v=0.8.21';
-import {Auth} from '../../services/auth.js?v=0.8.21';
-import {loadEngine,mapStyle} from '../cartography/providers.js?v=0.8.21';
-import {encryptSnapshot,decryptSnapshot} from '../../services/offline.js?v=0.8.21';
-import {nearestDestination,DESTINATIONS} from './stickers-model.js?v=0.8.21';
-import {inspect,point} from './exif.js?v=0.8.21';
+import {pinChoice} from './pin-choice.js?v=0.8.22';
+import {pins,gpxForm} from './memory-tools.js?v=0.8.22';
+import {geo,weather,locationOf,cleanDigest} from './photo-geo.js?v=0.8.22';
+import {compressPhoto} from './compression.js?v=0.8.22';
+import {create as el} from '../../utils/dom.js?v=0.8.22';
+import {Auth} from '../../services/auth.js?v=0.8.22';
+import {loadEngine,mapStyle} from '../cartography/providers.js?v=0.8.22';
+import {encryptSnapshot,decryptSnapshot} from '../../services/offline.js?v=0.8.22';
+import {nearestDestination,DESTINATIONS} from './stickers-model.js?v=0.8.22';
+import {inspect,point} from './exif.js?v=0.8.22';
 const sessions=new WeakMap();
 export function records(owner){
  if(!sessions.has(owner))sessions.set(owner,new Map());
@@ -22,7 +23,7 @@ export async function memories(box,s,owner,initial){
  try{
   const all=await geo('list',null);if(!s.alive)return;
   db.clear();const seen=new Set(photos.map(p=>p.id));for(const [id,r] of Object.entries(all)){db.set(id,r);if(!seen.has(id))photos.push({id,...r})}
- }catch{msg.textContent='Impossible de lire la carte privée. Vérifie la migration 0.8.21 et les droits.';return}
+ }catch{msg.textContent='Impossible de lire la carte privée. Vérifie la migration 0.8.22 et les droits.';return}
  const meteo=el('p'),batch=el('p'),batchLabel=el('label','','Retrouver les positions depuis plusieurs JPEG originaux'),batchFiles=el('input');
  batchFiles.type='file';batchFiles.multiple=true;batchFiles.accept='image/jpeg';batchLabel.append(batchFiles);
  batchFiles.onchange=async()=>{
@@ -62,9 +63,10 @@ export async function memories(box,s,owner,initial){
  details.textContent=Object.entries({Marque:meta.make,Modèle:meta.model,ISO:meta.iso,'Focale (mm)':meta.focal,Ouverture:meta.aperture,'Exposition (s)':meta.exposure,'Altitude (m)':meta.altitude,Orientation:meta.orientation,'Décalage UTC':meta.offset}).filter(([,v])=>v!=null).map(([k,v])=>k+' '+v).join(' · ')||'Aucune donnée technique disponible.';
  }
  function read(m){meta=m;date.value=m.date||'';showMeta();locate(point(m.lat,m.lon),'EXIF')}
+ const sharing=pinChoice();
  async function open(id,center=true){
  const stamp=++revision;pick.value=id;preview.replaceChildren();file.value='';
- const r=db.get(id)||{};title.value=r.title||'';read(r.meta||{});
+ const r=db.get(id)||{};sharing.select(id,r);title.value=r.title||'';read(r.meta||{});
  if(r.saved){date.value=r.date||'';locate(r,r.source);city.value=r.city||'';msg.textContent='Position validée · '+r.source;if(center)map?.jumpTo({center:[r.lon,r.lat],zoom:12})}
  meteo.textContent=r.saved?'Recherche météo…':'GPS absent ou non enregistré.';
  if(r.saved)weather(r,r.date.slice(0,10),r.date.slice(11,16),'').catch(()=>null).then(m=>{
@@ -127,7 +129,7 @@ export async function memories(box,s,owner,initial){
  const rows=x.rows.filter(([id,r])=>photos.some(p=>p.id===id)&&r.saved&&point(r.lat,r.lon)&&['date','city','source','title'].every(k=>typeof r[k]==='string'));
  if(rows.length&&confirm('Restaurer '+rows.length+' fiche(s) et remplacer les fiches correspondantes en mémoire ?')){for(const [id,r] of rows)db.set(id,{...r,...point(r.lat,r.lon)});draw();open(rows[0][0])}else if(!rows.length)msg.textContent='Aucune photo correspondante.';
  }catch{msg.textContent='Copie invalide, expirée, autre compte ou phrase incorrecte.'}finally{pass.value='';restore.value=''}};
- box.append(el('p','','Photos privées · coordonnées privées dans Supabase. Open-Meteo reçoit la position arrondie au dixième de degré. La carte charge les fonds OpenFreeMap de la zone consultée.'),preview,nav,meteo,form,details,save,remove,launch,mapBox,filters,list,batchLabel,batch,panel);
+ box.append(el('p','','Coordonnées privées par défaut. Open-Meteo reçoit la position arrondie au dixième de degré. La carte charge les fonds OpenFreeMap de la zone consultée.'),preview,nav,meteo,form,details,save,remove,sharing.box,launch,mapBox,filters,list,batchLabel,batch,panel);
  gpxForm(box,(fix,when)=>{date.value=when;locate(fix,'GPX estimé');map?.jumpTo({center:[fix.lon,fix.lat],zoom:14});markers.push(...(map?[new engine.Marker().setLngLat([fix.lon,fix.lat]).addTo(map)]:[]))});
  draw();const id=photos.find(p=>p.id===initial)?.id||photos.find(p=>db.has(p.id))?.id||photos[0].id;
  open(id);await launch.onclick();if(initial&&map&&db.has(id)){const r=db.get(id);map.jumpTo({center:[r.lon,r.lat],zoom:13})}

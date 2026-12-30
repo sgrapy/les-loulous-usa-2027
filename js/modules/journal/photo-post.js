@@ -1,13 +1,13 @@
-import {saveAuto,geo} from '../media/photo-geo.js?v=0.8.21';
-import {postcard} from "./postcard.js?v=0.8.21";
-import {suggest} from './context-values.js?v=0.8.21';
-import {decorate} from './layers.js?v=0.8.21';
-import {queuePanel} from "./queue-ui.js?v=0.8.21";
-import {Auth} from '../../services/auth.js?v=0.8.21';
-import {create as el} from '../../utils/dom.js?v=0.8.21';
-import {compressPhoto,packet} from '../media/compression.js?v=0.8.21';
-import {editLayers} from './layer-editor.js?v=0.8.21';
-import {AUDIENCES} from './model.js?v=0.8.21';
+import {saveAuto,geo} from '../media/photo-geo.js?v=0.8.22';
+import {postcard} from "./postcard.js?v=0.8.22";
+import {suggest} from './context-values.js?v=0.8.22';
+import {decorate} from './layers.js?v=0.8.22';
+import {queuePanel} from "./queue-ui.js?v=0.8.22";
+import {Auth} from '../../services/auth.js?v=0.8.22';
+import {create as el} from '../../utils/dom.js?v=0.8.22';
+import {compressPhoto,packet} from '../media/compression.js?v=0.8.22';
+import {editLayers} from './layer-editor.js?v=0.8.22';
+import {AUDIENCES} from './model.js?v=0.8.22';
 const btn=(t,fn)=>{const a=el('button','btn outline',t);a.type='button';a.onclick=fn;return a};
 const select=(items)=>{const a=el('select');for(const [v,t] of items){const o=el('option','',t);o.value=v;a.append(o)}a.value=items[0][0];return a};
 function label(t,i){const l=el('label','moment-field',t);l.append(i);return l}

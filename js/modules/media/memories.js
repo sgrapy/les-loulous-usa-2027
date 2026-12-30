@@ -1,9 +1,11 @@
-import {create as el} from '../../utils/dom.js?v=0.8.18';
-import {Auth} from '../../services/auth.js?v=0.8.18';
-import {loadEngine,mapStyle} from '../cartography/providers.js?v=0.8.18';
-import {encryptSnapshot,decryptSnapshot} from '../../services/offline.js?v=0.8.18';
-import {nearestDestination,DESTINATIONS} from './stickers-model.js?v=0.8.18';
-import {inspect,point} from './exif.js?v=0.8.18';
+import {geo,weather,locationOf,cleanDigest} from './photo-geo.js?v=0.8.19';
+import {compressPhoto} from './compression.js?v=0.8.19';
+import {create as el} from '../../utils/dom.js?v=0.8.19';
+import {Auth} from '../../services/auth.js?v=0.8.19';
+import {loadEngine,mapStyle} from '../cartography/providers.js?v=0.8.19';
+import {encryptSnapshot,decryptSnapshot} from '../../services/offline.js?v=0.8.19';
+import {nearestDestination,DESTINATIONS} from './stickers-model.js?v=0.8.19';
+import {inspect,point} from './exif.js?v=0.8.19';
 const sessions=new WeakMap();
 export function records(owner){
  if(!sessions.has(owner))sessions.set(owner,new Map());
@@ -16,6 +18,30 @@ export async function memories(box,s,owner,initial){
  try{photos=(await Auth.media('list')).photos.filter(p=>p.state==='ready')}catch{msg.textContent='Photothèque inaccessible. Vérifie ta connexion et tes droits.';return}
  if(!s.alive)return;
  if(!photos.length){msg.textContent='Envoie une première photo privée pour la localiser.';return}
+ try{
+  const all=await geo('list',null);if(!s.alive)return;
+  db.clear();const seen=new Set(photos.map(p=>p.id));for(const [id,r] of Object.entries(all)){db.set(id,r);if(!seen.has(id))photos.push({id,...r})}
+ }catch{msg.textContent='Impossible de lire la carte privée. Vérifie la migration 0.8.19 et les droits.';return}
+ const meteo=el('p'),batch=el('p'),batchLabel=el('label','','Retrouver les positions depuis plusieurs JPEG originaux'),batchFiles=el('input');
+ batchFiles.type='file';batchFiles.multiple=true;batchFiles.accept='image/jpeg';batchLabel.append(batchFiles);
+ batchFiles.onchange=async()=>{
+  let found=0,done=0;const files=Array.from(batchFiles.files);batchFiles.value='';
+  batchFiles.disabled=true;
+  for(const f of files){
+   if(!s.alive)return;
+   try{
+    const loc=locationOf(await inspect(f));
+    if(loc){
+     const c=await compressPhoto(f),digest=await cleanDigest(c.main);
+     if(!s.alive)return;
+     const result=await geo('match',null,{...loc,digest});
+     if(result){db.set(result.id,result.record);found++}
+    }
+   }catch{}
+   batch.textContent=++done+' / '+files.length+' · '+found+' correspondance(s) · '+(done-found)+' sans GPS, sans correspondance ou en erreur.';
+  }
+  batchFiles.disabled=false;draw();if(s.alive)open(pick.value);
+ };
  const form=el('div','memory-form'),panel=el('div','media-panel'),mapBox=el('div','memory-map'),preview=el('div','memory-preview'),details=el('p'),list=el('div','media-controls');
  function field(label,type,parent=form){
  const l=el('label','',label),i=el(type==='select'?'select':'input');if(type!=='select')i.type=type;l.append(i);parent.append(l);return i;
@@ -39,6 +65,10 @@ export async function memories(box,s,owner,initial){
  const stamp=++revision;pick.value=id;preview.replaceChildren();file.value='';
  const r=db.get(id)||{};title.value=r.title||'';read(r.meta||{});
  if(r.saved){date.value=r.date||'';locate(r,r.source);city.value=r.city||'';msg.textContent='Position validée · '+r.source;map?.jumpTo({center:[r.lon,r.lat],zoom:12})}
+ meteo.textContent=r.saved?'Recherche météo…':'GPS absent ou non enregistré.';
+ if(r.saved)weather(r,r.date.slice(0,10),r.date.slice(11,16),'').catch(()=>null).then(m=>{
+  if(s.alive&&stamp===revision)meteo.textContent=m?'Open-Meteo · '+m.temp+' °C · '+m.sky+' · estimation horaire':'Météo indisponible pour cette date ou ce lieu.';
+ });
  try{const x=await Auth.media('read',{id,thumbnail:true});if(!s.alive||revision!==stamp)return;const img=el('img');img.alt='Photo sélectionnée';img.referrerPolicy='no-referrer';img.src=x.url;preview.append(img)}catch{if(stamp===revision)preview.textContent='Miniature indisponible.'}
  }
  pick.onchange=()=>open(pick.value);
@@ -58,11 +88,16 @@ export async function memories(box,s,owner,initial){
  if(map&&fit&&pts.length){const bounds=new engine.LngLatBounds();pts.forEach(p=>bounds.extend(p));map.fitBounds(bounds,{padding:50,maxZoom:13,duration:0})}
  }
  day.onchange=query.oninput=()=>draw();
- const save=button('Valider la position',()=>{
- const p=point(lat.value,lon.value);if(!p){msg.textContent='Vérifie les deux coordonnées.';return}
- db.set(pick.value,{...p,source:source||'Manuel',title:title.value.trim(),date:date.value,city:city.value,meta,saved:true});draw();msg.textContent='Position validée pour cette session. Exporte la copie chiffrée pour la retrouver.';
+ const save=button('Valider la position',async()=>{
+ const p=point(lat.value,lon.value),id=pick.value;if(!p){msg.textContent='Vérifie les deux coordonnées.';return}
+ try{const result=await geo('save',id,{...p,source:source||'Manuel',title:title.value.trim(),date:date.value,city:city.value});
+ if(!s.alive)return;db.set(id,result.record);draw();if(id===pick.value)open(id)}
+ catch{msg.textContent='Position non enregistrée.'}
  });
- const remove=button('Effacer la fiche',()=>{if(confirm('Effacer les métadonnées de cette session et conserver la photo ?')){db.delete(pick.value);open(pick.value);draw()}});
+ const remove=button('Effacer la fiche',async()=>{
+ const id=pick.value;if(!confirm('Supprimer la localisation privée et sa fiche sans effacer la photo ?'))return;
+ try{await geo('delete',id);db.delete(id);if(s.alive){draw();if(id===pick.value)open(id)}}catch{msg.textContent='Suppression non confirmée.'}
+ });
  const launch=button('Ouvrir la carte',async()=>{
  launch.disabled=true;
  try{engine=await loadEngine();if(!s.alive)return;mapBox.hidden=false;map=new engine.Map({container:mapBox,style:mapStyle('road'),center:[-120,41],zoom:4});
@@ -70,7 +105,7 @@ export async function memories(box,s,owner,initial){
  }catch{launch.disabled=false;mapBox.hidden=true;msg.textContent='Carte indisponible. Vérifie MapLibre et le réseau. La liste reste disponible.'}
  });
  mapBox.hidden=true;
- panel.append(el('h3','','Copie privée valable 7 jours'),el('p','','Les fiches restent en mémoire pendant la session. Garde le fichier chiffré et sa phrase pour les rouvrir avec ce compte. Les images ne sont pas incluses.'));
+ panel.append(el('h3','','Copie privée valable 7 jours'),el('p','','Les fiches GPS enregistrées restent dans ton compte. Garde le fichier chiffré et sa phrase pour les rouvrir avec ce compte. Les images ne sont pas incluses.'));
  const pass=field('Phrase secrète de 12 à 256 caractères','password',panel);pass.autocomplete='new-password';
  const backup=button('Exporter les fiches validées',async()=>{
  try{const rows=photos.filter(p=>db.get(p.id)?.saved).map(p=>[p.id,db.get(p.id)]);if(!rows.length)throw Error();
@@ -83,6 +118,7 @@ export async function memories(box,s,owner,initial){
  const rows=x.rows.filter(([id,r])=>photos.some(p=>p.id===id)&&r.saved&&point(r.lat,r.lon)&&['date','city','source','title'].every(k=>typeof r[k]==='string'));
  if(rows.length&&confirm('Restaurer '+rows.length+' fiche(s) et remplacer les fiches correspondantes en mémoire ?')){for(const [id,r] of rows)db.set(id,{...r,...point(r.lat,r.lon)});draw();open(rows[0][0])}else if(!rows.length)msg.textContent='Aucune photo correspondante.';
  }catch{msg.textContent='Copie invalide, expirée, autre compte ou phrase incorrecte.'}finally{pass.value='';restore.value=''}};
- box.append(el('p','','Photos privées · coordonnées conservées en mémoire. La carte charge les fonds OpenFreeMap de la zone consultée.'),preview,form,details,save,remove,launch,mapBox,filters,list,panel);
- draw();open(photos.find(p=>p.id===initial)?.id||photos[0].id);
+ box.append(el('p','','Photos privées · coordonnées privées dans Supabase. Open-Meteo reçoit la position arrondie au dixième de degré. La carte charge les fonds OpenFreeMap de la zone consultée.'),preview,meteo,form,details,save,remove,launch,mapBox,filters,list,batchLabel,batch,panel);
+ draw();const id=photos.find(p=>p.id===initial)?.id||photos.find(p=>db.has(p.id))?.id||photos[0].id;
+ open(id);await launch.onclick();if(initial&&map&&db.has(id)){const r=db.get(id);map.jumpTo({center:[r.lon,r.lat],zoom:13})}
 }

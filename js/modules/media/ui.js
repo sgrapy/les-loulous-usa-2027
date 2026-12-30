@@ -1,13 +1,15 @@
-import {storage} from './storage.js?v=0.8.18';
-import {inspect} from './exif.js?v=0.8.18';
-import {records,memories} from './memories.js?v=0.8.18';
-import {renderRetouch} from './retouch-ui.js?v=0.8.18';
-import {renderAlbums} from './albums-ui.js?v=0.8.18';
-import {renderAV} from './av-ui.js?v=0.8.18';
-import {Auth} from '../../services/auth.js?v=0.8.18';
-import {profile} from '../../core/session.js?v=0.8.18';
-import {create} from '../../utils/dom.js?v=0.8.18';
-import {compressPhoto,packet,formatBytes,LIMITS,eligible} from './compression.js?v=0.8.18';
+import {family} from './family.js?v=0.8.19';
+import {locationOf,saveAuto} from '../media/photo-geo.js?v=0.8.19';
+import {storage} from './storage.js?v=0.8.19';
+import {inspect} from './exif.js?v=0.8.19';
+import {records,memories} from './memories.js?v=0.8.19';
+import {renderRetouch} from './retouch-ui.js?v=0.8.19';
+import {renderAlbums} from './albums-ui.js?v=0.8.19';
+import {renderAV} from './av-ui.js?v=0.8.19';
+import {Auth} from '../../services/auth.js?v=0.8.19';
+import {profile} from '../../core/session.js?v=0.8.19';
+import {create} from '../../utils/dom.js?v=0.8.19';
+import {compressPhoto,packet,formatBytes,LIMITS,eligible} from './compression.js?v=0.8.19';
 let scope=null;
 const descriptions={
  MEDIA_PAUSED:'Les transferts sont suspendus ou non initialisés.',MEDIA_EXCLUSIVE_REQUIRED:'Configuration du stockage exclusif non validée.',MEDIA_QUOTA:'Plafond global, individuel ou par type atteint.',
@@ -31,8 +33,8 @@ export function renderMedia(box,mode,tab='photo',initialId=null){
  if(mode==='visitor'){box.append(create('p','','Retrouve les photos partagées avec toi dans le journal de bord.'));return;}
  if(mode!=='admin'){
   const tabs=create('div','media-controls');
-  for(const [id,label] of [['photo','Photos'],['av','Vidéos et audio'],['albums','Albums et collections'],['retouch','Retouche photo'],['memories','Carte des souvenirs']]){const b=button(label,()=>{if(id===tab||!mayLeaveMedia())return;box.replaceChildren();renderMedia(box,mode,id);},tab!==id);b.setAttribute('aria-pressed',String(tab===id));tabs.append(b);}
-  box.append(tabs);if(tab==='memories'){void memories(box,s,profile,initialId);return;}if(tab==='av'){renderAV(box,s);return;}if(tab==='albums'){renderAlbums(box,s,id=>{if(!mayLeaveMedia())return;box.replaceChildren();renderMedia(box,mode,'retouch',id);});return;}if(tab==='retouch'){renderRetouch(box,s,initialId);return;}
+  for(const [id,label] of [['photo','Photos'],['av','Vidéos et audio'],['albums','Albums et collections'],['retouch','Retouche photo'],['memories','Carte des souvenirs'],['family','Votes famille']]){const b=button(label,()=>{if(id===tab||!mayLeaveMedia())return;box.replaceChildren();renderMedia(box,mode,id);},tab!==id);b.setAttribute('aria-pressed',String(tab===id));tabs.append(b);}
+  box.append(tabs);if(tab==='family'){void family(box,s);return;}if(tab==='memories'){void memories(box,s,profile,initialId);return;}if(tab==='av'){renderAV(box,s);return;}if(tab==='albums'){renderAlbums(box,s,id=>{if(!mayLeaveMedia())return;box.replaceChildren();renderMedia(box,mode,'retouch',id);});return;}if(tab==='retouch'){renderRetouch(box,s,initialId);return;}
  }
  const status=create('p','media-status');status.setAttribute('role','status');
  const meter=create('div','media-panel');box.append(status,meter);
@@ -84,7 +86,7 @@ export function renderMedia(box,mode,tab='photo',initialId=null){
    card.append(preview,create('strong','',p.width+' × '+p.height+' px'),create('p','',formatBytes(p.bytes+p.thumb_bytes)+' · '+new Date(p.created_at).toLocaleDateString('fr-FR')));
    if(p.state==='ready'){
     const loadPreview=button('Afficher',async()=>{loadPreview.disabled=true;try{const d=await Auth.media('read',{id:p.id,thumbnail:true});if(!s.alive||!card.isConnected)return;const img=create('img','');img.alt='Miniature privée';img.referrerPolicy='no-referrer';img.src=d.url;img.onerror=()=>{preview.replaceChildren(loadPreview);loadPreview.disabled=false;};preview.replaceChildren(img);}catch(e){if(s.alive){status.textContent=message(e);loadPreview.disabled=false;}}},true);
-    preview.append(loadPreview);card.append(button('Localiser',()=>{if(!mayLeaveMedia())return;box.replaceChildren();renderMedia(box,mode,'memories',p.id);},true));card.append(button('Retoucher',()=>{if(!mayLeaveMedia())return;box.replaceChildren();renderMedia(box,mode,'retouch',p.id);},true));card.append(button('Consulter le JPEG',async()=>{try{const d=await Auth.media('read',{id:p.id});if(!s.alive||!card.isConnected)return;const link=create('a','btn outline','Ouvrir (lien valable 15 min)');link.href=d.url;link.target='_blank';link.rel='noopener noreferrer';card.querySelector('.media-signed')?.remove();link.classList.add('media-signed');card.append(link);}catch(e){if(s.alive)status.textContent=message(e);}},true));
+    preview.append(loadPreview);card.append(button('Voir sur la carte',()=>{if(!mayLeaveMedia())return;box.replaceChildren();renderMedia(box,mode,'memories',p.id);},true));card.append(button('Retoucher',()=>{if(!mayLeaveMedia())return;box.replaceChildren();renderMedia(box,mode,'retouch',p.id);},true));card.append(button('Consulter le JPEG',async()=>{try{const d=await Auth.media('read',{id:p.id});if(!s.alive||!card.isConnected)return;const link=create('a','btn outline','Ouvrir (lien valable 15 min)');link.href=d.url;link.target='_blank';link.rel='noopener noreferrer';card.querySelector('.media-signed')?.remove();link.classList.add('media-signed');card.append(link);}catch(e){if(s.alive)status.textContent=message(e);}},true));
    }else card.append(create('p','','Transfert non confirmé · espace réservé.'));
    gallery.append(card);
   }
@@ -115,7 +117,12 @@ export function renderMedia(box,mode,tab='photo',initialId=null){
    x.state='sending';x.detail='Envoi vers le serveur…';update();
    try{const data=await packet(x.main,x.thumb);if(!s.alive)break;
     const r=await Auth.media('upload',data,n=>{x.detail=n===100?'Contrôle Backblaze…':'Envoi '+n+' %';update();});
-    if(s.alive&&profile&&r.id&&r.state==='ready'&&!records(profile).has(r.id))records(profile).set(r.id,{meta:x.meta});x.state=r.state==='ready'?'done':'uncertain';x.detail=r.duplicate?(r.state==='ready'?'Déjà enregistrée.':'Doublon non confirmé, espace réservé.'):'Envoi confirmé.';
+    x.state=r.state==='ready'?'done':'uncertain';x.detail=r.duplicate?(r.state==='ready'?'Déjà enregistrée.':'Doublon non confirmé, espace réservé.'):'Envoi confirmé.';
+    if(s.alive&&profile&&r.id&&r.state==='ready'){
+     const loc=locationOf(x.meta);
+     if(loc)try{const result=await saveAuto(r.id,loc);if(s.alive)records(profile).set(r.id,{...result.record,meta:x.meta});x.detail+=' · GPS privé enregistré'}catch{x.detail+=' · GPS non enregistré, réessaie avec le fichier source.'}
+     else x.detail+=' · Aucun GPS EXIF';
+    }
     if(r.state!=='ready'&&!r.duplicate)x.detail='Réponse non confirmée.';
    }catch(e){x.state='error';x.detail=message(e);}
    finally{clearURL(s,x.url);x.url=null;x.main=x.thumb=null;update();}

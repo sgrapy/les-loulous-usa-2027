@@ -1,7 +1,9 @@
-import {COLLECTIONS,ARTWORK,artworkURL} from './sticker-catalog.js?v=0.8.18';
-import {create as el} from '../../utils/dom.js?v=0.8.18';
-import {MAX_STICKERS,MAX_IMAGE_CHARS,DESTINATIONS,STYLES,TEMPLATES,THEMES,normalizeLayer,layerFromTemplate,nearestDestination,recommended,hitLayer,positionLayer,rotateAngle,moveOrder} from './stickers-model.js?v=0.8.18';
-import {drawSelection} from './stickers-render.js?v=0.8.18';
+import {geo,weather,locationOf} from './photo-geo.js?v=0.8.19';
+import {inspect} from './exif.js?v=0.8.19';
+import {COLLECTIONS,ARTWORK,artworkURL} from './sticker-catalog.js?v=0.8.19';
+import {create as el} from '../../utils/dom.js?v=0.8.19';
+import {MAX_STICKERS,MAX_IMAGE_CHARS,DESTINATIONS,STYLES,TEMPLATES,THEMES,normalizeLayer,layerFromTemplate,nearestDestination,recommended,hitLayer,positionLayer,rotateAngle,moveOrder} from './stickers-model.js?v=0.8.19';
+import {drawSelection} from './stickers-render.js?v=0.8.19';
 const b=(t,fn)=>{const a=el('button','btn outline',t);a.type='button';a.onclick=fn;return a;};
 const select=(options)=>{const a=el('select','');for(const [v,t] of options){const o=el('option','',t);o.value=v;a.append(o);}return a;};
 const field=(t,i)=>{const a=el('label','retouch-label');a.append(el('span','',t),i);return a;};
@@ -28,11 +30,34 @@ export function stickerUI({group,canvas,get,commit,preview,redraw,alive,busy,com
  const edit=b('Activer le déplacement tactile',()=>{mode=!mode;canvas.classList.toggle('sticker-touch',mode);edit.textContent=mode?'Quitter le déplacement tactile':'Activer le déplacement tactile';edit.setAttribute('aria-pressed',String(mode));redraw();});
  const value=input();value.placeholder='Ex. 10 juillet, 28 °C, 120 km';const subtitle=input();subtitle.placeholder='Facultatif';
  const dynamic=select(Object.values(TEMPLATES).map(x=>[x.id,x.label]));
+ let conditions=null,weatherSeq=0;
+ const forecast=el('p');
+ function autoValue(){
+  const auto=['temperature','weather'].includes(dynamic.value);
+  value.readOnly=auto;value.value=auto&&conditions?(dynamic.value==='temperature'?conditions.temp+' °C':conditions.sky):'';
+  value.placeholder=auto?'Météo indisponible':'Valeur';
+ }
+ dynamic.onchange=autoValue;
+ async function locateFile(file,id){
+  const seq=++weatherSeq;conditions=null;date.value='';choose('','');autoValue();forecast.textContent='Recherche météo…';
+  try{
+   const loc=id?(await geo('list',id))[id]:locationOf(await inspect(file));
+   if(!alive()||seq!==weatherSeq)return;
+   if(!loc)throw Error();
+   date.value=loc.date.slice(0,10);
+   choose(loc.city,DESTINATIONS.find(d=>d[0]===loc.city)?.[1]||'');
+   const m=await weather(loc,date.value,loc.date.slice(11,16),'');
+   if(!alive()||seq!==weatherSeq)return;
+   if(!m)throw Error();
+   conditions=m;autoValue();forecast.textContent='Open-Meteo · '+m.temp+' °C · '+m.sky+' · estimation horaire';
+  }catch{if(seq===weatherSeq)forecast.textContent='Météo indisponible pour cette photo.'}
+ }
  const addDynamic=b('Ajouter le sticker',()=>{
   const t=TEMPLATES[dynamic.value];let v=value.value.trim();
+  if(value.readOnly&&!v){msg.textContent='Météo indisponible pour cette photo.';return}
   if(!v&&t.id==='city')v=city;if(!v&&t.id==='state')v=state;
   if(!v){msg.textContent='Renseigne la valeur réelle ou choisis une destination.';return;}
-  add(layerFromTemplate(t,v,subtitle.value));value.value='';subtitle.value='';
+  add(layerFromTemplate(t,v,subtitle.value));value.value='';subtitle.value='';autoValue();
  });
  const date=input('date');const dateAdd=b('Ajouter la date choisie',()=>{if(!date.value)return;const d=new Date(date.value+'T12:00:00Z');if(!Number.isFinite(d.getTime()))return;add(layerFromTemplate(TEMPLATES.date,new Intl.DateTimeFormat('fr-FR',{dateStyle:'long',timeZone:'UTC'}).format(d)));});
  const dayAdd=b('Ajouter le jour du road trip',()=>{if(!date.value)return;const n=Math.round((Date.parse(date.value+'T00:00:00Z')-Date.parse('2027-07-07T00:00:00Z'))/86400000)+1;if(n<1||n>22){msg.textContent='Date en dehors du séjour prévu (7–28 juillet 2027).';return;}add(layerFromTemplate(TEMPLATES.day,'JOUR '+n));});
@@ -47,7 +72,7 @@ export function stickerUI({group,canvas,get,commit,preview,redraw,alive,busy,com
   add(normalizeLayer({style:'image',image:data,aspect:buffer.width/buffer.height,text:f.name.slice(0,40),size:40}));
  }catch{if(alive())msg.textContent='Sticker illisible ou trop volumineux. Utilise un PNG/WebP transparent de 5 Mio maximum.';}finally{image?.close();if(buffer)buffer.width=buffer.height=1;}
  };
- zone.append(field('Destination',citySelect),field('État',manualState),gps,msg,field('Collection',collection),field('Style illustré',styleFilter),field('Rechercher',filter),fav,used,library,paging,el('h4','','Sticker dynamique / texte'),field('Type',dynamic),field('Valeur réelle (saisie)',value),field('Sous-titre',subtitle),addDynamic,field('Date de prise de vue (saisie)',date),dateAdd,dayAdd,el('h4','','Image personnelle'),field('PNG / WebP transparent',importImage),edit,el('h4','','Calques · du fond vers le premier plan'),layers,props);
+ zone.append(forecast,field('Destination',citySelect),field('État',manualState),gps,msg,field('Collection',collection),field('Style illustré',styleFilter),field('Rechercher',filter),fav,used,library,paging,el('h4','','Sticker dynamique / texte'),field('Type',dynamic),field('Valeur réelle (saisie)',value),field('Sous-titre',subtitle),addDynamic,field('Date de prise de vue (saisie)',date),dateAdd,dayAdd,el('h4','','Image personnelle'),field('PNG / WebP transparent',importImage),edit,el('h4','','Calques · du fond vers le premier plan'),layers,props);
  group.append(zone);
  function add(l){if(!l||busy()||!alive())return;const a=get();if(a.length>=MAX_STICKERS){msg.textContent='20 stickers maximum.';return;}selected=a.length;commit([...a,{...l,x:50,y:Math.max(20,76-(selected%5)*10)}]);msg.textContent='Sticker ajouté.';}
  function drawLibrary(){
@@ -106,5 +131,5 @@ export function stickerUI({group,canvas,get,commit,preview,redraw,alive,busy,com
  }
  canvas.addEventListener('pointerup',e=>end(e));canvas.addEventListener('pointercancel',e=>end(e,true));canvas.addEventListener('lostpointercapture',e=>end(e,true));
  drawLibrary();
- return {sync,images,prepare:async(a)=>{await Promise.all(a.map(ensure));},selection:()=>{if(mode&&!compare()&&get()[selected])drawSelection(canvas.getContext('2d'),get()[selected],canvas.width,canvas.height);},reset:()=>{selected=-1;mode=false;canvas.classList.remove('sticker-touch');edit.textContent='Activer le déplacement tactile';pointers.clear();gesture=null;images.clear();pending.clear();}};
+ return {locateFile,sync,images,prepare:async(a)=>{await Promise.all(a.map(ensure));},selection:()=>{if(mode&&!compare()&&get()[selected])drawSelection(canvas.getContext('2d'),get()[selected],canvas.width,canvas.height);},reset:()=>{selected=-1;mode=false;canvas.classList.remove('sticker-touch');edit.textContent='Activer le déplacement tactile';pointers.clear();gesture=null;images.clear();pending.clear();}};
 }

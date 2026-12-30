@@ -1,9 +1,10 @@
-import {create as el} from '../../utils/dom.js?v=0.8.18';
-import {cities,states,stateIndex,skies,dates,badge} from './context-values.js?v=0.8.18';
-import {COLLECTIONS} from '../media/sticker-catalog.js?v=0.8.18';
+import {weather} from '../media/photo-geo.js?v=0.8.19';
+import {create as el} from '../../utils/dom.js?v=0.8.19';
+import {cities,states,stateIndex,skies,dates,badge} from './context-values.js?v=0.8.19';
+import {COLLECTIONS} from '../media/sticker-catalog.js?v=0.8.19';
 export function contextPanel(meta,city,add,packs){
  const box=el('details','context-badges'),fields=el('div'),choices=el('div','layer-tools');
- box.append(el('summary','','Stickers du voyage · lieu, heure et chiffres'),el('p','','Suggestions locales à vérifier. Heure de l’appareil sans conversion. Météo et kilomètres à renseigner. Seuls les stickers ajoutés seront partagés.'),fields,choices);
+ box.append(el('summary','','Stickers du voyage · lieu, heure et chiffres'),el('p','','Suggestions locales à vérifier. Heure de l’appareil sans conversion. Météo automatique par lieu arrondi. Kilomètres à renseigner. Seuls les stickers ajoutés seront partagés.'),fields,choices);
  function field(title,type,value,values){
   const label=el('label','',title),i=el(values?'select':'input');
   if(values)for(const v of ['',...values]){const o=el('option','',v||'—');o.value=v;i.append(o)}
@@ -34,5 +35,20 @@ export function contextPanel(meta,city,add,packs){
   }
   if(!values.length)choices.append(el('p','','Renseigne une valeur pour créer un sticker.'));
  }
- town.oninput=local;local();return box;
+ const note=el('p');box.append(note);temp.readOnly=true;
+ let seq=0,timer;
+ function refresh(){
+  const stamp=++seq;clearTimeout(timer);temp.value='';sky.value='';draw();
+  note.textContent='Recherche météo…';
+  timer=setTimeout(async()=>{
+   try{
+    const m=await weather(meta.location,date.value,time.value,town.value);
+    if(seq!==stamp)return;
+    if(!m)throw Error();
+    temp.value=m.temp;sky.value=m.sky;draw();
+    note.textContent='Open-Meteo · estimation horaire locale · '+m.temp+' °C';
+   }catch{if(seq===stamp)note.textContent='Température indisponible. Vérifie la date, l’heure, le lieu et la connexion.'}
+  },350);
+ }
+ town.oninput=()=>{local();refresh()};date.oninput=time.oninput=refresh;local();refresh();return box;
 }

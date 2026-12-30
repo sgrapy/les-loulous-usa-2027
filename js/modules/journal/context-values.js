@@ -1,6 +1,7 @@
-import {nearestDestination} from '../media/stickers-model.js?v=0.8.18';
-import {artworkURL,ART_BY_ID} from '../media/sticker-catalog.js?v=0.8.18';
-import {inspect} from '../media/exif.js?v=0.8.18';
+import {locationOf} from '../media/photo-geo.js?v=0.8.19';
+import {nearestDestination} from '../media/stickers-model.js?v=0.8.19';
+import {artworkURL,ART_BY_ID} from '../media/sticker-catalog.js?v=0.8.19';
+import {inspect} from '../media/exif.js?v=0.8.19';
 // Codes persistants, conserver les positions.
 export const cities=['Seattle','Baker City','Elko','Las Vegas','Palm Springs','San Diego','Los Angeles','Hollywood','Malibu','Santa Monica','Beverly Hills','San Francisco','Sacramento','Eureka','Eugene','Salem','Portland','Forks'];
 export const states=['Washington','Oregon','Nevada','Californie','Idaho'];
@@ -9,7 +10,7 @@ export const skies=['Soleil','Éclaircies','Nuageux','Pluie','Orage','Brouillard
 const origin=Date.UTC(2000,0,1),day=86400000;
 export async function suggest(file){
  const {date,lat,lon}=await inspect(file),place=nearestDestination(lat,lon,20);
- return {date:date?.slice(0,10)||'',time:date?.slice(11,16)||'',city:place?.city||''};
+ return {location:locationOf({lat,lon,date}),date:date?.slice(0,10)||'',time:date?.slice(11,16)||'',city:place?.city||''};
 }
 export function dates(s){
  const t=Date.parse(s+'T00:00:00Z');

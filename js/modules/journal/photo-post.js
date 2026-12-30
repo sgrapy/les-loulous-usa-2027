@@ -1,12 +1,13 @@
-import {postcard} from "./postcard.js?v=0.8.18";
-import {suggest} from './context-values.js?v=0.8.18';
-import {decorate} from './layers.js?v=0.8.18';
-import {queuePanel} from "./queue-ui.js?v=0.8.18";
-import {Auth} from '../../services/auth.js?v=0.8.18';
-import {create as el} from '../../utils/dom.js?v=0.8.18';
-import {compressPhoto,packet} from '../media/compression.js?v=0.8.18';
-import {editLayers} from './layer-editor.js?v=0.8.18';
-import {AUDIENCES} from './model.js?v=0.8.18';
+import {saveAuto,geo} from '../media/photo-geo.js?v=0.8.19';
+import {postcard} from "./postcard.js?v=0.8.19";
+import {suggest} from './context-values.js?v=0.8.19';
+import {decorate} from './layers.js?v=0.8.19';
+import {queuePanel} from "./queue-ui.js?v=0.8.19";
+import {Auth} from '../../services/auth.js?v=0.8.19';
+import {create as el} from '../../utils/dom.js?v=0.8.19';
+import {compressPhoto,packet} from '../media/compression.js?v=0.8.19';
+import {editLayers} from './layer-editor.js?v=0.8.19';
+import {AUDIENCES} from './model.js?v=0.8.19';
 const btn=(t,fn)=>{const a=el('button','btn outline',t);a.type='button';a.onclick=fn;return a};
 const select=(items)=>{const a=el('select');for(const [v,t] of items){const o=el('option','',t);o.value=v;a.append(o)}a.value=items[0][0];return a};
 function label(t,i){const l=el('label','moment-field',t);l.append(i);return l}
@@ -41,6 +42,9 @@ export function composer(root,state,live,refresh,owner){
  const audience=select(['private',...state.policy.audiences.filter(x=>['travelers','members','selected'].includes(x))].map(k=>[k,AUDIENCES[k]]));
  const checks=state.members.map(m=>{const c=el('input');c.type='checkbox';c.value=m.id;people.append(label(m.name,c));return c});
  const tools=el('div','moment-tools'),stickers=btn('Décorer la photo sélectionnée',()=>{if(current)editLayers(panel,current,draw,city.value)});
+ async function hydrate(row){
+  try{const m=(await geo('list',row.id))[row.id];if(m)row.context={location:m,city:m.city,date:m.date.slice(0,10),time:m.date.slice(11,16)}}catch{}
+ }
  const cardButton=btn("Carte postale ou collage",()=>{if(busy||!live())return;if(rows.length<1||rows.length>4){status.textContent="Sélectionne 1 à 4 photos.";return}postcard(panel,rows,city.value,live,c=>{release();current={...c,url:url(c.main),sticker:""};rows.splice(0,rows.length,current);audience.value="private";checks.forEach(c=>c.checked=false);audience.onchange();draw();status.textContent="Montage prêt. Vérifie le texte et les destinataires."})});
  function draw(){
  grid.replaceChildren();stickers.hidden=cardButton.hidden=!rows.length;
@@ -72,7 +76,7 @@ export function composer(root,state,live,refresh,owner){
  const b=btn('…',()=>{});b.disabled=true;tray.append(b);
  Auth.media('read',{id:p.id,thumbnail:true}).then(x=>{b.replaceChildren(image(x.url,''));b.disabled=false;b.onclick=()=>{
  if(rows.length>=20||rows.some(r=>r.id===p.id)){status.textContent='Photo déjà choisie ou limite atteinte.';return}
- current={id:p.id,url:x.url,sticker:''};rows.push(current);draw();status.textContent='Photo ajoutée.'}}).catch(()=>b.textContent='Indisponible')
+ current={id:p.id,url:x.url,sticker:''};rows.push(current);hydrate(current);draw();status.textContent='Photo ajoutée.'}}).catch(()=>b.textContent='Indisponible')
  }
  if(page)tray.append(btn('Précédent',()=>{page--;browse()}));if(photos.length>(page+1)*8)tray.append(btn('Suivant',()=>{page++;browse()}));
  }catch{tray.textContent='Photothèque inaccessible.'}
@@ -93,6 +97,7 @@ export function composer(root,state,live,refresh,owner){
  if(!live())return;
  if(!r.id){status.textContent='Envoi '+(i+1)+' / '+rows.length;
  const binary=await packet(r.main,r.thumb);if(!live())return;const result=await Auth.media('upload',binary);if(result.state!=='ready'||!result.id)throw Error();r.id=result.id}
+ if(r.main&&r.context?.location)await saveAuto(r.id,r.context.location);
  }
  if(!live())return;
  if(new Set(rows.map(r=>r.id)).size!==rows.length){status.textContent='Deux photos sont identiques. Retire le doublon.';return}
@@ -114,7 +119,7 @@ export function composer(root,state,live,refresh,owner){
  try{
  const loaded=[];
  for(const item of p.content.photos){
- const x=await Auth.media('read',{id:item.id,thumbnail:true});if(!live())return;loaded.push({...item,url:x.url})
+ const x=await Auth.media('read',{id:item.id,thumbnail:true});if(!live())return;loaded.push({...item,url:x.url});hydrate(loaded.at(-1))
  }
  release();rows.splice(0,rows.length,...loaded);current=rows[0];editing=p;story.checked=p.content.type==='story';text.value=p.content.body;city.value=p.content.city;mood.value=p.content.summary;
  audience.value='private';checks.forEach(c=>c.checked=false);audience.onchange();draw();status.textContent='Modification en cours · choisis de nouveau les destinataires.';panel.scrollIntoView();

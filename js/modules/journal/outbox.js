@@ -1,5 +1,6 @@
-import {derive,MAX_AGE} from '../../services/offline.js?v=0.8.18';
-import {packet} from '../media/compression.js?v=0.8.18';
+import {saveAuto} from '../media/photo-geo.js?v=0.8.19';
+import {derive,MAX_AGE} from '../../services/offline.js?v=0.8.19';
+import {packet} from '../media/compression.js?v=0.8.19';
 const bytes=s=>new TextEncoder().encode(s);
 const params=r=>({name:'AES-GCM',iv:r.iv,additionalData:bytes(JSON.stringify([r.owner,r.id,r.created]))});
 export async function seal(owner,phrase,fields,rows){
@@ -9,7 +10,7 @@ export async function seal(owner,phrase,fields,rows){
  for(const p of rows){
   const data=p.id?null:await packet(p.main,p.thumb);
   if(data)parts.push(data);
-  photos.push({id:p.id||null,sticker:p.sticker||'',size:data?.length||0});
+  photos.push({location:p.main?p.context?.location||null:null,id:p.id||null,sticker:p.sticker||'',size:data?.length||0});
  }
  const meta=bytes(JSON.stringify({...fields,photos})),head=new DataView(new ArrayBuffer(4));
  head.setUint32(0,meta.length);
@@ -71,6 +72,7 @@ export async function deliver(r,phrase,owner,api,live,checkpoint=async()=>{}){
    p.id=id;
    check();await checkpoint(content);
   }
+  if(p.location){check();await saveAuto(id,p.location,api)}
   photos.push({id,sticker:p.sticker});
  }
  if(new Set(photos.map(p=>p.id)).size!==photos.length)throw Error('DUPLICATE');
@@ -86,7 +88,7 @@ export async function deliver(r,phrase,owner,api,live,checkpoint=async()=>{}){
 }
 export async function progress(r,phrase,content){
  const next={...r,iv:crypto.getRandomValues(new Uint8Array(12))};
- const photos=content.photos.map(({id,size,sticker})=>({id,size,sticker}));
+ const photos=content.photos.map(({id,size,sticker,location})=>({id,size,sticker,location}));
  const meta=bytes(JSON.stringify({...content,photos})),head=new DataView(new ArrayBuffer(4));
  head.setUint32(0,meta.length);
  const binary=content.photos.map(p=>p.binary).filter(Boolean);

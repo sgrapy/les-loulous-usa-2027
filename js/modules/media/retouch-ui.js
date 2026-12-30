@@ -1,10 +1,10 @@
-import {stickerUI} from './stickers-ui.js?v=0.8.18';
-import {MAX_PROJECT_CHARS} from './stickers-model.js?v=0.8.18';
-import {Auth} from '../../services/auth.js?v=0.8.18';
-import {create as el} from '../../utils/dom.js?v=0.8.18';
-import {compressPhoto,packet,formatBytes,LIMITS} from './compression.js?v=0.8.18';
-import {defaults,RANGES,RATIOS,PRESETS,normalize,applyPreset,History,projectJSON,readProject} from './retouch-model.js?v=0.8.18';
-import {decodeImage,renderImage,encodeCanvas} from './retouch-render.js?v=0.8.18';
+import {stickerUI} from './stickers-ui.js?v=0.8.19';
+import {MAX_PROJECT_CHARS} from './stickers-model.js?v=0.8.19';
+import {Auth} from '../../services/auth.js?v=0.8.19';
+import {create as el} from '../../utils/dom.js?v=0.8.19';
+import {compressPhoto,packet,formatBytes,LIMITS} from './compression.js?v=0.8.19';
+import {defaults,RANGES,RATIOS,PRESETS,normalize,applyPreset,History,projectJSON,readProject} from './retouch-model.js?v=0.8.19';
+import {decodeImage,renderImage,encodeCanvas} from './retouch-render.js?v=0.8.19';
 const labels={brightness:'Luminosité',exposure:'Exposition',contrast:'Contraste',saturation:'Saturation',vibrance:'Vibrance',temperature:'Température',tint:'Teinte',highlights:'Hautes lumières',shadows:'Ombres',whites:'Blancs',blacks:'Noirs',sharpness:'Netteté',grain:'Grain',vignette:'Vignettage',blur:'Flou',straighten:'Horizon (°)',left:'Marge gauche (%)',right:'Marge droite (%)',top:'Marge haute (%)',bottom:'Marge basse (%)',textSize:'Taille (%)',textX:'Position X (%)',textY:'Position Y (%)',border:'Bordure (%)'};
 const errors={FORMAT_IMAGE:'Format non compatible ou fichier trop volumineux.',DECODE_IMAGE:'Image non décodable sur cet appareil.',DIMENSIONS:'Dimensions non prises en charge (50 mégapixels maximum).',ENCODAGE_INDISPONIBLE:'Format d’export non pris en charge par ce navigateur.',MEDIA_QUOTA:'Plafond atteint. Aucun dépassement autorisé.',MEDIA_PAUSED:'Transferts suspendus.',ACCESS_DENIED:'Accès refusé.',PROJET_INVALIDE:'Projet JSON non compatible.',LOGO_INDISPONIBLE:'Logo indisponible : réessaie ou désactive le logo.',STICKER_IMAGE:'Un sticker image est illisible. Retire-le avant export.'};
 const btn=(label,fn)=>{const b=el('button','btn outline',label);b.type='button';b.onclick=fn;return b;};
@@ -59,7 +59,7 @@ export function renderRetouch(box,s,initialId=null){
   if(busy||!live())return;if(dirty&&!confirm('Remplacer la photo et abandonner les réglages en cours ?'))return;
   const n=++request;lock(true);status.textContent='Décodage local…';
   try{const img=await decodeImage(file);if(!live()||n!==request){img.close();return;}
-   source?.close();source=img;sourceName=file.name||'photo';loadedId=id;history=new History();draft=history.value;stickers?.reset();compare=false;before.textContent='Voir l’original';dirty=false;s.dirty=false;sourceLabel.textContent=(id?'Copie privée compressée':'Fichier local')+' · '+img.width+' × '+img.height+' px';status.textContent='Photo prête. Retouche locale uniquement.';schedule();
+   source?.close();source=img;sourceName=file.name||'photo';loadedId=id;void stickers?.locateFile(file,id);history=new History();draft=history.value;stickers?.reset();compare=false;before.textContent='Voir l’original';dirty=false;s.dirty=false;sourceLabel.textContent=(id?'Copie privée compressée':'Fichier local')+' · '+img.width+' × '+img.height+' px';status.textContent='Photo prête. Retouche locale uniquement.';schedule();
   }catch(e){fail(e);}finally{lock(false);}
  }
  picker.onchange=()=>{const f=picker.files?.[0];picker.value='';if(f)void setSource(f);};

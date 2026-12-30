@@ -1,14 +1,15 @@
-import {storyCard} from './stories.js?v=0.8.14';
-import {composer,gallery} from './photo-post.js?v=0.8.14';
+import {byline,mosaic,split} from './timeline.js?v=0.8.15';
+import {storyCard} from './stories.js?v=0.8.15';
+import {composer,gallery} from './photo-post.js?v=0.8.15';
 let moment=null;
-import {discussion} from './social.js?v=0.8.14';
-import {Auth} from '../../services/auth.js?v=0.8.14';
-import {profile} from '../../core/session.js?v=0.8.14';
-import {create} from '../../utils/dom.js?v=0.8.14';
-import {button,field,selectField,statusNode} from '../../components/account-ui.js?v=0.8.14';
-import {TYPES,AUDIENCES,emptyContent,validateContent,normalizeFeed,filterFeed,postStatus} from './model.js?v=0.8.14';
+import {discussion} from './social.js?v=0.8.15';
+import {Auth} from '../../services/auth.js?v=0.8.15';
+import {profile} from '../../core/session.js?v=0.8.15';
+import {create} from '../../utils/dom.js?v=0.8.15';
+import {button,field,selectField,statusNode} from '../../components/account-ui.js?v=0.8.15';
+import {TYPES,AUDIENCES,emptyContent,validateContent,normalizeFeed,filterFeed,postStatus} from './model.js?v=0.8.15';
 
-import {createBlockEditor,renderBlocks} from './block-ui.js?v=0.8.14';
+import {createBlockEditor,renderBlocks} from './block-ui.js?v=0.8.15';
 
 let editorPending=()=>false,unloadHandler=null;
 export function mayLeaveJournal(){return !editorPending()||confirm('Des modifications du journal ne sont pas encore confirmées par le serveur. Quitter quand même ?')}
@@ -24,9 +25,26 @@ function article(card,p,meta=''){
  if(p.summary)card.append(create('p','journal-summary',p.summary));
  if(p.blocks){try{renderBlocks(card,p.blocks)}catch{card.append(create('p','journal-body',p.body||''))}}else if(p.body)card.append(create('p','journal-body',p.body));
 }
-function list(host,posts,social=false){
- host.replaceChildren();if(!posts.length){host.append(create('p','hint','Aucune publication à afficher.'));return}
- for(const p of posts){const card=create('article','journal-card');if(p.until){storyCard(card,p);if(p.until>Date.now())host.append(card);continue}article(card,p,[p.date,p.author].filter(Boolean).join(' · '));if(social)discussion(card,p.id);host.append(card)}
+function list(host,posts,social=false,compact=false){
+ host.replaceChildren();
+ const {stories,regular}=split(posts,compact);
+ if(stories.length){
+  const rail=create('section','feed-stories');rail.setAttribute('aria-label','Stories photo');
+  host.append(rail);
+  for(const p of stories){const tile=create('article','feed-story');rail.append(tile);storyCard(tile,p)}
+ }
+ if(!regular.length&&!stories.length)host.append(create('p','hint','Aucune publication à afficher.'));
+ for(const p of regular){
+  const card=create('article','journal-card feed-post');host.append(card);
+  card.append(byline(p,TYPES[p.type]));
+  if(!p.photos)article(card,{...p,city:''});
+  else{
+   if(p.summary)card.append(create('p','journal-summary',p.summary));
+   if(p.body)card.append(create('p','journal-body',p.body));
+   mosaic(card,p);
+  }
+  if(social)discussion(card,p.id);
+ }
 }
 function feed(host,fetchPosts,live,{compact=false,publicFeed=false}={}){
  const root=create('section','journal-feed');host.append(root);
@@ -36,7 +54,7 @@ function feed(host,fetchPosts,live,{compact=false,publicFeed=false}={}){
  const [lq,q]=field('Rechercher une publication','input',{type:'search',placeholder:'Titre, ville, auteur…'});
  const [lt,t]=selectField('Type de publication',[['','Tous les types'],...Object.entries(TYPES)],'');
  if(!compact){const filters=create('div','journal-filters');filters.append(lq,lt);root.append(filters)}
- const draw=()=>list(results,filterFeed(items.filter(p=>!p.until||p.until>Date.now()),q.value||'',t.value||'').slice(0,compact?3:100),!publicFeed&&!compact);
+ const draw=()=>list(results,filterFeed(items.filter(p=>!p.until||p.until>Date.now()),q.value||'',t.value||''),!publicFeed&&!compact,compact);
  q.oninput=draw;t.onchange=draw;
  const reload=async()=>{const stamp=++seq;status.textContent='Chargement…';
   // Revalider les droits avant de redessiner le contenu.
@@ -141,7 +159,7 @@ export function renderJournalEditor(box){
    if(!p.deleted){
     if(active&&p.content.photos)opts.push(button('Modifier les photos',()=>moment.edit(p),'btn outline'));
     if(active&&!p.content.photos)opts.push(button('Modifier',()=>edit(p),'btn outline'));
-    if(active&&!p.content.photos)opts.push(button('Historique privé',async()=>{if(busy||!live())return;try{const versions=await Auth.rpc('loulous_journal_history',{p_id:p.id});if(!live()||!Array.isArray(versions))return;share.replaceChildren(create('h4','','Versions précédentes (50 dernières)'));for(const v of versions){const row=create('div','journal-card');row.append(create('p','journal-meta','Révision '+v.revision));article(row,v.content);row.append(button('Restaurer cette version dans l’éditeur',()=>edit(p,v.content),'btn outline'));share.append(row)}if(!versions.length)share.append(create('p','hint','Aucune version enregistrée depuis v0.8.14.'))}catch(e){status.textContent=msg(e)}},'btn outline'));
+    if(active&&!p.content.photos)opts.push(button('Historique privé',async()=>{if(busy||!live())return;try{const versions=await Auth.rpc('loulous_journal_history',{p_id:p.id});if(!live()||!Array.isArray(versions))return;share.replaceChildren(create('h4','','Versions précédentes (50 dernières)'));for(const v of versions){const row=create('div','journal-card');row.append(create('p','journal-meta','Révision '+v.revision));article(row,v.content);row.append(button('Restaurer cette version dans l’éditeur',()=>edit(p,v.content),'btn outline'));share.append(row)}if(!versions.length)share.append(create('p','hint','Aucune version enregistrée depuis v0.8.15.'))}catch(e){status.textContent=msg(e)}},'btn outline'));
     if(p.audience!=='private')opts.push(button('Retirer du journal',()=>{if(confirm('Retirer cette publication ?'))return write(p.id,p.revision,'retract')},'btn outline'));
     opts.push(button('Mettre à la corbeille',()=>{if(confirm('Retirer et placer ce texte dans la corbeille ?'))return write(p.id,p.revision,'trash')},'btn outline'));
     if(active&&!state.policy.paused&&state.policy.audiences.length)opts.push(button('Choisir la diffusion',()=>{share.replaceChildren();publication(p,share)},'btn outline'));

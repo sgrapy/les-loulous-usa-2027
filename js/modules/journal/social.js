@@ -1,5 +1,5 @@
-import {Auth} from '../../services/auth.js?v=0.8.14';
-import {create as el} from '../../utils/dom.js?v=0.8.14';
+import {Auth} from '../../services/auth.js?v=0.8.15';
+import {create as el} from '../../utils/dom.js?v=0.8.15';
 export const symbols=['❤️','👍','😂','😍','👏','🇺🇸','🥹','😮','🤩','✈️'];
 export function choices(raw){
  const a=raw.split('\n').map(x=>x.trim()).filter(Boolean);
@@ -9,7 +9,7 @@ export function discussion(host,id){
  const root=el('details','social'),status=el('p'),body=el('div'),form=el('div'),mode=el('strong'),text=el('textarea');
  let busy=false,target=null,editing=false;
  const btn=(label,fn)=>{const b=el('button','btn outline',label);b.type='button';b.onclick=fn;return b};
- root.append(el('summary','',id?'Commentaires, réactions et sondage':'Livre d’or des membres'),status,body,form);host.append(root);
+ root.append(el('summary','',id?'Discussion et sondage':'Livre d’or des membres'),status);if(id)root.append(form,body);else root.append(body,form);
  status.role='status';text.maxLength=1500;text.placeholder=id?'Écrire un commentaire…':'Laisser un mot à la famille…';text.setAttribute('aria-label',text.placeholder);
  function reset(){mode.textContent='';target=null;editing=false;text.value=''}
  function compose(n,edit){
@@ -55,5 +55,19 @@ export function discussion(host,id){
  }catch{body.replaceChildren();status.textContent='Échange indisponible. Vérifie les droits, la connexion et la migration v0.8.14. Actualise avant de réessayer.'}
  finally{busy=false;text.disabled=false}
  }
- root.ontoggle=()=>{if(root.open)run()};
+ let focusComment=false;
+ if(id){
+  const shortcuts=el('div','feed-actions');
+  const open=comment=>{
+   focusComment=comment;
+   if(root.open){if(comment)text.focus();else body.querySelector('.social-bar button')?.focus()}
+   else root.open=true;
+  };
+  shortcuts.append(btn('♡ Réagir',()=>open(false)),btn('Commenter',()=>open(true)));
+  host.append(shortcuts);
+  form.className='feed-compose';
+
+ }
+ host.append(root);
+ root.ontoggle=async()=>{if(root.open){await run();if(root.open&&focusComment)text.focus();else if(root.open&&id)body.querySelector?.('.social-bar button')?.focus();focusComment=false}};
 }

@@ -1,7 +1,7 @@
-import {DAYS} from '../preparation/model.js?v=0.8.14';
-import {MODES} from '../trips/model.js?v=0.8.14';
-import {can,manualDistances,manualDurations,FIELDS} from '../statistics/daily-model.js?v=0.8.14';
-import {buildStats,datesFor} from '../statistics/model.js?v=0.8.14';
+import {DAYS} from '../preparation/model.js?v=0.8.15';
+import {MODES} from '../trips/model.js?v=0.8.15';
+import {can,manualDistances,manualDurations,FIELDS} from '../statistics/daily-model.js?v=0.8.15';
+import {buildStats,datesFor} from '../statistics/model.js?v=0.8.15';
 export const INDICATORS={
  planned:{label:'Distance prévue',category:'general',unit:'km',kind:'sum'},
  distance:{label:'Distance réalisée',category:'general',unit:'km',kind:'sum'},

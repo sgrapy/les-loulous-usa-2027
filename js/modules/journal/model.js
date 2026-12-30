@@ -1,4 +1,4 @@
-import {validateBlocks,plainBody} from './blocks.js?v=0.8.14';
+import {validateBlocks,plainBody} from './blocks.js?v=0.8.15';
 export const TYPES=Object.freeze({
  article:'Article',express:'Publication express',anecdote:'Anecdote',discovery:'Découverte touristique',daily:'Bilan libre',
  message:'Message court',favorite:'Coup de cœur',golden:'Golden hour',story:'Story (24 h)',comparison:'France / USA',unusual:'Moment insolite',retrospective:'Rétrospective'
@@ -26,6 +26,7 @@ export function normalizeFeed(value){
    if(p.type==='story'){c.until=Date.parse(p.expires_at);if(!Number.isFinite(c.until))throw Error('JOURNAL_INVALID')}
    c.photos=p.photos.map(({id,sticker})=>({id,sticker}));
   }
+  if(typeof p.avatar==="string")c.avatar=p.avatar;
   return {...c,id:p.id,author:p.author,date:p.date};
  });
 }

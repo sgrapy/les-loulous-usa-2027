@@ -1,9 +1,9 @@
-import {queuePanel} from "./queue-ui.js?v=0.8.14";
-import {Auth} from '../../services/auth.js?v=0.8.14';
-import {create as el} from '../../utils/dom.js?v=0.8.14';
-import {compressPhoto,packet} from '../media/compression.js?v=0.8.14';
-import {ARTWORK,artworkURL,COLLECTIONS} from '../media/sticker-catalog.js?v=0.8.14';
-import {AUDIENCES} from './model.js?v=0.8.14';
+import {queuePanel} from "./queue-ui.js?v=0.8.15";
+import {Auth} from '../../services/auth.js?v=0.8.15';
+import {create as el} from '../../utils/dom.js?v=0.8.15';
+import {compressPhoto,packet} from '../media/compression.js?v=0.8.15';
+import {ARTWORK,artworkURL,COLLECTIONS} from '../media/sticker-catalog.js?v=0.8.15';
+import {AUDIENCES} from './model.js?v=0.8.15';
 const btn=(t,fn)=>{const a=el('button','btn outline',t);a.type='button';a.onclick=fn;return a};
 const select=(items)=>{const a=el('select');for(const [v,t] of items){const o=el('option','',t);o.value=v;a.append(o)}a.value=items[0][0];return a};
 function label(t,i){const l=el('label','moment-field',t);l.append(i);return l}

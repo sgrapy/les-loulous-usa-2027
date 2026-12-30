@@ -1,15 +1,15 @@
-import {settings} from '../../services/settings.js?v=0.8.9';
-import {isDayMeta,isDayTask,isProgramEvent} from './daily.js?v=0.8.9';
-import {renderDailyImport} from './daily-ui.js?v=0.8.9';
-import {addPOIFields,appendPOIDetails} from './poi-ui.js?v=0.8.9';
-import {VISIT_STATUSES,matchesPlace} from './poi.js?v=0.8.9';
-import {create} from '../../utils/dom.js?v=0.8.9';
-import {field,selectField,button,statusNode} from '../../components/account-ui.js?v=0.8.9';
-import {profile} from '../../core/session.js?v=0.8.9';
-import {loadPlan,savePlan,planError} from '../../services/plan.js?v=0.8.9';
-import {DAYS,CATEGORIES,PRIORITIES,STATUSES,defaults,newId,dayItems,dateLabel,dateNow,duration,overlaps,normalizeRecord,normalizePlan,mergePlan} from './model.js?v=0.8.9';
-import {readImport,downloadText,jsonTemplate} from './import.js?v=0.8.9';
-import {renderOfflineSettings} from './offline-settings.js?v=0.8.9';
+import {settings} from '../../services/settings.js?v=0.8.10';
+import {isDayMeta,isDayTask,isProgramEvent} from './daily.js?v=0.8.10';
+import {renderDailyImport} from './daily-ui.js?v=0.8.10';
+import {addPOIFields,appendPOIDetails} from './poi-ui.js?v=0.8.10';
+import {VISIT_STATUSES,matchesPlace} from './poi.js?v=0.8.10';
+import {create} from '../../utils/dom.js?v=0.8.10';
+import {field,selectField,button,statusNode} from '../../components/account-ui.js?v=0.8.10';
+import {profile} from '../../core/session.js?v=0.8.10';
+import {loadPlan,savePlan,planError} from '../../services/plan.js?v=0.8.10';
+import {DAYS,CATEGORIES,PRIORITIES,STATUSES,defaults,newId,dayItems,dateLabel,dateNow,duration,overlaps,normalizeRecord,normalizePlan,mergePlan} from './model.js?v=0.8.10';
+import {readImport,downloadText,jsonTemplate} from './import.js?v=0.8.10';
+import {renderOfflineSettings} from './offline-settings.js?v=0.8.10';
 
 const labels={places:'Lieux',stages:'Étapes',events:'Activités'};
 const views={day:'Journée',week:'Semaine',month:'Mois',list:'Liste chronologique',timeline:'Frise du voyage',summary:'Tableau des journées'};

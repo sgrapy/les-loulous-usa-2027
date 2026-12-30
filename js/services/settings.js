@@ -1,5 +1,5 @@
-import { Auth } from './auth.js?v=0.8.9';
-import { $ } from '../utils/dom.js?v=0.8.9';
+import { Auth } from './auth.js?v=0.8.10';
+import { $ } from '../utils/dom.js?v=0.8.10';
 
 export const DEFAULTS = Object.freeze({
   title: 'Les loulous aux USA',

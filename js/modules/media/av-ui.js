@@ -1,7 +1,7 @@
-import {Auth} from '../../services/auth.js?v=0.8.9';
-import {create} from '../../utils/dom.js?v=0.8.9';
-import {formatBytes} from './compression.js?v=0.8.9';
-import {AV_LIMITS,avSupported,prepareClip,recordMicrophone} from './av.js?v=0.8.9';
+import {Auth} from '../../services/auth.js?v=0.8.10';
+import {create} from '../../utils/dom.js?v=0.8.10';
+import {formatBytes} from './compression.js?v=0.8.10';
+import {AV_LIMITS,avSupported,prepareClip,recordMicrophone} from './av.js?v=0.8.10';
 const labels={MEDIA_AV_UNSUPPORTED:'Ce navigateur ne sait pas encoder dans le format WebM demandé, ou le fichier est trop volumineux (100 Mio max.). Utilise Chrome/Edge/Android compatible.',MEDIA_RANGE:'Début ou durée invalide.',MEDIA_TOO_LARGE:'Fichier trop lourd pour la limite configurée. Raccourcis le clip ou passe en 720p.',MEDIA_CANCELLED:'Préparation annulée (ou application passée en arrière-plan).',MEDIA_WEBM_INVALID:'Format WebM non accepté par le serveur.',MEDIA_DECODE:'Source illisible sur cet appareil.',MEDIA_QUOTA:'Plafond commun atteint.',MEDIA_PAUSED:'Transferts suspendus.',ACCESS_DENIED:'Accès refusé.',MEDIA_NETWORK:'Transfert non confirmé. Actualise la liste.',MEDIA_PENDING_LIMIT:'Des transferts restent à vérifier.',MEDIA_INTEGRITY:'Intégrité non confirmée.',MEDIA_PROVIDER:'Stockage inaccessible.'};
 const msg=e=>labels[e?.code||e?.message]||'Opération impossible ou non confirmée. '+(e?.name==='NotAllowedError'?'Autorisation microphone refusée.':'');
 const btn=(label,fn)=>{const b=create('button','btn outline',label);b.type='button';b.onclick=fn;return b;};

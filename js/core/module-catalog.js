@@ -5,7 +5,7 @@ export const modules = {
     ['photos','▧','Photos','Albums, galerie et meilleurs souvenirs.'],
     ['map','⌖','Carte','Destinations publiques du voyage.'],
     ['stats','▥','Statistiques','Le voyage en chiffres.'],
-    ['interactions','♡','Interactions','Commentaires, réactions et sondages.'],
+    ['interactions','♡','Notifications','Réponses, réactions et sondages du journal.'],
     ['profile','◎','Mon profil','Prénom, nom et avatar.']
   ],
   traveler: [

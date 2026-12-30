@@ -1,14 +1,14 @@
-import {initPublicJournal} from './modules/journal/ui.js?v=0.8.9';
-import {initPublicPublications} from './modules/publications/ui.js?v=0.8.9';
-import {initPublicGeo} from './modules/geo-sharing/shared.js?v=0.8.9';
-import {initPublicMap} from './components/public-map.js?v=0.8.9';
-import { initAppearance } from './components/appearance.js?v=0.8.9';
-import { initDestinations } from './components/destinations.js?v=0.8.9';
-import { initCountdown } from './components/countdown.js?v=0.8.9';
-import { initSession } from './core/session.js?v=0.8.9';
-import { initPwa } from './components/pwa.js?v=0.8.9';
-import { loadPublicSettings } from './services/settings.js?v=0.8.9';
-import * as workspace from './core/workspace.js?v=0.8.9';
+import {initPublicJournal} from './modules/journal/ui.js?v=0.8.10';
+import {initPublicPublications} from './modules/publications/ui.js?v=0.8.10';
+import {initPublicGeo} from './modules/geo-sharing/shared.js?v=0.8.10';
+import {initPublicMap} from './components/public-map.js?v=0.8.10';
+import { initAppearance } from './components/appearance.js?v=0.8.10';
+import { initDestinations } from './components/destinations.js?v=0.8.10';
+import { initCountdown } from './components/countdown.js?v=0.8.10';
+import { initSession } from './core/session.js?v=0.8.10';
+import { initPwa } from './components/pwa.js?v=0.8.10';
+import { loadPublicSettings } from './services/settings.js?v=0.8.10';
+import * as workspace from './core/workspace.js?v=0.8.10';
 
 // Initialisation explicite : composants publics, navigation, puis session.
 initAppearance();

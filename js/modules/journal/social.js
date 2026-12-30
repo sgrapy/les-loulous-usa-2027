@@ -1,5 +1,5 @@
-import {Auth} from '../../services/auth.js?v=0.8.9';
-import {create as el} from '../../utils/dom.js?v=0.8.9';
+import {Auth} from '../../services/auth.js?v=0.8.10';
+import {create as el} from '../../utils/dom.js?v=0.8.10';
 export const symbols=['❤️','👍','😂','😍','👏','🇺🇸','🥹','😮','🤩','✈️'];
 export function choices(raw){
  const a=raw.split('\n').map(x=>x.trim()).filter(Boolean);
@@ -47,11 +47,12 @@ export function discussion(host,id){
  const row=el('article','social-note'),parent=byId.get(n.parent);
  if(n.parent)row.append(el('small','',parent?'↳ '+parent.author+' · '+parent.text.slice(0,90):'↳ Message supprimé'));
  row.append(el('strong','',n.author+' · '+new Date(n.time).toLocaleString('fr-FR')+(n.edited?' · modifié':'')),el('p','',n.text),btn('Répondre',()=>compose(n,false)));
+ if(!n.mine)row.append(btn('Signaler',async()=>{if(!confirm('Signaler ce message à la modération ?'))return;try{await Auth.rpc('loulous_notices',{p_action:'report',p_data:{id:n.id}});status.textContent='Signalement transmis.'}catch{status.textContent='Signalement non confirmé.'}}));
  if(n.mine)row.append(btn('Modifier',()=>compose(n,true)));
  if(n.mine||x.moderator)row.append(btn('Supprimer',()=>{if(confirm('Supprimer définitivement le texte ?'))run('remove',{id:n.id})}));
  body.append(row);
  }
- }catch{body.replaceChildren();status.textContent='Échange indisponible. Vérifie les droits, la connexion et la migration v0.8.9. Actualise avant de réessayer.'}
+ }catch{body.replaceChildren();status.textContent='Échange indisponible. Vérifie les droits, la connexion et la migration v0.8.10. Actualise avant de réessayer.'}
  finally{busy=false;text.disabled=false}
  }
  root.ontoggle=()=>{if(root.open)run()};

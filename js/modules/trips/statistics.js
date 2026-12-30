@@ -1,8 +1,8 @@
-import {create} from '../../utils/dom.js?v=0.8.11';
-import {selectField} from '../../components/account-ui.js?v=0.8.11';
-import {Auth} from '../../services/auth.js?v=0.8.11';
-import {profile} from '../../core/session.js?v=0.8.11';
-import {normalize,MODES} from './model.js?v=0.8.11';
+import {create} from '../../utils/dom.js?v=0.8.12';
+import {selectField} from '../../components/account-ui.js?v=0.8.12';
+import {Auth} from '../../services/auth.js?v=0.8.12';
+import {profile} from '../../core/session.js?v=0.8.12';
+import {normalize,MODES} from './model.js?v=0.8.12';
 export function groupRoutes(routes){
  const groups=new Map();
  for(const r of routes.filter(r=>r.result)){if(!groups.has(r.date))groups.set(r.date,[]);groups.get(r.date).push(r)}

@@ -1,6 +1,6 @@
-import {Auth} from '../../services/auth.js?v=0.8.11';
-import {create as el} from '../../utils/dom.js?v=0.8.11';
-import {discussion} from './social.js?v=0.8.11';
+import {Auth} from '../../services/auth.js?v=0.8.12';
+import {create as el} from '../../utils/dom.js?v=0.8.12';
+import {discussion} from './social.js?v=0.8.12';
 export const labels={post:'Publication',comment:'Commentaire',reply:'Réponse à mon message',reaction:'Réaction à mon article',poll:'Sondage',closed:'Sondage clos'};
 const actions={hide:'Masqué',restore:'Restauré',dismiss:'Classé sans suite'};
 export const unread=items=>items.filter(x=>!x.read).length;
@@ -23,7 +23,7 @@ export function notices(box,review=false){
  detail.append(el('h3','',current.title),btn('Fermer la discussion',()=>detail.replaceChildren()));
  discussion(detail,current.post);detail.querySelector('details').open=true;detail.scrollIntoView({block:'nearest'});
  }else if(open)status.textContent='Cette notification n’est plus disponible.';
- }catch{content.replaceChildren();detail.replaceChildren();status.textContent='Accès indisponible. Vérifie le réseau, les droits, la pause du journal et la migration v0.8.11.'}
+ }catch{content.replaceChildren();detail.replaceChildren();status.textContent='Accès indisponible. Vérifie le réseau, les droits, la pause du journal et la migration v0.8.12.'}
  finally{busy=false}
  }
  function draw(){

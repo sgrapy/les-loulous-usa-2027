@@ -1,4 +1,4 @@
-import { CONFIG as C } from '../config.js?v=0.8.11';
+import { CONFIG as C } from '../config.js?v=0.8.12';
 const KEY='loulous.session.v3';
 const parse=(s)=>{try{return JSON.parse(s||'null')}catch{return null}};
 const load=(store)=>{try{return parse(store.getItem(KEY))}catch{return null}};
@@ -92,7 +92,7 @@ export const Auth={
         x.onerror=x.ontimeout=x.onabort=()=>reject(Error('MEDIA_NETWORK'));x.send(body);
       });
     }
-    const r=await fetch(url,{method:'POST',headers:{apikey:C.publishableKey,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(action==='init'?120000:30000)});
+    const r=await fetch(url,{method:'POST',headers:{apikey:C.publishableKey,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(['init','inventory'].includes(action)?120000:30000)});
     let data;try{data=await r.json()}catch{}if(!r.ok||!data)throw Error(data?.message||'MEDIA_NETWORK');return data;
   },
   async backblazeStatus(){return http('/functions/v1/b2-test',{method:'POST',token:await getToken(),body:{action:'list'}})},

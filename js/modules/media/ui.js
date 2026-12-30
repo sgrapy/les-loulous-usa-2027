@@ -1,15 +1,16 @@
-import {inspect} from './exif.js?v=0.8.11';
-import {records,memories} from './memories.js?v=0.8.11';
-import {renderRetouch} from './retouch-ui.js?v=0.8.11';
-import {renderAlbums} from './albums-ui.js?v=0.8.11';
-import {renderAV} from './av-ui.js?v=0.8.11';
-import {Auth} from '../../services/auth.js?v=0.8.11';
-import {profile} from '../../core/session.js?v=0.8.11';
-import {create} from '../../utils/dom.js?v=0.8.11';
-import {compressPhoto,packet,formatBytes,LIMITS,eligible} from './compression.js?v=0.8.11';
+import {storage} from './storage.js?v=0.8.12';
+import {inspect} from './exif.js?v=0.8.12';
+import {records,memories} from './memories.js?v=0.8.12';
+import {renderRetouch} from './retouch-ui.js?v=0.8.12';
+import {renderAlbums} from './albums-ui.js?v=0.8.12';
+import {renderAV} from './av-ui.js?v=0.8.12';
+import {Auth} from '../../services/auth.js?v=0.8.12';
+import {profile} from '../../core/session.js?v=0.8.12';
+import {create} from '../../utils/dom.js?v=0.8.12';
+import {compressPhoto,packet,formatBytes,LIMITS,eligible} from './compression.js?v=0.8.12';
 let scope=null;
 const descriptions={
- MEDIA_PAUSED:'Les transferts sont suspendus ou non initialisés.',MEDIA_EXCLUSIVE_REQUIRED:'Configuration du stockage exclusif non validée.',MEDIA_QUOTA:'Plafond de 9 Go atteint : réserve protégée.',
+ MEDIA_PAUSED:'Les transferts sont suspendus ou non initialisés.',MEDIA_EXCLUSIVE_REQUIRED:'Configuration du stockage exclusif non validée.',MEDIA_QUOTA:'Plafond global, individuel ou par type atteint.',
  MEDIA_JPEG_INVALID:'JPEG non conforme au format sécurisé.',MEDIA_NETWORK:'Réseau interrompu ou réponse inconnue. Actualise avant de réessayer.',MEDIA_INTEGRITY:'Intégrité non confirmée. Réservation conservée.',
  MEDIA_PENDING_LIMIT:'Trop de transferts non confirmés. Contacte le super-admin.',MEDIA_PROVIDER:'Backblaze inaccessible ou erreur de configuration.',MEDIA_DATABASE:'Erreur serveur SQL.',
  MEDIA_DECODE:'Format non décodable par cet appareil. Convertis localement en JPEG.',MEDIA_FORMAT:'Format non compatible ou fichier supérieur à 35 Mio.',MEDIA_DIMENSIONS:'Dimensions trop importantes.',MEDIA_COMPRESS:'Compression insuffisante.',
@@ -23,7 +24,7 @@ function clearURL(s,url){if(url&&s.urls.delete(url))URL.revokeObjectURL(url);}
 export function disposeMedia(){if(scope){scope.alive=false;scope.cancel?.();window.removeEventListener('beforeunload',scope.unload);for(const url of scope.urls)URL.revokeObjectURL(url);scope.urls.clear();scope=null;}}
 export function mayLeaveMedia(){return !scope?.dirty&&!scope?.working&&!scope?.queue?.some(x=>x.state==='prepared')||confirm('Les retouches ou médias préparés non enregistrés seront perdus de cette page. Un transfert déjà commencé peut aboutir. Quitter ?');}
 function context(){disposeMedia();scope={alive:true,working:false,queue:[],urls:new Set()};const s=scope;s.unload=e=>{if(s.dirty||s.working||s.queue.some(x=>x.state==='prepared')){e.preventDefault();e.returnValue='';}};window.addEventListener('beforeunload',s.unload);return scope;}
-function quota(box,used){const p=create('progress','media-quota');p.max=9000000000;p.value=Math.min(p.max,used);const percent=used/9000000000*100;box.replaceChildren(create('strong','',formatBytes(used)+' comptabilisés / 9 Go utilisables'),p,create('p','',percent>=100?'Plafond atteint.':percent>=90?'Alerte 90 %':percent>=75?'Alerte 75 %':percent>=50?'Alerte 50 %':'1 Go de réserve protégé.'));}
+function quota(box,used,cap=9000000000){const p=create('progress','media-quota');p.max=cap||1;p.value=Math.min(p.max,used);const percent=cap?used/cap*100:100;box.replaceChildren(create('strong','',formatBytes(used)+' comptabilisés / '+formatBytes(cap)+' utilisables'),p,create('p','',percent>=100?'Plafond atteint.':percent>=90?'Alerte 90 %':percent>=75?'Alerte 75 %':percent>=50?'Alerte 50 %':'1 Go de réserve protégé.'));}
 
 export function renderMedia(box,mode,tab='photo',initialId=null){
  const s=context();box.append(create('h2','',mode==='admin'?'Stockage et autorisations médias':tab==='memories'?'Carte des souvenirs':tab==='av'?'Mes vidéos et audios privés':tab==='albums'?'Albums et collections':tab==='retouch'?'Studio de retouche':'Mes photos privées'));
@@ -37,11 +38,11 @@ export function renderMedia(box,mode,tab='photo',initialId=null){
  const meter=create('div','media-panel');box.append(status,meter);
  if(mode==='admin'){
   if(profile?.role!=='super_admin'){status.textContent='Réservé au super-administrateur.';return;}
-  const controls=create('div','media-controls'),members=create('div','media-panel');box.append(controls,members);
+  const controls=create('div','media-controls'),members=create('div','media-panel');const dashboard=create('div');box.append(controls,dashboard,members);
   async function load(action='admin',data={}){
    if(s.working)return;s.working=true;controls.replaceChildren();members.replaceChildren();status.textContent='Contrôle serveur…';
    try{
-    const x=await Auth.media(action,data);if(!s.alive)return;quota(meter,x.used);
+    const x=await Auth.media(action,data);if(!s.alive)return;storage(dashboard,s,x.members||[],()=>load());quota(meter,x.used,x.ceiling);
     status.textContent=x.initialized?(x.paused?'Transferts suspendus.':'Transferts activés.'):'Non initialisé : aucun transfert possible.';
     members.append(create('p','',x.uncertain+' transfert(s) en cours ou non confirmés, toujours comptabilisés.'));
     if(!x.initialized)controls.append(button('Inventorier et activer',()=>{if(confirm('As-tu bloqué toutes les autres écritures vers ce bucket, révoqué les anciennes clés si nécessaire, vérifié l’absence de transfert multipartie et configuré les plafonds Backblaze ?'))void load('init');}));
@@ -71,7 +72,7 @@ export function renderMedia(box,mode,tab='photo',initialId=null){
  }
  async function load(){
   if(!s.alive||s.working)return;s.working=true;update();status.textContent='Chargement…';
-  try{const x=await Auth.media('list');if(!s.alive)return;enabled=x.enabled;quota(meter,x.used);photos=x.photos||[];page=0;draw();
+  try{const x=await Auth.media('list');if(!s.alive)return;enabled=x.enabled;quota(meter,x.used,x.ceiling);photos=x.photos||[];page=0;draw();
    status.textContent=enabled?'Transferts autorisés.':'Transferts suspendus. Les photos déjà enregistrées restent consultables.';
   }catch(e){if(s.alive){enabled=false;status.textContent=message(e);gallery.replaceChildren();}}finally{s.working=false;update();}
  }

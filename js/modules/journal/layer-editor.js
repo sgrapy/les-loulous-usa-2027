@@ -1,7 +1,9 @@
-import {create as el} from '../../utils/dom.js?v=0.8.16';
-import {ARTWORK,ART_BY_ID,artworkURL,COLLECTIONS} from '../media/sticker-catalog.js?v=0.8.16';
-import {decode,encode,place,clamp} from './layers.js?v=0.8.16';
-export function editLayers(host,row,done){
+import {label as layerLabel,source} from './context-values.js?v=0.8.17';
+import {contextPanel} from './context-panel.js?v=0.8.17';
+import {create as el} from '../../utils/dom.js?v=0.8.17';
+import {ARTWORK,ART_BY_ID,artworkURL,COLLECTIONS} from '../media/sticker-catalog.js?v=0.8.17';
+import {decode,encode,place,clamp} from './layers.js?v=0.8.17';
+export function editLayers(host,row,done,city=""){
  const modal=el('dialog','layer-dialog'),board=el('div','layer-board'),photo=el('img'),tools=el('div','layer-tools'),palette=el('div','layer-palette'),packs=el('select'),info=el('p'),controls=el('div','layer-tools');
  let layers=decode(row.sticker),index=layers.length-1,undo=[],redo=[],points=new Map(),base;
  const button=(name,action)=>{const b=el('button','btn outline',name);b.type='button';b.onclick=action;return b};
@@ -18,7 +20,7 @@ export function editLayers(host,row,done){
  function render(){
   board.replaceChildren(photo);points.clear();
   layers.forEach((l,i)=>{
-   const b=button('',()=>{}),art=el('img');art.src=artworkURL(l.id);art.alt=ART_BY_ID[l.id].label;art.draggable=false;
+   const b=button('',()=>{}),art=el('img');art.src=source(l.id);art.alt=layerLabel(l.id);art.draggable=false;
    b.className='layer-handle';b.append(art);place(b,l);board.append(b);
    b.onpointerdown=e=>{
     if(points.size&&index!==i)return;
@@ -57,12 +59,12 @@ export function editLayers(host,row,done){
  }
  function sync(){
   const l=layers[index];
-  info.textContent=l?(index+1)+' / '+layers.length+' · '+ART_BY_ID[l.id].label+' · '+l.size/10+' % · '+l.angle+'°':'Choisis un sticker pour commencer.';
+  info.textContent=l?(index+1)+' / '+layers.length+' · '+layerLabel(l.id)+' · '+l.size/10+' % · '+l.angle+'°':'Choisis un sticker pour commencer.';
   for(const [input,key] of ranges){input.disabled=!l;if(l)input.value=l[key]}
   layers.forEach((_,i)=>board.children[i+1].setAttribute('aria-pressed',String(i===index)));
  }
  controls.append(button('Calque suivant',()=>{if(layers.length){index=(index+1)%layers.length;sync()}}),button('Au premier plan',()=>modify(()=>{layers.push(...layers.splice(index,1));index=layers.length-1})),button('Dupliquer',()=>{if(index>=0&&layers.length<6)modify(()=>{layers.push({...layers[index],x:(layers[index].x+60)%1001});index=layers.length-1})}),button('Retirer',()=>modify(()=>{layers.splice(index,1);index=layers.length-1})));
- tools.append(button('Annuler le geste',()=>history(undo,redo)),button('Rétablir',()=>history(redo,undo)),button('Fermer sans appliquer',()=>modal.close()),button('Appliquer',()=>{row.sticker=encode(layers);modal.close();done()}));
+ tools.append(button('Annuler le geste',()=>history(undo,redo)),button('Rétablir',()=>history(redo,undo)),button('Fermer sans appliquer',()=>modal.close()),button('Appliquer',()=>{if(layers.some(l=>l.id.startsWith('@'))&&!confirm('Ces informations seront visibles par les destinataires de la photo. Appliquer ?'))return;row.sticker=encode(layers);modal.close();done()}));
  for(const c of COLLECTIONS){const o=el('option','',c.label);o.value=c.id;packs.append(o)}
  packs.setAttribute('aria-label','Collection de stickers');
  packs.onchange=()=>{palette.replaceChildren();for(const t of ARTWORK.filter(t=>t.collection===packs.value)){
@@ -70,6 +72,6 @@ export function editLayers(host,row,done){
  }};
  photo.alt='Photo à décorer';photo.src=row.url;photo.referrerPolicy='no-referrer';
  photo.onerror=()=>info.textContent='Photo indisponible. Ferme et actualise la photothèque.';
- modal.append(el('h3','','Décorer ma photo'),tools,board,info,controls,packs,palette);
+ modal.append(el('h3','','Décorer ma photo'),tools,board,info,controls,contextPanel(row.context||{},city,add,packs),packs,palette);
  host.append(modal);modal.onclose=()=>modal.remove();modal.showModal();render();packs.onchange();
 }

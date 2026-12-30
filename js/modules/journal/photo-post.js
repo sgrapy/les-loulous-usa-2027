@@ -1,10 +1,11 @@
-import {decorate} from './layers.js?v=0.8.16';
-import {queuePanel} from "./queue-ui.js?v=0.8.16";
-import {Auth} from '../../services/auth.js?v=0.8.16';
-import {create as el} from '../../utils/dom.js?v=0.8.16';
-import {compressPhoto,packet} from '../media/compression.js?v=0.8.16';
-import {editLayers} from './layer-editor.js?v=0.8.16';
-import {AUDIENCES} from './model.js?v=0.8.16';
+import {suggest} from './context-values.js?v=0.8.17';
+import {decorate} from './layers.js?v=0.8.17';
+import {queuePanel} from "./queue-ui.js?v=0.8.17";
+import {Auth} from '../../services/auth.js?v=0.8.17';
+import {create as el} from '../../utils/dom.js?v=0.8.17';
+import {compressPhoto,packet} from '../media/compression.js?v=0.8.17';
+import {editLayers} from './layer-editor.js?v=0.8.17';
+import {AUDIENCES} from './model.js?v=0.8.17';
 const btn=(t,fn)=>{const a=el('button','btn outline',t);a.type='button';a.onclick=fn;return a};
 const select=(items)=>{const a=el('select');for(const [v,t] of items){const o=el('option','',t);o.value=v;a.append(o)}a.value=items[0][0];return a};
 function label(t,i){const l=el('label','moment-field',t);l.append(i);return l}
@@ -38,7 +39,7 @@ export function composer(root,state,live,refresh,owner){
  const mood=select([['','Sans humeur'],...['🤩 Émerveillé','😍 Coup de cœur','😎 Détendu','😂 Mort de rire','🥹 Ému','🥳 En fête','😴 Épuisé','😋 Gourmand','🥾 En exploration','🚗 Sur la route'].map(x=>[x,x])]);
  const audience=select(['private',...state.policy.audiences.filter(x=>['travelers','members','selected'].includes(x))].map(k=>[k,AUDIENCES[k]]));
  const checks=state.members.map(m=>{const c=el('input');c.type='checkbox';c.value=m.id;people.append(label(m.name,c));return c});
- const tools=el('div','moment-tools'),stickers=btn('Décorer la photo sélectionnée',()=>{if(current)editLayers(panel,current,draw)});
+ const tools=el('div','moment-tools'),stickers=btn('Décorer la photo sélectionnée',()=>{if(current)editLayers(panel,current,draw,city.value)});
  function draw(){
  grid.replaceChildren();stickers.hidden=!rows.length;
  for(const [i,r] of rows.entries()){
@@ -55,7 +56,7 @@ export function composer(root,state,live,refresh,owner){
  busy=panel.disabled=true;let skipped=0;
  try{for(const [i,f] of selected.entries()){
  status.textContent='Préparation '+(i+1)+' / '+selected.length;
- try{const c=await compressPhoto(f);if(!live())return;if(rows.some(r=>r.digest===c.digest)){skipped++;continue}
+ try{const c=await compressPhoto(f);c.context=await suggest(f);if(!live())return;if(rows.some(r=>r.digest===c.digest)){skipped++;continue}
  current={...c,url:url(c.main),sticker:''};rows.push(current);draw()}catch{skipped++}
  }}finally{busy=panel.disabled=false;status.textContent=skipped?skipped+' fichier(s) en double ou impossible(s) à préparer.':''}
  };

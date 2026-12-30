@@ -1,8 +1,8 @@
-import { create } from '../../utils/dom.js?v=0.8.16';
-import { button, section, statusNode } from '../../components/account-ui.js?v=0.8.16';
-import { profile, session } from '../../core/session.js?v=0.8.16';
-import { Auth } from '../../services/auth.js?v=0.8.16';
-import { CONFIG } from '../../config.js?v=0.8.16';
+import { create } from '../../utils/dom.js?v=0.8.17';
+import { button, section, statusNode } from '../../components/account-ui.js?v=0.8.17';
+import { profile, session } from '../../core/session.js?v=0.8.17';
+import { Auth } from '../../services/auth.js?v=0.8.17';
+import { CONFIG } from '../../config.js?v=0.8.17';
 
 export function renderServices(box) {
   if(profile?.role!=='super_admin')return;

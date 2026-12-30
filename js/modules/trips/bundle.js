@@ -1,5 +1,5 @@
-import {normalize,routeCoord} from './model.js?v=0.8.19';
-import {calculateByLegs} from './long-route.js?v=0.8.19';
+import {normalize,routeCoord} from './model.js?v=0.8.20';
+import {calculateByLegs} from './long-route.js?v=0.8.20';
 const keys=(obj,expected)=>obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).length===expected.length&&expected.every(k=>Object.hasOwn(obj,k));
 export function readDraftBundle(text){
  if(typeof text!=='string'||text.length>200000)throw Error('Fichier de brouillons trop volumineux.');

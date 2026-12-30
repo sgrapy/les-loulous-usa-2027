@@ -29,7 +29,7 @@
 .sticker-touch:active{cursor:grabbing}
 @media(max-width:750px){.sticker-properties{grid-template-columns:1fr}}
 
-/* v0.8.19 — bibliothèque d'illustrations */
+/* v0.8.20 — bibliothèque d'illustrations */
 .sticker-tile.style-artwork{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;min-height:110px;padding:.3rem;background:var(--surface,transparent);color:var(--ink,inherit);border:1px solid currentColor;font-size:.78rem;line-height:1.2}
 .sticker-artwork{width:100%;height:auto;max-height:112px;object-fit:contain;display:block}
 .sticker-pages{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}

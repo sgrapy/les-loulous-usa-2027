@@ -1,6 +1,6 @@
-import {loadEngine,mapStyle} from '../cartography/providers.js?v=0.8.19';
-import {coord,point} from './model.js?v=0.8.19';
-import {VEHICLES,normalizeTripPrefs} from './playback.js?v=0.8.19';
+import {loadEngine,mapStyle} from '../cartography/providers.js?v=0.8.20';
+import {coord,point} from './model.js?v=0.8.20';
+import {VEHICLES,normalizeTripPrefs} from './playback.js?v=0.8.20';
 export async function makeTripMap(el,onClick,alive,initial,onError=()=>{},onMove=()=>false){
  const lib=await loadEngine();if(!alive())return null;
  let prefs=normalizeTripPrefs(initial),styleId=prefs.style;

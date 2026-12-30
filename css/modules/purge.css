@@ -1,0 +1,7 @@
+.purge-panel{border:2px solid #c46241;margin:1.5rem 0;padding:1rem}
+.purge-panel summary{cursor:pointer;font-weight:bold}
+.purge-panel input{display:block;width:100%;max-width:28rem;padding:.75rem;margin:.5rem 0}
+.purge-panel div button{background:#982d21;color:white}
+.memory-pin.photo-pin{position:absolute;width:52px;height:52px;border:3px solid white;padding:0;border-radius:12px;box-shadow:0 2px 6px #0006;cursor:pointer}
+.photo-pin img{height:100%;width:100%;object-fit:cover;border-radius:9px}
+.photo-pin span{position:absolute;right:-8px;top:-9px;color:white;background:#163e40;border-radius:1rem;padding:3px 6px;font-weight:bold}

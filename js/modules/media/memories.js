@@ -1,11 +1,12 @@
-import {geo,weather,locationOf,cleanDigest} from './photo-geo.js?v=0.8.19';
-import {compressPhoto} from './compression.js?v=0.8.19';
-import {create as el} from '../../utils/dom.js?v=0.8.19';
-import {Auth} from '../../services/auth.js?v=0.8.19';
-import {loadEngine,mapStyle} from '../cartography/providers.js?v=0.8.19';
-import {encryptSnapshot,decryptSnapshot} from '../../services/offline.js?v=0.8.19';
-import {nearestDestination,DESTINATIONS} from './stickers-model.js?v=0.8.19';
-import {inspect,point} from './exif.js?v=0.8.19';
+import {pins,gpxForm} from './memory-tools.js?v=0.8.20';
+import {geo,weather,locationOf,cleanDigest} from './photo-geo.js?v=0.8.20';
+import {compressPhoto} from './compression.js?v=0.8.20';
+import {create as el} from '../../utils/dom.js?v=0.8.20';
+import {Auth} from '../../services/auth.js?v=0.8.20';
+import {loadEngine,mapStyle} from '../cartography/providers.js?v=0.8.20';
+import {encryptSnapshot,decryptSnapshot} from '../../services/offline.js?v=0.8.20';
+import {nearestDestination,DESTINATIONS} from './stickers-model.js?v=0.8.20';
+import {inspect,point} from './exif.js?v=0.8.20';
 const sessions=new WeakMap();
 export function records(owner){
  if(!sessions.has(owner))sessions.set(owner,new Map());
@@ -21,7 +22,7 @@ export async function memories(box,s,owner,initial){
  try{
   const all=await geo('list',null);if(!s.alive)return;
   db.clear();const seen=new Set(photos.map(p=>p.id));for(const [id,r] of Object.entries(all)){db.set(id,r);if(!seen.has(id))photos.push({id,...r})}
- }catch{msg.textContent='Impossible de lire la carte privée. Vérifie la migration 0.8.19 et les droits.';return}
+ }catch{msg.textContent='Impossible de lire la carte privée. Vérifie la migration 0.8.20 et les droits.';return}
  const meteo=el('p'),batch=el('p'),batchLabel=el('label','','Retrouver les positions depuis plusieurs JPEG originaux'),batchFiles=el('input');
  batchFiles.type='file';batchFiles.multiple=true;batchFiles.accept='image/jpeg';batchLabel.append(batchFiles);
  batchFiles.onchange=async()=>{
@@ -61,10 +62,10 @@ export async function memories(box,s,owner,initial){
  details.textContent=Object.entries({Marque:meta.make,Modèle:meta.model,ISO:meta.iso,'Focale (mm)':meta.focal,Ouverture:meta.aperture,'Exposition (s)':meta.exposure,'Altitude (m)':meta.altitude,Orientation:meta.orientation,'Décalage UTC':meta.offset}).filter(([,v])=>v!=null).map(([k,v])=>k+' '+v).join(' · ')||'Aucune donnée technique disponible.';
  }
  function read(m){meta=m;date.value=m.date||'';showMeta();locate(point(m.lat,m.lon),'EXIF')}
- async function open(id){
+ async function open(id,center=true){
  const stamp=++revision;pick.value=id;preview.replaceChildren();file.value='';
  const r=db.get(id)||{};title.value=r.title||'';read(r.meta||{});
- if(r.saved){date.value=r.date||'';locate(r,r.source);city.value=r.city||'';msg.textContent='Position validée · '+r.source;map?.jumpTo({center:[r.lon,r.lat],zoom:12})}
+ if(r.saved){date.value=r.date||'';locate(r,r.source);city.value=r.city||'';msg.textContent='Position validée · '+r.source;if(center)map?.jumpTo({center:[r.lon,r.lat],zoom:12})}
  meteo.textContent=r.saved?'Recherche météo…':'GPS absent ou non enregistré.';
  if(r.saved)weather(r,r.date.slice(0,10),r.date.slice(11,16),'').catch(()=>null).then(m=>{
   if(s.alive&&stamp===revision)meteo.textContent=m?'Open-Meteo · '+m.temp+' °C · '+m.sky+' · estimation horaire':'Météo indisponible pour cette date ou ce lieu.';
@@ -76,14 +77,22 @@ export async function memories(box,s,owner,initial){
  city.onchange=()=>{const d=DESTINATIONS.find(x=>x[0]===city.value);if(d)locate({lat:d[2],lon:d[3]},'Centre-ville approximatif')};
  lat.oninput=lon.oninput=()=>{source='Saisie manuelle';city.value=''};
  const filters=el('div','memory-form'),day=field('Filtrer par date','date',filters),query=field('Ville ou légende','search',filters);
+ let visible=[];
+ function refreshPins(){markers.forEach(m=>m.remove());markers=map&&s.alive?pins(map,engine,visible,open):[]}
+ const nav=el('div','media-controls');
+ for(const [name,step] of [['← Précédente',-1],['Suivante →',1]])nav.append(button(name,()=>{
+  if(visible.length)open(visible[(visible.findIndex(r=>r.id===pick.value)+step+visible.length)%visible.length].id)
+ }));
  function draw(fit=true){
+ visible=[];
  markers.forEach(m=>m.remove());markers=[];list.replaceChildren();const pts=[];
- for(const p of photos){
+ for(const p of [...photos].sort((a,b)=>(db.get(a.id)?.date||"").localeCompare(db.get(b.id)?.date||""))){
  const r=db.get(p.id);if(!r?.saved||day.value&&!r.date.startsWith(day.value)||!(r.city+' '+r.title).toLowerCase().includes(query.value.toLowerCase()))continue;
  const label=(r.date.slice(0,10)+' '+(r.title||r.city||'Photo')).trim();pts.push([r.lon,r.lat]);
  list.append(button(pts.length+' · '+label,()=>open(p.id)));
- if(map){const pin=button(String(pts.length),()=>open(p.id));pin.className='memory-pin';pin.title=label;markers.push(new engine.Marker({element:pin}).setLngLat([r.lon,r.lat]).addTo(map))}
+ visible.push({...r,id:p.id,label});
  }
+ if(map)refreshPins();
  if(!pts.length)list.append(el('p','','Aucun souvenir localisé pour cette sélection.'));
  if(map&&fit&&pts.length){const bounds=new engine.LngLatBounds();pts.forEach(p=>bounds.extend(p));map.fitBounds(bounds,{padding:50,maxZoom:13,duration:0})}
  }
@@ -101,7 +110,7 @@ export async function memories(box,s,owner,initial){
  const launch=button('Ouvrir la carte',async()=>{
  launch.disabled=true;
  try{engine=await loadEngine();if(!s.alive)return;mapBox.hidden=false;map=new engine.Map({container:mapBox,style:mapStyle('road'),center:[-120,41],zoom:4});
- map.addControl(new engine.NavigationControl());map.on('click',e=>{if(!e.originalEvent.target.closest('.memory-pin'))locate(point(e.lngLat.lat,e.lngLat.wrap().lng),'Carte')});draw();
+ map.addControl(new engine.NavigationControl());map.on('moveend',refreshPins);map.on('click',e=>{if(!e.originalEvent.target.closest('.memory-pin'))locate(point(e.lngLat.lat,e.lngLat.wrap().lng),'Carte')});draw();
  }catch{launch.disabled=false;mapBox.hidden=true;msg.textContent='Carte indisponible. Vérifie MapLibre et le réseau. La liste reste disponible.'}
  });
  mapBox.hidden=true;
@@ -118,7 +127,8 @@ export async function memories(box,s,owner,initial){
  const rows=x.rows.filter(([id,r])=>photos.some(p=>p.id===id)&&r.saved&&point(r.lat,r.lon)&&['date','city','source','title'].every(k=>typeof r[k]==='string'));
  if(rows.length&&confirm('Restaurer '+rows.length+' fiche(s) et remplacer les fiches correspondantes en mémoire ?')){for(const [id,r] of rows)db.set(id,{...r,...point(r.lat,r.lon)});draw();open(rows[0][0])}else if(!rows.length)msg.textContent='Aucune photo correspondante.';
  }catch{msg.textContent='Copie invalide, expirée, autre compte ou phrase incorrecte.'}finally{pass.value='';restore.value=''}};
- box.append(el('p','','Photos privées · coordonnées privées dans Supabase. Open-Meteo reçoit la position arrondie au dixième de degré. La carte charge les fonds OpenFreeMap de la zone consultée.'),preview,meteo,form,details,save,remove,launch,mapBox,filters,list,batchLabel,batch,panel);
+ box.append(el('p','','Photos privées · coordonnées privées dans Supabase. Open-Meteo reçoit la position arrondie au dixième de degré. La carte charge les fonds OpenFreeMap de la zone consultée.'),preview,nav,meteo,form,details,save,remove,launch,mapBox,filters,list,batchLabel,batch,panel);
+ gpxForm(box,(fix,when)=>{date.value=when;locate(fix,'GPX estimé');map?.jumpTo({center:[fix.lon,fix.lat],zoom:14});markers.push(...(map?[new engine.Marker().setLngLat([fix.lon,fix.lat]).addTo(map)]:[]))});
  draw();const id=photos.find(p=>p.id===initial)?.id||photos.find(p=>db.has(p.id))?.id||photos[0].id;
  open(id);await launch.onclick();if(initial&&map&&db.has(id)){const r=db.get(id);map.jumpTo({center:[r.lon,r.lat],zoom:13})}
 }

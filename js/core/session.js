@@ -1,14 +1,14 @@
-import {pending as photoKeys,remove as removePhoto} from "../modules/journal/outbox.js?v=0.8.19";
-import {clearStatsVault,readStatsVault} from '../modules/stats-transfer/vault.js?v=0.8.19';
-import {disposePublicMap} from '../components/public-map.js?v=0.8.19';
-import {clearVaults,hasVault} from '../modules/gps/vault.js?v=0.8.19';
-import {clearOfflineSnapshot,readOfflineSnapshot} from '../services/offline.js?v=0.8.19';
-import { Auth } from '../services/auth.js?v=0.8.19';
-import { $ } from '../utils/dom.js?v=0.8.19';
-import { readable } from '../utils/errors.js?v=0.8.19';
-import { ROLE_LABEL } from './permissions.js?v=0.8.19';
-import { acceptSettings, fetchMemberSettings, resetMemberSettings, settings } from '../services/settings.js?v=0.8.19';
-import { invitationPattern } from './validation.js?v=0.8.19';
+import {pending as photoKeys,remove as removePhoto} from "../modules/journal/outbox.js?v=0.8.20";
+import {clearStatsVault,readStatsVault} from '../modules/stats-transfer/vault.js?v=0.8.20';
+import {disposePublicMap} from '../components/public-map.js?v=0.8.20';
+import {clearVaults,hasVault} from '../modules/gps/vault.js?v=0.8.20';
+import {clearOfflineSnapshot,readOfflineSnapshot} from '../services/offline.js?v=0.8.20';
+import { Auth } from '../services/auth.js?v=0.8.20';
+import { $ } from '../utils/dom.js?v=0.8.20';
+import { readable } from '../utils/errors.js?v=0.8.20';
+import { ROLE_LABEL } from './permissions.js?v=0.8.20';
+import { acceptSettings, fetchMemberSettings, resetMemberSettings, settings } from '../services/settings.js?v=0.8.20';
+import { invitationPattern } from './validation.js?v=0.8.20';
 
 export let session = null, profile = null;
 let signInPending = false, checkPending = false, generation = 0;

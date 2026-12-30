@@ -1,15 +1,16 @@
-import {family} from './family.js?v=0.8.19';
-import {locationOf,saveAuto} from '../media/photo-geo.js?v=0.8.19';
-import {storage} from './storage.js?v=0.8.19';
-import {inspect} from './exif.js?v=0.8.19';
-import {records,memories} from './memories.js?v=0.8.19';
-import {renderRetouch} from './retouch-ui.js?v=0.8.19';
-import {renderAlbums} from './albums-ui.js?v=0.8.19';
-import {renderAV} from './av-ui.js?v=0.8.19';
-import {Auth} from '../../services/auth.js?v=0.8.19';
-import {profile} from '../../core/session.js?v=0.8.19';
-import {create} from '../../utils/dom.js?v=0.8.19';
-import {compressPhoto,packet,formatBytes,LIMITS,eligible} from './compression.js?v=0.8.19';
+import {purgePanel} from './purge.js?v=0.8.20';
+import {family} from './family.js?v=0.8.20';
+import {locationOf,saveAuto} from '../media/photo-geo.js?v=0.8.20';
+import {storage} from './storage.js?v=0.8.20';
+import {inspect} from './exif.js?v=0.8.20';
+import {records,memories} from './memories.js?v=0.8.20';
+import {renderRetouch} from './retouch-ui.js?v=0.8.20';
+import {renderAlbums} from './albums-ui.js?v=0.8.20';
+import {renderAV} from './av-ui.js?v=0.8.20';
+import {Auth} from '../../services/auth.js?v=0.8.20';
+import {profile} from '../../core/session.js?v=0.8.20';
+import {create} from '../../utils/dom.js?v=0.8.20';
+import {compressPhoto,packet,formatBytes,LIMITS,eligible} from './compression.js?v=0.8.20';
 let scope=null;
 const descriptions={
  MEDIA_PAUSED:'Les transferts sont suspendus ou non initialisés.',MEDIA_EXCLUSIVE_REQUIRED:'Configuration du stockage exclusif non validée.',MEDIA_QUOTA:'Plafond global, individuel ou par type atteint.',
@@ -41,6 +42,7 @@ export function renderMedia(box,mode,tab='photo',initialId=null){
  if(mode==='admin'){
   if(profile?.role!=='super_admin'){status.textContent='Réservé au super-administrateur.';return;}
   const controls=create('div','media-controls'),members=create('div','media-panel');const dashboard=create('div');box.append(controls,dashboard,members);
+  purgePanel(box,s,load);
   async function load(action='admin',data={}){
    if(s.working)return;s.working=true;controls.replaceChildren();members.replaceChildren();status.textContent='Contrôle serveur…';
    try{

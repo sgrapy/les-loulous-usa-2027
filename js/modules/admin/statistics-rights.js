@@ -1,8 +1,8 @@
-import {Auth} from '../../services/auth.js?v=0.8.19';
-import {profile} from '../../core/session.js?v=0.8.19';
-import {create} from '../../utils/dom.js?v=0.8.19';
-import {button,field,selectField} from '../../components/account-ui.js?v=0.8.19';
-import {CATEGORIES,RIGHTS,sourceError} from '../statistics/daily-model.js?v=0.8.19';
+import {Auth} from '../../services/auth.js?v=0.8.20';
+import {profile} from '../../core/session.js?v=0.8.20';
+import {create} from '../../utils/dom.js?v=0.8.20';
+import {button,field,selectField} from '../../components/account-ui.js?v=0.8.20';
+import {CATEGORIES,RIGHTS,sourceError} from '../statistics/daily-model.js?v=0.8.20';
 let generation=0;
 export function disposeStatsRights(){generation++}
 export async function renderStatsRights(box){

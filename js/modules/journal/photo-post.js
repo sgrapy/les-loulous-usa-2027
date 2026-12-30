@@ -1,15 +1,16 @@
-import {queuePanel} from "./queue-ui.js?v=0.8.15";
-import {Auth} from '../../services/auth.js?v=0.8.15';
-import {create as el} from '../../utils/dom.js?v=0.8.15';
-import {compressPhoto,packet} from '../media/compression.js?v=0.8.15';
-import {ARTWORK,artworkURL,COLLECTIONS} from '../media/sticker-catalog.js?v=0.8.15';
-import {AUDIENCES} from './model.js?v=0.8.15';
+import {decorate} from './layers.js?v=0.8.16';
+import {queuePanel} from "./queue-ui.js?v=0.8.16";
+import {Auth} from '../../services/auth.js?v=0.8.16';
+import {create as el} from '../../utils/dom.js?v=0.8.16';
+import {compressPhoto,packet} from '../media/compression.js?v=0.8.16';
+import {editLayers} from './layer-editor.js?v=0.8.16';
+import {AUDIENCES} from './model.js?v=0.8.16';
 const btn=(t,fn)=>{const a=el('button','btn outline',t);a.type='button';a.onclick=fn;return a};
 const select=(items)=>{const a=el('select');for(const [v,t] of items){const o=el('option','',t);o.value=v;a.append(o)}a.value=items[0][0];return a};
 function label(t,i){const l=el('label','moment-field',t);l.append(i);return l}
 function image(src,sticker){
  const f=el('div','moment-frame'),im=el('img');im.alt='Souvenir du voyage';im.referrerPolicy='no-referrer';im.src=src;f.append(im);
- if(sticker&&artworkURL(sticker)){const art=el('img','moment-art');art.src=artworkURL(sticker);art.alt='';f.append(art)}
+ decorate(f,im,sticker);
  return f;
 }
 export function gallery(host,photos,post){
@@ -37,9 +38,7 @@ export function composer(root,state,live,refresh,owner){
  const mood=select([['','Sans humeur'],...['🤩 Émerveillé','😍 Coup de cœur','😎 Détendu','😂 Mort de rire','🥹 Ému','🥳 En fête','😴 Épuisé','😋 Gourmand','🥾 En exploration','🚗 Sur la route'].map(x=>[x,x])]);
  const audience=select(['private',...state.policy.audiences.filter(x=>['travelers','members','selected'].includes(x))].map(k=>[k,AUDIENCES[k]]));
  const checks=state.members.map(m=>{const c=el('input');c.type='checkbox';c.value=m.id;people.append(label(m.name,c));return c});
- const tools=el('div','moment-tools'),stickers=el('details'),packs=select(COLLECTIONS.map(c=>[c.id,c.label])),choices=el('div','moment-stickers');
- function pack(){choices.replaceChildren();for(const t of ARTWORK.filter(x=>x.collection===packs.value)){const b=btn('',()=>{if(current){current.sticker=t.id;draw()}}),i=el('img');i.src=artworkURL(t.id);i.alt=t.label;b.append(i);choices.append(b)}}
- packs.onchange=pack;stickers.append(el('summary','','Stickers · photo sélectionnée'),packs,choices,btn('Retirer le sticker',()=>{if(current){current.sticker='';draw()}}));stickers.ontoggle=()=>{if(stickers.open)pack()};
+ const tools=el('div','moment-tools'),stickers=btn('Décorer la photo sélectionnée',()=>{if(current)editLayers(panel,current,draw)});
  function draw(){
  grid.replaceChildren();stickers.hidden=!rows.length;
  for(const [i,r] of rows.entries()){

@@ -1,6 +1,6 @@
-import {Auth} from '../../services/auth.js?v=0.8.15';
-import {create as el} from '../../utils/dom.js?v=0.8.15';
-import {artworkURL} from '../media/sticker-catalog.js?v=0.8.15';
+import {decorate} from './layers.js?v=0.8.16';
+import {Auth} from '../../services/auth.js?v=0.8.16';
+import {create as el} from '../../utils/dom.js?v=0.8.16';
 const icons={sun:'☀',mountain:'▲',road:'↔',cactus:'🌵',star:'★'};
 export function avatar(p){
  return Object.hasOwn(icons,p.avatar)?icons[p.avatar]:Array.from(p.author.trim())[0]?.toLocaleUpperCase('fr')||'?';
@@ -22,7 +22,7 @@ function button(label,fn){
 function frame(url,p,i){
  const box=el('span','feed-frame'),img=el('img');
  img.referrerPolicy='no-referrer';img.alt='Photo '+(i+1);img.src=url;box.append(img);
- if(p.sticker&&artworkURL(p.sticker)){const art=el('img','moment-art');art.alt='';art.src=artworkURL(p.sticker);box.append(art)}
+ decorate(box,img,p.sticker);
  return box;
 }
 export function mosaic(card,p){

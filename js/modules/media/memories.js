@@ -1,9 +1,9 @@
-import {create as el} from '../../utils/dom.js?v=0.8.15';
-import {Auth} from '../../services/auth.js?v=0.8.15';
-import {loadEngine,mapStyle} from '../cartography/providers.js?v=0.8.15';
-import {encryptSnapshot,decryptSnapshot} from '../../services/offline.js?v=0.8.15';
-import {nearestDestination,DESTINATIONS} from './stickers-model.js?v=0.8.15';
-import {inspect,point} from './exif.js?v=0.8.15';
+import {create as el} from '../../utils/dom.js?v=0.8.16';
+import {Auth} from '../../services/auth.js?v=0.8.16';
+import {loadEngine,mapStyle} from '../cartography/providers.js?v=0.8.16';
+import {encryptSnapshot,decryptSnapshot} from '../../services/offline.js?v=0.8.16';
+import {nearestDestination,DESTINATIONS} from './stickers-model.js?v=0.8.16';
+import {inspect,point} from './exif.js?v=0.8.16';
 const sessions=new WeakMap();
 export function records(owner){
  if(!sessions.has(owner))sessions.set(owner,new Map());

@@ -1,6 +1,6 @@
-import {Auth} from '../../services/auth.js?v=0.8.15';
-import {create as el} from '../../utils/dom.js?v=0.8.15';
-import {artworkURL} from '../media/sticker-catalog.js?v=0.8.15';
+import {decorate} from './layers.js?v=0.8.16';
+import {Auth} from '../../services/auth.js?v=0.8.16';
+import {create as el} from '../../utils/dom.js?v=0.8.16';
 function button(label,fn){
  const b=el('button','btn outline',label);b.type='button';b.onclick=fn;return b;
 }
@@ -35,7 +35,7 @@ export function storyCard(card,p){
     const img=el('img');img.alt='Photo '+(i+1);img.referrerPolicy='no-referrer';
     img.onload=()=>{if(token===stamp&&dialog.open){ready=true;schedule()}};
     img.onerror=fail;stage.replaceChildren(img);img.src=url;
-    if(photo.sticker&&artworkURL(photo.sticker)){const art=el('img','story-art');art.alt='';art.src=artworkURL(photo.sticker);stage.append(art)}
+    decorate(stage,img,photo.sticker);
    }catch{fail()}
   }
   dialog.onkeydown=e=>{if(e.key==='ArrowRight')show(index+1);if(e.key==='ArrowLeft')show(index-1)};

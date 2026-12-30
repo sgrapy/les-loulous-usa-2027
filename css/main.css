@@ -1,45 +1,46 @@
 /* Ordre de cascade conservé depuis la v0.3.0. */
-@import "./core/tokens.css?v=0.8.13";
-@import "./themes/palettes.css?v=0.8.13";
-@import "./core/base.css?v=0.8.13";
-@import "./layout/header.css?v=0.8.13";
-@import "./components/buttons.css?v=0.8.13";
-@import "./pages/hero.css?v=0.8.13";
-@import "./pages/countdown.css?v=0.8.13";
-@import "./pages/destinations.css?v=0.8.13";
-@import "./pages/trip.css?v=0.8.13";
-@import "./pages/login.css?v=0.8.13";
-@import "./layout/footer.css?v=0.8.13";
-@import "./components/dialogs.css?v=0.8.13";
-@import "./pages/member-home.css?v=0.8.13";
-@import "./layout/responsive.css?v=0.8.13";
-@import "./core/motion.css?v=0.8.13";
-@import "./modules/accounts.css?v=0.8.13";
-@import "./modules/admin.css?v=0.8.13";
-@import "./modules/preparation.css?v=0.8.13";
-@import "./modules/cartography.css?v=0.8.13";
-@import "./modules/trips.css?v=0.8.13";
+@import "./core/tokens.css?v=0.8.14";
+@import "./themes/palettes.css?v=0.8.14";
+@import "./core/base.css?v=0.8.14";
+@import "./layout/header.css?v=0.8.14";
+@import "./components/buttons.css?v=0.8.14";
+@import "./pages/hero.css?v=0.8.14";
+@import "./pages/countdown.css?v=0.8.14";
+@import "./pages/destinations.css?v=0.8.14";
+@import "./pages/trip.css?v=0.8.14";
+@import "./pages/login.css?v=0.8.14";
+@import "./layout/footer.css?v=0.8.14";
+@import "./components/dialogs.css?v=0.8.14";
+@import "./pages/member-home.css?v=0.8.14";
+@import "./layout/responsive.css?v=0.8.14";
+@import "./core/motion.css?v=0.8.14";
+@import "./modules/accounts.css?v=0.8.14";
+@import "./modules/admin.css?v=0.8.14";
+@import "./modules/preparation.css?v=0.8.14";
+@import "./modules/cartography.css?v=0.8.14";
+@import "./modules/trips.css?v=0.8.14";
 
-@import "./modules/gps.css?v=0.8.13";
+@import "./modules/gps.css?v=0.8.14";
 
-@import './modules/offline-maps.css?v=0.8.13';
-@import './modules/geo-sharing.css?v=0.8.13';
-@import "./modules/statistics.css?v=0.8.13";
-@import "./modules/transport.css?v=0.8.13";
+@import './modules/offline-maps.css?v=0.8.14';
+@import './modules/geo-sharing.css?v=0.8.14';
+@import "./modules/statistics.css?v=0.8.14";
+@import "./modules/transport.css?v=0.8.14";
 
-@import "./modules/family.css?v=0.8.13";
+@import "./modules/family.css?v=0.8.14";
 
-@import "./modules/reports.css?v=0.8.13";
-@import "./modules/dashboard.css?v=0.8.13";
+@import "./modules/reports.css?v=0.8.14";
+@import "./modules/dashboard.css?v=0.8.14";
 
-@import "./modules/publications.css?v=0.8.13";
+@import "./modules/publications.css?v=0.8.14";
 
-@import "./modules/journal.css?v=0.8.13";
+@import "./modules/journal.css?v=0.8.14";
 
-@import "./modules/moments.css?v=0.8.13";
-@import "./modules/social.css?v=0.8.13";
-@import "./modules/memories.css?v=0.8.13";
-@import "./modules/media.css?v=0.8.13";
-@import "./modules/albums.css?v=0.8.13";
-@import "./modules/retouch.css?v=0.8.13";
-@import "./modules/outbox.css?v=0.8.13";
+@import "./modules/moments.css?v=0.8.14";
+@import "./modules/social.css?v=0.8.14";
+@import "./modules/memories.css?v=0.8.14";
+@import "./modules/media.css?v=0.8.14";
+@import "./modules/albums.css?v=0.8.14";
+@import "./modules/retouch.css?v=0.8.14";
+@import "./modules/outbox.css?v=0.8.14";
+@import "./modules/stories.css?v=0.8.14";

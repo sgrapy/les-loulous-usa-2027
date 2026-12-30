@@ -1,9 +1,9 @@
-import {queuePanel} from "./queue-ui.js?v=0.8.13";
-import {Auth} from '../../services/auth.js?v=0.8.13';
-import {create as el} from '../../utils/dom.js?v=0.8.13';
-import {compressPhoto,packet} from '../media/compression.js?v=0.8.13';
-import {ARTWORK,artworkURL,COLLECTIONS} from '../media/sticker-catalog.js?v=0.8.13';
-import {AUDIENCES} from './model.js?v=0.8.13';
+import {queuePanel} from "./queue-ui.js?v=0.8.14";
+import {Auth} from '../../services/auth.js?v=0.8.14';
+import {create as el} from '../../utils/dom.js?v=0.8.14';
+import {compressPhoto,packet} from '../media/compression.js?v=0.8.14';
+import {ARTWORK,artworkURL,COLLECTIONS} from '../media/sticker-catalog.js?v=0.8.14';
+import {AUDIENCES} from './model.js?v=0.8.14';
 const btn=(t,fn)=>{const a=el('button','btn outline',t);a.type='button';a.onclick=fn;return a};
 const select=(items)=>{const a=el('select');for(const [v,t] of items){const o=el('option','',t);o.value=v;a.append(o)}a.value=items[0][0];return a};
 function label(t,i){const l=el('label','moment-field',t);l.append(i);return l}
@@ -29,6 +29,7 @@ export function gallery(host,photos,post){
 }
 export function composer(root,state,live,refresh,owner){
  const panel=el('fieldset','moment'),status=el('p'),grid=el('div','moment-grid'),files=el('input'),text=el('textarea'),city=el('input'),people=el('div','journal-people'),tray=el('div','moment-grid'),library=el('details');
+ const story=el("input");story.type="checkbox";
  const rows=[],urls=new Set();let busy=false,current=null,editing=null;
  const url=blob=>{const u=URL.createObjectURL(blob);urls.add(u);return u};
  const release=()=>{for(const u of urls)URL.revokeObjectURL(u);urls.clear()};
@@ -76,7 +77,7 @@ export function composer(root,state,live,refresh,owner){
  }
  library.ontoggle=()=>{if(library.open){page=0;browse()}};
  function clearForm(){
- editing=null;rows.length=0;current=null;release();text.value=city.value=mood.value='';checks.forEach(c=>c.checked=false);audience.value='private';audience.onchange();draw();status.textContent='';
+ story.checked=false;editing=null;rows.length=0;current=null;release();text.value=city.value=mood.value='';checks.forEach(c=>c.checked=false);audience.value='private';audience.onchange();draw();status.textContent='';
  }
  const cancel=btn("Annuler la saisie",()=>{if(confirm("Effacer la saisie ?"))clearForm()});
  const submit=btn('',async()=>{
@@ -93,17 +94,17 @@ export function composer(root,state,live,refresh,owner){
  }
  if(!live())return;
  if(new Set(rows.map(r=>r.id)).size!==rows.length){status.textContent='Deux photos sont identiques. Retire le doublon.';return}
- const id=editing?.id||crypto.randomUUID(),content={type:'express',title:rows.length===1?'Un instant du voyage':rows.length+' photos du voyage',body:text.value.trim(),city:city.value.trim(),summary:mood.value,photos:rows.map(r=>({id:r.id,sticker:r.sticker}))};
+ const id=editing?.id||crypto.randomUUID(),content={type:story.checked?"story":"express",title:rows.length===1?'Un instant du voyage':rows.length+' photos du voyage',body:text.value.trim(),city:city.value.trim(),summary:mood.value,photos:rows.map(r=>({id:r.id,sticker:r.sticker}))};
  const rev=await Auth.rpc('loulous_journal_write',{p_id:id,p_action:'save',p_revision:editing?.revision||0,p_content:content,p_audience:null,p_recipients:[]});
  if(!live())return;
  let result='Brouillon privé enregistré.';
  if(a!=='private'){try{await Auth.rpc('loulous_journal_write',{p_id:id,p_action:'publish',p_revision:rev,p_content:null,p_audience:a,p_recipients:recipients});result='Publication envoyée. Actualise le journal pour la voir.'}catch{result='Brouillon enregistré. Diffusion non confirmée, vérifie la liste avant de réessayer.'}}
- editing=null;rows.length=0;current=null;release();text.value=city.value=mood.value='';checks.forEach(c=>c.checked=false);audience.value='private';audience.onchange();draw();status.textContent=result;await refresh();
+ story.checked=false;editing=null;rows.length=0;current=null;release();text.value=city.value=mood.value='';checks.forEach(c=>c.checked=false);audience.value='private';audience.onchange();draw();status.textContent=result;await refresh();
  }catch(e){status.textContent='Envoi non confirmé. Vérifie les droits, le quota et tes brouillons. Les photos déjà transférées restent privées. '+(e.code||'')}
  finally{busy=panel.disabled=false}
  });submit.className='btn';
- audience.onchange=()=>{people.hidden=audience.value!=='selected';submit.textContent=audience.value==='private'?'Enregistrer le brouillon':'Publier les photos'};audience.onchange();
- tools.append(label('Lieu',city),label('Humeur',mood));status.role='status';
+ audience.onchange=()=>{people.hidden=audience.value!=='selected';submit.textContent=audience.value==='private'?'Enregistrer le brouillon':story.checked?'Publier la story · 24 h':'Publier les photos'};story.onchange=audience.onchange;audience.onchange();
+ tools.append(label("Story · 24 h après diffusion, puis archive privée",story),label('Lieu' ,city),label('Humeur',mood));status.role='status';
  panel.append(el('legend','','Partager un moment'),files,add,library,grid,stickers,text,tools,label('Qui peut voir ce moment ?',audience),people,submit,cancel,status);root.append(panel);draw();
  async function edit(p){
  if(busy||!live()||!confirm('Remplacer la saisie en cours ? Enregistrer cette modification retirera la version publiée et sa discussion.'))return;
@@ -113,10 +114,10 @@ export function composer(root,state,live,refresh,owner){
  for(const item of p.content.photos){
  const x=await Auth.media('read',{id:item.id,thumbnail:true});if(!live())return;loaded.push({...item,url:x.url})
  }
- release();rows.splice(0,rows.length,...loaded);current=rows[0];editing=p;text.value=p.content.body;city.value=p.content.city;mood.value=p.content.summary;
+ release();rows.splice(0,rows.length,...loaded);current=rows[0];editing=p;story.checked=p.content.type==='story';text.value=p.content.body;city.value=p.content.city;mood.value=p.content.summary;
  audience.value='private';checks.forEach(c=>c.checked=false);audience.onchange();draw();status.textContent='Modification en cours · choisis de nouveau les destinataires.';panel.scrollIntoView();
  }catch{status.textContent='Impossible de charger les images.'}finally{busy=panel.disabled=false}
  }
- const stop=owner&&globalThis.indexedDB?queuePanel(panel,owner,live,refresh,()=>{if(editing||busy||!rows.length)return null;return {rows,fields:{type:"express",title:rows.length===1?"Un instant du voyage":rows.length+" photos du voyage",body:text.value.trim(),city:city.value.trim(),summary:mood.value}}},clearForm):null;
+ const stop=owner&&globalThis.indexedDB?queuePanel(panel,owner,live,refresh,()=>{if(editing||busy||!rows.length)return null;return {rows,fields:{type:story.checked?"story":"express",title:rows.length===1?"Un instant du voyage":rows.length+" photos du voyage",body:text.value.trim(),city:city.value.trim(),summary:mood.value}}},clearForm):null;
  return {release:()=>{stop?.();release()},edit,dirty:()=>busy||!!rows.length||!!text.value||!!city.value||!!mood.value}
 }

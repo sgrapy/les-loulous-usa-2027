@@ -1,22 +1,23 @@
-import {photoLayer} from './photos.js?v=0.8.22';
-import {mapPoint,measure,initialDay,daySummary,routeGeometry} from './tools.js?v=0.8.22';
-import {readShared,drawShared} from '../geo-sharing/shared.js?v=0.8.22';
-import {sharedRecords,STATUSES as GEO_STATUSES} from '../geo-sharing/model.js?v=0.8.22';
-import {Auth} from '../../services/auth.js?v=0.8.22';
-import {normalize as normalizeRoutes} from '../trips/model.js?v=0.8.22';
-import {CITY_LIST,CITY_ROUTES,cityRecord,guideRecords,isCity,routeLine,nearbyPlaces,samePlace,GUIDE} from './guide.js?v=0.8.22';
-import {VISIT_STATUSES,MARKER_COLORS} from '../preparation/poi.js?v=0.8.22';
-import {appendPOIDetails,renderPOIEditor} from '../preparation/poi-ui.js?v=0.8.22';
-import {create} from '../../utils/dom.js?v=0.8.22';
-import {button,selectField,field} from '../../components/account-ui.js?v=0.8.22';
-import {profile} from '../../core/session.js?v=0.8.22';
-import {allowedSpace} from '../../core/permissions.js?v=0.8.22';
-import {settings} from '../../services/settings.js?v=0.8.22';
-import {loadPlan,savePlan,planError} from '../../services/plan.js?v=0.8.22';
-import {DAYS,dateLabel,normalizePlan} from '../preparation/model.js?v=0.8.22';
-import {makeRecords,filterRecords,validPoint,recordKey,kindLabel,glyph,CATEGORIES,PRIORITIES,STATUSES} from './model.js?v=0.8.22';
-import {styles,styleChoices,loadEngine,mapStyle} from './providers.js?v=0.8.22';
-import {readPrefs,savePrefs} from './preferences.js?v=0.8.22';
+import {visitorSegments,segmentScope} from './visitor-route.js?v=0.8.23';
+import {photoLayer} from './photos.js?v=0.8.23';
+import {mapPoint,measure,initialDay,daySummary,routeGeometry} from './tools.js?v=0.8.23';
+import {readShared,drawShared} from '../geo-sharing/shared.js?v=0.8.23';
+import {sharedRecords,STATUSES as GEO_STATUSES} from '../geo-sharing/model.js?v=0.8.23';
+import {Auth} from '../../services/auth.js?v=0.8.23';
+import {normalize as normalizeRoutes} from '../trips/model.js?v=0.8.23';
+import {CITY_LIST,CITY_ROUTES,cityRecord,guideRecords,isCity,routeLine,nearbyPlaces,samePlace,GUIDE} from './guide.js?v=0.8.23';
+import {VISIT_STATUSES,MARKER_COLORS} from '../preparation/poi.js?v=0.8.23';
+import {appendPOIDetails,renderPOIEditor} from '../preparation/poi-ui.js?v=0.8.23';
+import {create} from '../../utils/dom.js?v=0.8.23';
+import {button,selectField,field} from '../../components/account-ui.js?v=0.8.23';
+import {profile} from '../../core/session.js?v=0.8.23';
+import {allowedSpace} from '../../core/permissions.js?v=0.8.23';
+import {settings} from '../../services/settings.js?v=0.8.23';
+import {loadPlan,savePlan,planError} from '../../services/plan.js?v=0.8.23';
+import {DAYS,dateLabel,normalizePlan} from '../preparation/model.js?v=0.8.23';
+import {makeRecords,filterRecords,validPoint,recordKey,kindLabel,glyph,CATEGORIES,PRIORITIES,STATUSES} from './model.js?v=0.8.23';
+import {styles,styleChoices,loadEngine,mapStyle} from './providers.js?v=0.8.23';
+import {readPrefs,savePrefs} from './preferences.js?v=0.8.23';
 
 let disposeCurrent=()=>{};
 export function disposeMap(){disposeCurrent();disposeCurrent=()=>{}}
@@ -25,7 +26,7 @@ export function renderMap(box,space,openModule,engine=loadEngine,context={}){
  const uid=profile?.id,traveler=space==='traveler';
  if(!allowedSpace(profile,space)||!['traveler','visitor'].includes(space))return;
  let closed=false,map=null,lib=null,markers=[],records=[],plan=null,selected=null,loadEpoch=0,engineEpoch=0,ready=false,timeout=null,expanded=false;
- let routes=[],shared=[],shareStamp=0,shareTimer=null,dayRouteId="",measureMode=false,measurePoints=[],measureMarkers=[],panelHidden=false;
+ let publicVisits=[],routes=[],shared=[],shareStamp=0,shareTimer=null,dayRouteId="",measureMode=false,measurePoints=[],measureMarkers=[],panelHidden=false;
  let prefs=readPrefs(uid),revision=null,saving=false,reading=false,editor=null,editRecord=null,draftMarker=null,placing=false;
  const permitted=()=>!closed&&profile?.id===uid&&allowedSpace(profile,space);
  const panel=create('section','map-module'),heading=create('div','module-heading');
@@ -64,7 +65,12 @@ export function renderMap(box,space,openModule,engine=loadEngine,context={}){
  const selectedStyle=create('p','hint');
  function styleText(){selectedStyle.textContent='Fond affiché : '+styles[prefs.style].actual}
  toolbar.append(styleL,fitBtn,north,fullBtn,panelBtn,legendBtn,retry);retry.hidden=true;
- const gallery=settings.disabled.includes('photos')?null:photoLayer(toolbar,uid,traveler,permitted);
+ const layers=create('div','visitor-layers');
+ const [stageLabel,stageChoice]=selectField('Étape',[['all','Voyage entier'],...CITY_ROUTES.map(r=>[r.id,r.name]),...CITY_LIST.map(c=>['city:'+c[0],c[0]])],'all');
+ function check(name,checked){const i=create('input');i.type='checkbox';i.checked=checked;const l=create('label','visitor-layer');l.append(i,create('span','',name));layers.append(l);return i;}
+ const itinerary=check('Itinéraire',true),guideLayer=check('Lieux à visiter',false),visitedLayer=check('Lieux visités',true);
+ function scopeCities(){const group=CITY_ROUTES.find(r=>r.id===stageChoice.value);return group?group.cities.map(c=>c[0]):stageChoice.value.startsWith('city:')?[stageChoice.value.slice(5)]:null;}
+ const gallery=settings.disabled.includes('photos')?null:photoLayer(toolbar,uid,traveler,permitted,context,traveler?null:openModule);
  if(traveler){toolbar.append(button('Partage de la carte',()=>openModule('geo-sharing',true),'btn outline'),add,place,refresh);add.disabled=true;place.disabled=true;if(!settings.disabled.includes('trips'))toolbar.append(button('Trajets',()=>openModule('trips',true),'btn outline'));if(!settings.disabled.includes('visits'))toolbar.append(button('Bibliothèque de lieux',()=>openModule('visits',true),'btn outline'));}
  const advanced=create('details','map-advanced'),advancedFields=create('div','map-filters');advanced.append(create('summary','','Filtres et réglages avancés'),advancedFields);
  const viewNote=create('p','hint');
@@ -74,9 +80,18 @@ export function renderMap(box,space,openModule,engine=loadEngine,context={}){
   if(!settings.disabled.includes('planning'))dayNav.append(button('Ouvrir cette journée dans le planning',()=>openModule('planning',true,{date:day.value}),'btn outline'));
   dayPanel.append(dayNav,dayOverview,routeSelector);
   advancedFields.append(kindL,catL,prioL,visitL,favL,statusL,stageL,sizeL,clear,measureBtn,clearMeasureBtn);
- }else filters.append(searchL,clear,measureBtn,clearMeasureBtn);
+ }else{
+  filters.append(stageLabel,layers,searchL);
+  const change=()=>{gallery?.setScope?.(scopeCities());renderResults(true)};
+  stageChoice.onchange=change;itinerary.onchange=guideLayer.onchange=visitedLayer.onchange=()=>renderResults(false);
+ }
  sidebar.append(info,editBox,detail,list);layout.append(canvas,sidebar);
  shell.append(toolbar,connection,selectedStyle,prefStatus,status,filters,viewNote,...(traveler?[dayPanel,advanced]:[]),placementStatus,toolsStatus,legend,layout);
+ if(!traveler){
+  const progress=create('p','hint','Bleu continu : villes déclarées visitées aux deux extrémités. Orange pointillé : liaison prévue ou non confirmée. Lignes indicatives, aucun tracé GPS réel.');
+  const current=button('Ville actuelle annoncée',()=>{const r=shared.find(x=>x.statuses.includes('current'));if(r&&map&&ready)map.easeTo({center:[r.longitude,r.latitude],zoom:10,duration:motion()});else progress.textContent='Aucune ville actuelle annoncée. Les lignes bleues indiquent des villes visitées, les pointillés des liaisons prévues ou non confirmées.'},'btn outline');
+  toolbar.append(current);toolbar.append(progress);
+ }
  panel.append(heading,sharedBox,shell,create('p','hint',traveler?'Les pancartes désignent les centres des villes. Les lieux du guide sont des suggestions, pas des visites réservées. Les tracés en tirets sont indicatifs.':'Les marqueurs représentent des centres-villes approximatifs, pas une position actuelle ni un itinéraire.'));
  box.append(panel);
  styleText();
@@ -105,6 +120,14 @@ export function renderMap(box,space,openModule,engine=loadEngine,context={}){
    else if(view.value==='places')rows=records.filter(r=>r.kind==='place');
    else if(view.value==='all')rows=search.value.trim()?[...cityPins(),...allPlaces()]:cityPins();
   }
+  if(!traveler){
+   const cities=scopeCities();
+   if(cities)rows=rows.filter(r=>cities.includes(r.city));
+   if(!visitedLayer.checked)rows=rows.filter(r=>r.kind!=='shared'||!r.statuses.includes('visited'));
+   const known=guideRecords([]);
+   if(guideLayer.checked)rows.push(...known.filter(r=>!publicVisits.includes(r.id)&&(!cities||cities.includes(r.city))));
+   if(visitedLayer.checked)rows.push(...known.filter(r=>publicVisits.includes(r.id)&&(!cities||cities.includes(r.city))).map(r=>({...r,visited:true})));
+  }
   return filterRecords(rows,{search:search.value,kind:traveler?kind.value:'',category:traveler?cat.value:'',priority:traveler?prio.value:'',status:traveler?statusFilter.value:'',visitStatus:traveler?visitStatus.value:'',favorite:traveler?fav.value:'',day:traveler?day.value:'',stage:traveler?stage.value:''});
  };
  function selectedDayRoute(){
@@ -112,7 +135,8 @@ export function renderMap(box,space,openModule,engine=loadEngine,context={}){
   return list.find(r=>r.id===dayRouteId)||(list.length===1?list[0]:null);
  }
  function routeFeatures(){
-  if(!traveler||city()||['stage','places'].includes(view.value))return [];
+  if(!traveler)return itinerary.checked?segmentScope(visitorSegments(shared),scopeCities()):[];
+  if(city()||['stage','places'].includes(view.value))return [];
   if(view.value==='day'){const r=selectedDayRoute(),t=routeGeometry(r);return t.line.length>=2?[{type:'Feature',properties:{actual:t.actual},geometry:{type:'LineString',coordinates:t.line}}]:[];}
   return (group()?[group()]:CITY_ROUTES).map(g=>{const t=routeLine(g,routes);return {type:'Feature',properties:{actual:t.actual},geometry:{type:'LineString',coordinates:t.line}}});
  }
@@ -185,7 +209,21 @@ export function renderMap(box,space,openModule,engine=loadEngine,context={}){
   if(validPoint(r))detail.append(create('p','hint',(r.approximate?(r.kind==='guide'?'Repère touristique approximatif : ':'Centre-ville approximatif : '):'GPS : ')+r.latitude.toFixed(5)+', '+r.longitude.toFixed(5)));
   else detail.append(create('p','hint','Coordonnées cartographiables manquantes.'));
   if(r.kind==='shared')detail.append(create('p','',r.statuses.map(x=>GEO_STATUSES[x]).join(' · ')));
+  if(!traveler&&r.kind==='guide'){
+   detail.append(create('p','',r.visited?'Visite annoncée par un voyageur':'Suggestion du guide'),create('p','',r.description||''));
+  }
   if(traveler){
+   const publicGuide=GUIDE.find(g=>samePlace(r,g));
+   if(publicGuide){
+    const publish=button('Annoncer ce lieu comme visité',async()=>{
+     if(!confirm('Partager la visite de '+publicGuide.name+' avec tous les membres connectés ?'))return;
+     try{await Auth.rpc('loulous_guide_visits',{p_action:'share',p_place:publicGuide.id});if(permitted())publish.textContent='Visite annoncée';}catch{if(permitted())publish.textContent='Partage non confirmé';}
+    },'btn outline');
+    const withdraw=button('Retirer mon annonce',async()=>{
+     try{await Auth.rpc('loulous_guide_visits',{p_action:'withdraw',p_place:publicGuide.id});if(permitted())publish.textContent='Annoncer ce lieu comme visité';}catch{if(permitted())withdraw.textContent='Retrait non confirmé';}
+    },'btn outline');
+    detail.append(publish,withdraw);
+   }
    if(r.kind==='city'){detail.append(button('Ouvrir la vue '+r.city,()=>{view.value='city:'+r.city;resetFilters();renderResults(true)},'btn'));}
    if(r.kind==='guide'){appendPOIDetails(detail,r);const b=button('Ajouter au carnet',()=>void addGuide(r),'btn');b.disabled=!plan||saving;detail.append(b);}
    if(r.kind==='place'){appendPOIDetails(detail,r);detail.append(button('Modifier ce lieu',()=>beginEdit(r),'btn'),button('Supprimer ce lieu',()=>void deletePlace(r),'btn outline'));}
@@ -205,6 +243,7 @@ export function renderMap(box,space,openModule,engine=loadEngine,context={}){
    const el=create('button','map-marker '+(sign?'map-road-sign':'map-marker-'+(r.category||r.kind)),sign?(r.city||r.name):glyph(r));
    el.type='button';el.setAttribute('aria-label',r.name+(r.approximate?' (approximatif)':''));el.title=r.name;
    if(r.marker_color&&r.marker_color!=='auto'&&Object.hasOwn(MARKER_COLORS,r.marker_color))el.classList.add('map-color-'+r.marker_color);
+   if(r.visited)el.classList.add('map-visited-poi');
    if(r.kind==='shared'){el.classList.add('map-shared-sign');el.title=r.name+' · '+r.statuses.map(x=>GEO_STATUSES[x]).join(' · ');}
    if(prefs.markerSize==='large')el.classList.add('large');
    el.onclick=e=>{e.stopPropagation();if(r.kind==='city'){view.value='city:'+r.city;resetFilters();renderResults(true)}else choose(r,false)};
@@ -295,8 +334,10 @@ export function renderMap(box,space,openModule,engine=loadEngine,context={}){
  }
  async function refreshShared(){
   if(!permitted())return;const stamp=++shareStamp;
-  shared=[];sharedBox.replaceChildren();if(!traveler)renderResults();
+  shared=[];publicVisits=[];sharedBox.replaceChildren();if(!traveler)renderResults();
   try{const data=await readShared();if(!permitted()||stamp!==shareStamp)return;
+   if(!traveler&&!data.paused){try{const visits=await Auth.rpc('loulous_guide_visits',{p_action:'list'});if(!permitted()||stamp!==shareStamp)return;publicVisits=Array.isArray(visits)?visits:[]}catch{publicVisits=[]}}
+   else publicVisits=[];
    shared=sharedRecords(data);drawShared(sharedBox,data);if(!traveler)renderResults(false);
   }catch{if(permitted()&&stamp===shareStamp)sharedBox.append(create('p','hint','Annonces de progression indisponibles.'));}
  }

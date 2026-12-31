@@ -1,13 +1,13 @@
-import {saveAuto,geo} from '../media/photo-geo.js?v=0.8.22';
-import {postcard} from "./postcard.js?v=0.8.22";
-import {suggest} from './context-values.js?v=0.8.22';
-import {decorate} from './layers.js?v=0.8.22';
-import {queuePanel} from "./queue-ui.js?v=0.8.22";
-import {Auth} from '../../services/auth.js?v=0.8.22';
-import {create as el} from '../../utils/dom.js?v=0.8.22';
-import {compressPhoto,packet} from '../media/compression.js?v=0.8.22';
-import {editLayers} from './layer-editor.js?v=0.8.22';
-import {AUDIENCES} from './model.js?v=0.8.22';
+import {saveAuto,geo} from '../media/photo-geo.js?v=0.8.23';
+import {postcard} from "./postcard.js?v=0.8.23";
+import {suggest} from './context-values.js?v=0.8.23';
+import {decorate} from './layers.js?v=0.8.23';
+import {queuePanel} from "./queue-ui.js?v=0.8.23";
+import {Auth} from '../../services/auth.js?v=0.8.23';
+import {create as el} from '../../utils/dom.js?v=0.8.23';
+import {compressPhoto,packet} from '../media/compression.js?v=0.8.23';
+import {editLayers} from './layer-editor.js?v=0.8.23';
+import {AUDIENCES} from './model.js?v=0.8.23';
 const btn=(t,fn)=>{const a=el('button','btn outline',t);a.type='button';a.onclick=fn;return a};
 const select=(items)=>{const a=el('select');for(const [v,t] of items){const o=el('option','',t);o.value=v;a.append(o)}a.value=items[0][0];return a};
 function label(t,i){const l=el('label','moment-field',t);l.append(i);return l}
@@ -37,7 +37,7 @@ export function composer(root,state,live,refresh,owner){
  const rows=[],urls=new Set();let busy=false,current=null,editing=null;
  const url=blob=>{const u=URL.createObjectURL(blob);urls.add(u);return u};
  const release=()=>{for(const u of urls)URL.revokeObjectURL(u);urls.clear()};
- files.type='file';files.multiple=true;files.accept='image/*';files.hidden=true;text.placeholder='Raconte ce moment, si tu veux…';text.maxLength=16000;text.rows=3;city.maxLength=80;city.placeholder='Ville ou lieu';
+ files.type='file';files.multiple=true;files.accept='image/*';files.hidden=true;text.placeholder='Raconte ce moment, si tu veux…';text.maxLength=16000;text.rows=3;city.maxLength=80;city.placeholder='Ex. San Francisco, Golden Gate Bridge';
  const mood=select([['','Sans humeur'],...['🤩 Émerveillé','😍 Coup de cœur','😎 Détendu','😂 Mort de rire','🥹 Ému','🥳 En fête','😴 Épuisé','😋 Gourmand','🥾 En exploration','🚗 Sur la route'].map(x=>[x,x])]);
  const audience=select(['private',...state.policy.audiences.filter(x=>['travelers','members','selected'].includes(x))].map(k=>[k,AUDIENCES[k]]));
  const checks=state.members.map(m=>{const c=el('input');c.type='checkbox';c.value=m.id;people.append(label(m.name,c));return c});

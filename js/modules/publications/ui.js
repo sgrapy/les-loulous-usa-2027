@@ -1,9 +1,11 @@
-import {Auth} from '../../services/auth.js?v=0.8.22';
-import {profile} from '../../core/session.js?v=0.8.22';
-import {create} from '../../utils/dom.js?v=0.8.22';
-import {button,field,selectField} from '../../components/account-ui.js?v=0.8.22';
-import {AUDIENCES,METRICS,FIELDS,selectedContent,formatMetric,normalizeProjection} from './model.js?v=0.8.22';
-import {MOODS} from '../reports/model.js?v=0.8.22';
+import {gallery} from '../journal/photo-post.js?v=0.8.23';
+import {defaultDay,localDay,dayOptions,placeGroups} from './visitor-days.js?v=0.8.23';
+import {Auth} from '../../services/auth.js?v=0.8.23';
+import {profile} from '../../core/session.js?v=0.8.23';
+import {create} from '../../utils/dom.js?v=0.8.23';
+import {button,field,selectField} from '../../components/account-ui.js?v=0.8.23';
+import {AUDIENCES,METRICS,FIELDS,selectedContent,formatMetric,normalizeProjection} from './model.js?v=0.8.23';
+import {MOODS} from '../reports/model.js?v=0.8.23';
 const error=e=>e?.code==='STATS_CONFLICT'?'Une version plus récente existe. Actualise avant de recommencer.':e?.status===403||e?.status===401?'Accès refusé.':'Partage indisponible. Vérifie la migration v0.7.7, les droits et la connexion.';
 let epoch=0,timer=null;
 export function disposePublications(){epoch++;if(timer!==null){globalThis.clearInterval?.(timer);timer=null}}
@@ -25,6 +27,50 @@ export function renderPublished(box,mode='all'){
  const root=create('section','account-panel publications-root');root.append(create('h2','',mode==='metrics'?'Indicateurs partagés':'Bilans publiés'));box.append(root);
  const live=lifecycle(root),host=create('div');root.append(host);
  let seq=0;const reload=async()=>{const s=++seq;host.replaceChildren();try{const p=await Auth.rpc('loulous_publications_visible');if(live()&&s===seq)drawProjection(host,p,{reports:mode!=='metrics',metrics:mode!=='reports'})}catch(e){if(live()&&s===seq)host.append(create('p','hint',error(e)))}};root.append(button('Actualiser les partages',reload,'btn outline'));void reload();timer=setInterval(()=>{if(live())void reload()},30000)
+}
+export function renderVisitorDays(box,context={},openModule=()=>{}){
+ const root=create('section','publications-root'),host=create('div'),day=create('input');
+ day.type='date';day.setAttribute('aria-label','Journée du carnet');
+ const previous=button('← Jour précédent',()=>move(-1),'btn outline'),next=button('Jour suivant →',()=>move(1),'btn outline');
+ const controls=create('div','visitor-day-nav'),status=create('p','hint');
+ controls.append(previous,day,next,button('Aujourd’hui',()=>{selected=defaultDay(days,localDay());draw()},'btn outline'));
+ root.append(create('h2','','Carnet de bord'),controls,status,host);box.append(root);
+ let days=dayOptions([]),data=null,photos=[],wanted=context.date||localDay(),selected=defaultDay(days,wanted),seq=0;
+ const live=lifecycle(root);
+ function move(step){selected=days[Math.max(0,Math.min(days.length-1,days.indexOf(selected)+step))];draw()}
+ day.onchange=()=>{selected=defaultDay(days,day.value);draw()};
+ function draw(){
+  day.value=selected;day.min=days[0];day.max=days.at(-1);
+  previous.disabled=selected===days[0];next.disabled=selected===days.at(-1);
+  host.replaceChildren();
+  if(!data)return;
+  if(data.paused){host.append(create('p','hint','Le partage des bilans est en pause.'));}
+  const reports=data.reports.filter(r=>r.day===selected);
+  if(!reports.length)host.append(create('p','hint','Aucun bilan autorisé pour cette journée.'));
+  for(const r of reports){const card=create('article','account-panel publication-card');drawContent(card,r.content);host.append(card)}
+  if(Object.keys(data.metrics).length){
+   const metrics=create('details','account-panel');metrics.append(create('summary','','Chiffres du voyage'));
+   for(const [k,v] of Object.entries(data.metrics))metrics.append(create('p','',METRICS[k]+' · '+formatMetric(k,v)));
+   host.append(metrics);
+  }
+  const groups=placeGroups(photos,selected);
+  host.append(create('h3','','Lieux et photos publiés'),create('p','hint','Photos regroupées selon le lieu indiqué et la date de publication (UTC).'));
+  if(!groups.length)host.append(create('p','hint','Aucune photo publiée pour cette date.'));
+  for(const g of groups){
+   const section=create('details','account-panel'),heading=create('summary','',g.place+' · '+g.photos.length+' photo(s)');
+   const content=create('div');
+   section.append(heading,button('Voir sur la carte',()=>openModule('map',true,{place:g.place,post:g.photos[0].post,date:selected}),'btn outline'),content);
+   let opened=false;section.ontoggle=()=>{if(section.open&&!opened){opened=true;for(const f of g.photos)gallery(content,[f],f.post)}};
+   host.append(section);if(context.place===g.place)section.open=true;
+  }
+ }
+ async function reload(){
+  const stamp=++seq;status.textContent='Chargement…';data=null;draw();
+  try{const [raw,shared]=await Promise.all([Auth.rpc('loulous_publications_visible'),Auth.rpc('loulous_map_gallery',{p_private:false}).catch(()=>null)]);if(!live()||stamp!==seq)return;
+   data=normalizeProjection(raw);photos=shared?.shared||[];days=dayOptions([...data.reports,...photos.map(p=>({day:p.date}))]);selected=defaultDay(days,wanted||selected);wanted=null;status.textContent=shared?'':'Photos du carnet indisponibles.';draw();
+  }catch{if(live()&&stamp===seq)status.textContent='Carnet indisponible.'}
+ }
+ root.append(button('Actualiser',reload,'btn outline'));void reload();timer=setInterval(()=>{if(live()&&!document.hidden&&!root.querySelector('dialog[open],details[open]'))void reload()},30000);
 }
 export function renderPublicationEditor(box){
  const root=create('section','account-panel publications-root');box.append(root);root.append(create('h2','','Publier mes bilans'),create('p','hint','Seuls les champs explicitement cochés du bilan personnel validé seront visibles. Vérifie chaque texte : aucune adresse privée, donnée financière, localisation précise, réservation ou information personnelle. La modification du bilan retire automatiquement sa version publiée.'));

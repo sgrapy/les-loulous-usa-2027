@@ -13,3 +13,9 @@
 .notice-center label{display:flex;align-items:center;gap:.7rem;padding:.5rem}
 .notice-center input[type=checkbox]{width:1.3rem;height:1.3rem}
 .notice-center .btn{margin:.25rem;padding:.55rem .8rem;min-height:44px}
+.reaction-picker[hidden],.reaction-counts[hidden],.feed-compose[hidden]{display:none}
+.reaction-picker{padding:.35rem;border:1px solid var(--line);border-radius:1rem;margin:.5rem 0;background:var(--surface)}
+.reaction-picker .btn{font-size:1.35rem;min-width:44px}
+.reaction-counts{display:flex;flex-wrap:wrap;gap:.45rem;padding:.4rem 0;font-size:.95rem}
+.reaction-counts span{white-space:nowrap}
+.feed-post .social-note{margin-block:.45rem;padding-block:.4rem}

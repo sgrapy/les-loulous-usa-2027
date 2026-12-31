@@ -1,9 +1,9 @@
-import {create} from '../../utils/dom.js?v=0.8.22';
-import {field,selectField,button} from '../../components/account-ui.js?v=0.8.22';
-import {parseMapsURL,localCandidates} from './maps-import.js?v=0.8.22';
-import {parseTraceChoices} from './formats.js?v=0.8.22';
-import {readKMZ} from './kmz.js?v=0.8.22';
-import {point,coord} from './model.js?v=0.8.22';
+import {create} from '../../utils/dom.js?v=0.8.23';
+import {field,selectField,button} from '../../components/account-ui.js?v=0.8.23';
+import {parseMapsURL,localCandidates} from './maps-import.js?v=0.8.23';
+import {parseTraceChoices} from './formats.js?v=0.8.23';
+import {readKMZ} from './kmz.js?v=0.8.23';
+import {point,coord} from './model.js?v=0.8.23';
 const el=(tag,t,cls='')=>create(tag,cls,t);
 export function mapsImporter(editor,{r,plan,live,applyStops,applyTrace,say}){
  const block=el('details','','trip-import-panel');block.append(el('summary','Importer depuis Google Maps / My Maps'));

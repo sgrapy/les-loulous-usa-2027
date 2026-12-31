@@ -1,11 +1,9 @@
 export const modules = {
   visitor: [
-    ['home','⌂','Accueil','Les nouvelles du voyage et les derniers souvenirs.'],
-    ['journal','✎','Journal de bord','Articles, anecdotes et bilans des journées.'],
-    ['photos','▧','Photos','Albums, galerie et meilleurs souvenirs.'],
-    ['map','⌖','Carte','Destinations publiques du voyage.'],
-    ['stats','▥','Statistiques','Le voyage en chiffres.'],
-    ['interactions','♡','Notifications','Réponses, réactions et sondages du journal.'],
+    ['home','⌂','Publications','Fil des publications partagées.'],
+    ['map','⌖','Carte','Itinéraire et souvenirs.'],
+    ['journal','✎','Carnet de bord','Bilans autorisés par journée.'],
+    ['interactions','♡','Notifications','Réponses, réactions et sondages.'],
     ['profile','◎','Mon profil','Prénom, nom et avatar.']
   ],
   traveler: [

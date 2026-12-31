@@ -1,6 +1,6 @@
-import {badge,source} from './context-values.js?v=0.8.22';
-import {ids} from './layer-ids.js?v=0.8.22';
-import {artworkURL} from '../media/sticker-catalog.js?v=0.8.22';
+import {badge,source} from './context-values.js?v=0.8.23';
+import {ids} from './layer-ids.js?v=0.8.23';
+import {artworkURL} from '../media/sticker-catalog.js?v=0.8.23';
 export const clamp=(n,min,max)=>Math.round(Math.min(max,Math.max(min,n)));
 export function encode(layers){
  if(!layers.length)return '';

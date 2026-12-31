@@ -1,32 +1,53 @@
-import {Auth} from '../../services/auth.js?v=0.8.22';
-import {create as el} from '../../utils/dom.js?v=0.8.22';
+import {Auth} from '../../services/auth.js?v=0.8.23';
+import {create as el} from '../../utils/dom.js?v=0.8.23';
 export const symbols=['❤️','👍','😂','😍','👏','🇺🇸','🥹','😮','🤩','✈️'];
 export function choices(raw){
  const a=raw.split('\n').map(x=>x.trim()).filter(Boolean);
  return a.length>=2&&a.length<=8&&a.every(x=>x.length<=80)&&new Set(a.map(x=>x.toLowerCase())).size===a.length?a:null;
 }
+export function reactionSummary(reactions){
+ return symbols.map(icon=>({icon,count:Number(reactions?.[icon]?.count)||0})).filter(x=>x.count>0);
+}
+const pending=[];let ongoing=0;
+function queueRead(fn){
+ pending.push(fn);pumpReads();
+}
+function pumpReads(){
+ while(ongoing<4&&pending.length){
+  ongoing++;
+  Promise.resolve().then(pending.shift()).finally(()=>{ongoing--;pumpReads()});
+ }
+}
 export function discussion(host,id){
- const root=el('details','social'),status=el('p'),body=el('div'),form=el('div'),mode=el('strong'),text=el('textarea');
+ const root=el(id?'section':'details','social'),status=el('p'),body=el('div'),form=el('div'),mode=el('strong'),text=el('textarea');
  let busy=false,target=null,editing=false;
  const btn=(label,fn)=>{const b=el('button','btn outline',label);b.type='button';b.onclick=fn;return b};
- root.append(el('summary','',id?'Discussion et sondage':'Livre d’or des membres'),status);if(id)root.append(form,body);else root.append(body,form);
+ const totals=el('div','reaction-counts'),picker=el('div','social-bar reaction-picker'),shortcuts=el('div','feed-actions');
+ totals.hidden=true;picker.hidden=true;form.hidden=!!id;
+ if(!id)root.append(el('summary','','Livre d’or des membres'));
+ if(id){root.append(totals,shortcuts,picker,status,body,form);}
+ else root.append(status,body,form);
  status.role='status';text.maxLength=1500;text.placeholder=id?'Écrire un commentaire…':'Laisser un mot à la famille…';text.setAttribute('aria-label',text.placeholder);
- function reset(){mode.textContent='';target=null;editing=false;text.value=''}
+ function reset(){mode.textContent='';target=null;editing=false;text.value='';if(id){form.hidden=true;form.classList.remove('editing-comment')}}
  function compose(n,edit){
  if(text.value&&!confirm('Remplacer le message en cours ?'))return;
- target=n.id;editing=edit;mode.textContent=edit?'Modifier mon message':'Répondre à '+n.author;text.value=edit?n.text:'';text.focus();
+ if(id){form.hidden=false;form.classList.add('editing-comment')}target=n.id;editing=edit;mode.textContent=edit?'Modifier mon message':'Répondre à '+n.author;text.value=edit?n.text:'';text.focus();
  }
  form.append(mode,text,btn('Envoyer',()=>{if(text.value.trim())run(editing?'edit':'comment',{text:text.value.trim(),id:target})}),btn('Annuler',reset),btn('Actualiser',()=>run()));
  async function run(action='read',data={}){
  if(busy||!root.isConnected)return;busy=true;status.textContent='Chargement…';text.disabled=true;
  try{
- const x=await Auth.rpc('loulous_social',{p_post:id,p_action:action,p_data:data});
+ const x=await Auth.rpc('loulous_social_with_comments',{p_post:id,p_action:action,p_data:data});
  if(!root.isConnected)return;
  if(['comment','edit'].includes(action))reset();
  status.textContent='';body.replaceChildren();
- const bar=el('div','social-bar');
- for(const icon of symbols){const r=x.reactions[icon];const b=btn(icon+' '+(r?.count||0),()=>run(r?.mine?'unreact':'react',{text:icon}));b.setAttribute('aria-pressed',String(!!r?.mine));bar.append(b)}
- body.append(bar);
+ const bar=id?picker:el('div','social-bar');
+ bar.replaceChildren();
+ const summary=reactionSummary(x.reactions);
+ totals.replaceChildren(...summary.map(({icon,count})=>el('span','',icon+' '+count)));
+ totals.hidden=!summary.length;
+ for(const icon of symbols){const r=x.reactions[icon];const b=btn(icon,()=>run(r?.mine?'unreact':'react',{text:icon}));b.setAttribute('aria-pressed',String(!!r?.mine));bar.append(b)}
+ if(!id)body.append(bar);
  const p=x.poll;
  if(p){
  const box=el('section','social-note');box.append(el('strong','',p.question),el('p','',p.closed?'Vote clos':'Clôture le '+new Date(p.until).toLocaleString('fr-FR')));
@@ -47,6 +68,21 @@ export function discussion(host,id){
  const row=el('article','social-note'),parent=byId.get(n.parent);
  if(n.parent)row.append(el('small','',parent?'↳ '+parent.author+' · '+parent.text.slice(0,90):'↳ Message supprimé'));
  row.append(el('strong','',n.author+' · '+new Date(n.time).toLocaleString('fr-FR')+(n.edited?' · modifié':'')),el('p','',n.text),btn('Répondre',()=>compose(n,false)));
+ const noteCounts=x.note_reactions?.[n.id]||{},noteTotal=el('div','reaction-counts');
+ const notePicker=el('div','social-bar reaction-picker');notePicker.hidden=true;
+ const reactNote=btn('♡ Réagir',()=>{
+  notePicker.hidden=!notePicker.hidden;notePicker.classList.toggle('reaction-open',!notePicker.hidden);
+  reactNote.setAttribute('aria-expanded',String(!notePicker.hidden));
+ });
+ reactNote.setAttribute('aria-expanded','false');
+ const nSummary=reactionSummary(noteCounts);noteTotal.hidden=!nSummary.length;
+ noteTotal.append(...nSummary.map(({icon,count})=>el('span','',icon+' '+count)));
+ for(const icon of symbols){
+  const r=noteCounts[icon],b=btn(icon,()=>run(r?.mine?'note_unreact':'note_react',{id:n.id,text:icon}));
+  b.setAttribute('aria-label','Réagir au commentaire : '+icon);
+  b.setAttribute('aria-pressed',String(!!r?.mine));notePicker.append(b);
+ }
+ row.append(noteTotal,reactNote,notePicker);
  if(!n.mine)row.append(btn('Signaler',async()=>{if(!confirm('Signaler ce message à la modération ?'))return;try{await Auth.rpc('loulous_notices',{p_action:'report',p_data:{id:n.id}});status.textContent='Signalement transmis.'}catch{status.textContent='Signalement non confirmé.'}}));
  if(n.mine)row.append(btn('Modifier',()=>compose(n,true)));
  if(n.mine||x.moderator)row.append(btn('Supprimer',()=>{if(confirm('Supprimer définitivement le texte ?'))run('remove',{id:n.id})}));
@@ -55,19 +91,17 @@ export function discussion(host,id){
  }catch{body.replaceChildren();status.textContent='Échange indisponible. Vérifie les droits, la connexion et la migration v0.8.14. Actualise avant de réessayer.'}
  finally{busy=false;text.disabled=false}
  }
- let focusComment=false;
  if(id){
-  const shortcuts=el('div','feed-actions');
-  const open=comment=>{
-   focusComment=comment;
-   if(root.open){if(comment)text.focus();else body.querySelector('.social-bar button')?.focus()}
-   else root.open=true;
-  };
-  shortcuts.append(btn('♡ Réagir',()=>open(false)),btn('Commenter',()=>open(true)));
-  host.append(shortcuts);
+  const react=btn('♡ Réagir',()=>{
+   picker.hidden=!picker.hidden;picker.classList.toggle('reaction-open',!picker.hidden);
+   react.setAttribute('aria-expanded',String(!picker.hidden));
+   if(!picker.hidden)picker.querySelector?.('button')?.focus();
+  });
+  react.setAttribute('aria-expanded','false');
+  shortcuts.append(react,btn('Commenter',()=>{form.hidden=false;form.classList.add('editing-comment');text.focus()}));
   form.className='feed-compose';
-
  }
  host.append(root);
- root.ontoggle=async()=>{if(root.open){await run();if(root.open&&focusComment)text.focus();else if(root.open&&id)body.querySelector?.('.social-bar button')?.focus();focusComment=false}};
+ if(id)queueRead(()=>run());
+ else root.ontoggle=()=>{if(root.open)void run()};
 }

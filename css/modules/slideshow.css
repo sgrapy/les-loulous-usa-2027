@@ -1,0 +1,15 @@
+.usa-show{color:white;background:#091d21;border:0;padding:12px;width:min(1200px,96vw);max-height:96dvh;border-radius:16px;text-align:center}
+.usa-show::backdrop{background:#020a0df2}
+.usa-frame{height:68dvh;display:grid;place-items:center;touch-action:pan-y}
+.usa-frame img{width:100%;height:68dvh;object-fit:contain}
+.usa-controls{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.usa-controls .btn,.usa-controls select{color:white;background:#23474a;border:1px solid #799898;padding:10px;border-radius:9px;min-height:44px}
+.usa-controls .btn:hover{background:#38666a}
+.usa-show p{overflow-wrap:anywhere;margin:10px 0}
+@media(max-height:500px){.usa-frame,.usa-frame img{height:54dvh}}
+.visitor-day-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.visitor-day-nav input{min-height:44px;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px}
+.visitor-layers{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.visitor-layer{display:flex;gap:6px;align-items:center;min-height:44px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.visitor-layer input{width:19px;height:19px}
+.map-marker.map-visited-poi{outline:3px solid #469e67;box-shadow:0 0 0 5px #fff9}

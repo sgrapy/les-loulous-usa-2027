@@ -1,6 +1,6 @@
-import {pending,read,add,remove,deliver,seal,progress} from './outbox.js?v=0.8.22';
-import {Auth} from '../../services/auth.js?v=0.8.22';
-import {create as el} from '../../utils/dom.js?v=0.8.22';
+import {pending,read,add,remove,deliver,seal,progress} from './outbox.js?v=0.8.23';
+import {Auth} from '../../services/auth.js?v=0.8.23';
+import {create as el} from '../../utils/dom.js?v=0.8.23';
 export function queuePanel(panel,owner,live,refresh,capture,clear){
  const box=el('details','photo-queue'),title=el('summary'),key=el('input'),note=el('p'),list=el('div'),auto=el('input'),label=el('label');
  let running=false,timer,closed=false;

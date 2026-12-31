@@ -1,6 +1,7 @@
-import {Auth} from '../../services/auth.js?v=0.8.26';
-import {create as el} from '../../utils/dom.js?v=0.8.26';
-import {symbols,reactionSummary} from './social.js?v=0.8.26';
+import {Auth} from '../../services/auth.js?v=0.8.27';
+import {create as el} from '../../utils/dom.js?v=0.8.27';
+import {reactionSummary} from './social.js?v=0.8.27';
+import {symbols,reactionButton,reactionCount} from './reactions.js?v=0.8.27';
 const btn=(label,fn)=>{const b=el('button','btn outline',label);b.type='button';b.onclick=fn;return b};
 export function vlogDiscussion(host,episode,live){
  const root=el('section','vlog-discussion'),counts=el('div','reaction-counts'),actions=el('div','media-controls'),picker=el('div','social-bar reaction-picker'),messages=el('div'),form=el('div'),status=el('p','hint'),text=el('textarea');
@@ -17,8 +18,8 @@ export function vlogDiscussion(host,episode,live){
  try{const x=await Auth.rpc('loulous_vlog_social',{p_episode:episode,p_action:action,p_data:data});if(!valid())return;
  status.textContent='';canComment=x.can_comment===true;comment.hidden=!canComment;react.hidden=!x.can_react;if(!x.can_react)picker.hidden=true;if(!canComment)form.hidden=true;
  if(action==='comment'||action==='edit')reset();
- const summary=reactionSummary(x.reactions);counts.hidden=!summary.length;counts.replaceChildren(...summary.map(v=>el('span','',v.icon+' '+v.count)));
- picker.replaceChildren(...symbols.map(symbol=>{const mine=!!x.reactions?.[symbol]?.mine;const b=btn(symbol,()=>void run(mine?'unreact':'react',{symbol}));b.setAttribute('aria-pressed',String(mine));return b}));
+ const summary=reactionSummary(x.reactions);counts.hidden=!summary.length;counts.replaceChildren(...summary.map(v=>reactionCount(v.icon,v.count)));
+ picker.replaceChildren(...symbols.map(symbol=>{const mine=!!x.reactions?.[symbol]?.mine;const b=btn('',()=>void run(mine?'unreact':'react',{symbol}));return reactionButton(b,symbol,mine)}));
  messages.replaceChildren(el('strong','',(x.comments||[]).length+' commentaire(s)'));
  for(const n of x.comments||[]){const row=el('article','social-note');row.append(el('strong','',n.author+' · '+new Date(n.time).toLocaleString('fr-FR')+(n.edited?' · modifié':'')),el('p','',n.text));
  if(n.mine&&canComment)row.append(btn('Modifier',()=>{edit=n.id;text.value=n.text;send.textContent='Enregistrer';form.hidden=false;text.focus()}));

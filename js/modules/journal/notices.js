@@ -1,6 +1,6 @@
-import {Auth} from '../../services/auth.js?v=0.8.26';
-import {create as el} from '../../utils/dom.js?v=0.8.26';
-import {discussion} from './social.js?v=0.8.26';
+import {Auth} from '../../services/auth.js?v=0.8.27';
+import {create as el} from '../../utils/dom.js?v=0.8.27';
+import {discussion} from './social.js?v=0.8.27';
 export const labels={post:'Publication',comment:'Commentaire',reply:'Réponse à mon message',reaction:'Réaction à mon article',poll:'Sondage',closed:'Sondage clos'};
 const actions={hide:'Masqué',restore:'Restauré',dismiss:'Classé sans suite'};
 export const unread=items=>items.filter(x=>!x.read).length;

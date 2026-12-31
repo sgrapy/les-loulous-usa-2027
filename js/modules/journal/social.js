@@ -1,6 +1,7 @@
-import {Auth} from '../../services/auth.js?v=0.8.26';
-import {create as el} from '../../utils/dom.js?v=0.8.26';
-export const symbols=['❤️','👍','😂','😍','👏','🇺🇸','🥹','😮','🤩','✈️'];
+import {Auth} from '../../services/auth.js?v=0.8.27';
+import {create as el} from '../../utils/dom.js?v=0.8.27';
+import {symbols,reactionButton,reactionCount} from './reactions.js?v=0.8.27';
+export {symbols};
 export function choices(raw){
  const a=raw.split('\n').map(x=>x.trim()).filter(Boolean);
  return a.length>=2&&a.length<=8&&a.every(x=>x.length<=80)&&new Set(a.map(x=>x.toLowerCase())).size===a.length?a:null;
@@ -44,9 +45,9 @@ export function discussion(host,id){
  const bar=id?picker:el('div','social-bar');
  bar.replaceChildren();
  const summary=reactionSummary(x.reactions);
- totals.replaceChildren(...summary.map(({icon,count})=>el('span','',icon+' '+count)));
+ totals.replaceChildren(...summary.map(({icon,count})=>reactionCount(icon,count)));
  totals.hidden=!summary.length;
- for(const icon of symbols){const r=x.reactions[icon];const b=btn(icon,()=>run(r?.mine?'unreact':'react',{text:icon}));b.setAttribute('aria-pressed',String(!!r?.mine));bar.append(b)}
+ for(const icon of symbols){const r=x.reactions?.[icon];const b=btn('',()=>run(r?.mine?'unreact':'react',{text:icon}));bar.append(reactionButton(b,icon,r?.mine))}
  if(!id)body.append(bar);
  const p=x.poll;
  if(p){
@@ -76,11 +77,10 @@ export function discussion(host,id){
  });
  reactNote.setAttribute('aria-expanded','false');
  const nSummary=reactionSummary(noteCounts);noteTotal.hidden=!nSummary.length;
- noteTotal.append(...nSummary.map(({icon,count})=>el('span','',icon+' '+count)));
+ noteTotal.append(...nSummary.map(({icon,count})=>reactionCount(icon,count)));
  for(const icon of symbols){
-  const r=noteCounts[icon],b=btn(icon,()=>run(r?.mine?'note_unreact':'note_react',{id:n.id,text:icon}));
-  b.setAttribute('aria-label','Réagir au commentaire : '+icon);
-  b.setAttribute('aria-pressed',String(!!r?.mine));notePicker.append(b);
+  const r=noteCounts[icon],b=btn('',()=>run(r?.mine?'note_unreact':'note_react',{id:n.id,text:icon}));
+  notePicker.append(reactionButton(b,icon,r?.mine,'Réagir au commentaire'));
  }
  row.append(noteTotal,reactNote,notePicker);
  if(!n.mine)row.append(btn('Signaler',async()=>{if(!confirm('Signaler ce message à la modération ?'))return;try{await Auth.rpc('loulous_notices',{p_action:'report',p_data:{id:n.id}});status.textContent='Signalement transmis.'}catch{status.textContent='Signalement non confirmé.'}}));

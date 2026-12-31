@@ -1,6 +1,6 @@
-/* v0.8.26 : instantané statique versionné. Aucune donnée privée dans le cache. */
+/* v0.8.27 : instantané statique versionné. Aucune donnée privée dans le cache. */
 const ROOT = new URL('./', self.location.href);
-const VERSION = '0.8.26';
+const VERSION = '0.8.27';
 const PREFIX = 'loulous-usa-offline:' + ROOT.pathname + ':';
 const CACHE = PREFIX + VERSION;
 const asset = path => new URL(path+'?v='+VERSION,ROOT).href;
@@ -11,7 +11,9 @@ const STATIC = [OFFLINE, ...[
   'js/modules/stats-transfer/summary.js','js/modules/stats-transfer/offline-ui.js','js/modules/stats-transfer/model.js','js/modules/stats-transfer/vault.js','js/modules/statistics/daily-model.js','js/offline-view.js','js/services/offline.js','js/modules/preparation/model.js',
   'js/modules/preparation/offline-merge.js','js/modules/preparation/poi.js',
   'assets/images/maps/roadtrip-2027.webp','css/modules/offline-maps.css',
-  'css/modules/offline-carnet.css','js/modules/offline-maps/packs.js','js/modules/offline-maps/ui.js'
+  'css/modules/offline-carnet.css','js/modules/offline-maps/packs.js','js/modules/offline-maps/ui.js',
+  'assets/reactions/love.png','assets/reactions/like.png','assets/reactions/laugh.png','assets/reactions/heart-eyes.png','assets/reactions/clap.png',
+  'assets/reactions/usa.png','assets/reactions/moved.png','assets/reactions/wow.png','assets/reactions/star.png','assets/reactions/flight.png'
 ].map(asset)];
 self.addEventListener('install', event => {
   // Instantané complet avant activation ; ne pas forcer une bascule en cours d'édition.

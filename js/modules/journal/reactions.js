@@ -1,0 +1,44 @@
+import {create as el} from '../../utils/dom.js?v=0.8.27';
+// Stable identifiers: the existing database stores Unicode reactions, not filenames.
+// The artwork is a presentation layer and never changes the meaning or recorded counts.
+export const REACTIONS=Object.freeze([
+ {symbol:'❤️',id:'love',label:'Coup de cœur'},
+ {symbol:'👍',id:'like',label:'J’aime'},
+ {symbol:'😂',id:'laugh',label:'Trop drôle'},
+ {symbol:'😍',id:'heart-eyes',label:'J’adore'},
+ {symbol:'👏',id:'clap',label:'Bravo'},
+ {symbol:'🇺🇸',id:'usa',label:'Vive les USA'},
+ {symbol:'🥹',id:'moved',label:'Émouvant'},
+ {symbol:'😮',id:'wow',label:'Incroyable'},
+ {symbol:'🤩',id:'star',label:'Magnifique'},
+ {symbol:'✈️',id:'flight',label:'Bon voyage'}
+].map(Object.freeze));
+const bySymbol=new Map(REACTIONS.map(x=>[x.symbol,x]));
+export const symbols=Object.freeze(REACTIONS.map(x=>x.symbol));
+export function reactionInfo(symbol){return bySymbol.get(symbol)||null}
+export function artwork(symbol){
+ const item=reactionInfo(symbol);
+ return item?new URL('../../../assets/reactions/'+item.id+'.png?v=0.8.27',import.meta.url).href:null;
+}
+export function reactionMark(symbol){
+ const mark=el('span','loulou-reaction'),url=artwork(symbol),info=reactionInfo(symbol);
+ if(!url){mark.textContent=symbol;return mark}
+ const img=el('img');img.alt=info.label;img.width=36;img.height=36;img.decoding='async';img.draggable=false;
+ img.onerror=()=>mark.replaceChildren(document.createTextNode(symbol));
+ mark.append(img);img.src=url;
+ return mark;
+}
+export function reactionButton(button,symbol,selected,context=''){
+ const label=reactionInfo(symbol)?.label||symbol;
+ button.classList.add('loulou-reaction-button');
+ button.setAttribute('aria-label',label+(context?' · '+context:''));
+ button.setAttribute('aria-pressed',String(!!selected));button.title=label;
+ button.replaceChildren(reactionMark(symbol));
+ return button;
+}
+export function reactionCount(symbol,count){
+ const chip=el('span','loulou-reaction-count');
+ chip.title=(reactionInfo(symbol)?.label||symbol)+' : '+count;
+ chip.append(reactionMark(symbol),el('span','loulou-reaction-number',String(count)));
+ return chip;
+}

@@ -1,11 +1,12 @@
-import {gallery} from '../journal/photo-post.js?v=0.8.24';
-import {defaultDay,localDay,dayOptions,placeGroups} from './visitor-days.js?v=0.8.24';
-import {Auth} from '../../services/auth.js?v=0.8.24';
-import {profile} from '../../core/session.js?v=0.8.24';
-import {create} from '../../utils/dom.js?v=0.8.24';
-import {button,field,selectField} from '../../components/account-ui.js?v=0.8.24';
-import {AUDIENCES,METRICS,FIELDS,selectedContent,formatMetric,normalizeProjection} from './model.js?v=0.8.24';
-import {MOODS} from '../reports/model.js?v=0.8.24';
+import {vlogCover,vlogsForDay} from '../journal/vlog-cover.js?v=0.8.25';
+import {gallery} from '../journal/photo-post.js?v=0.8.25';
+import {defaultDay,localDay,dayOptions,placeGroups} from './visitor-days.js?v=0.8.25';
+import {Auth} from '../../services/auth.js?v=0.8.25';
+import {profile} from '../../core/session.js?v=0.8.25';
+import {create} from '../../utils/dom.js?v=0.8.25';
+import {button,field,selectField} from '../../components/account-ui.js?v=0.8.25';
+import {AUDIENCES,METRICS,FIELDS,selectedContent,formatMetric,normalizeProjection} from './model.js?v=0.8.25';
+import {MOODS} from '../reports/model.js?v=0.8.25';
 const error=e=>e?.code==='STATS_CONFLICT'?'Une version plus récente existe. Actualise avant de recommencer.':e?.status===403||e?.status===401?'Accès refusé.':'Partage indisponible. Vérifie la migration v0.7.7, les droits et la connexion.';
 let epoch=0,timer=null;
 export function disposePublications(){epoch++;if(timer!==null){globalThis.clearInterval?.(timer);timer=null}}
@@ -35,7 +36,7 @@ export function renderVisitorDays(box,context={},openModule=()=>{}){
  const controls=create('div','visitor-day-nav'),status=create('p','hint');
  controls.append(previous,day,next,button('Aujourd’hui',()=>{selected=defaultDay(days,localDay());draw()},'btn outline'));
  root.append(create('h2','','Carnet de bord'),controls,status,host);box.append(root);
- let days=dayOptions([]),data=null,photos=[],wanted=context.date||localDay(),selected=defaultDay(days,wanted),seq=0;
+ let days=dayOptions([]),data=null,photos=[],vlogs=[],wanted=context.date||localDay(),selected=defaultDay(days,wanted),seq=0;
  const live=lifecycle(root);
  function move(step){selected=days[Math.max(0,Math.min(days.length-1,days.indexOf(selected)+step))];draw()}
  day.onchange=()=>{selected=defaultDay(days,day.value);draw()};
@@ -53,6 +54,8 @@ export function renderVisitorDays(box,context={},openModule=()=>{}){
    for(const [k,v] of Object.entries(data.metrics))metrics.append(create('p','',METRICS[k]+' · '+formatMetric(k,v)));
    host.append(metrics);
   }
+  const dailyVlogs=vlogsForDay(vlogs,selected);host.append(create('h3','','Les vlogs de cette journée'));if(!dailyVlogs.length)host.append(create('p','hint','Aucun vlog publié pour cette date.'));
+  for(const e of dailyVlogs){const entry=create('article','account-panel vlog-card');entry.append(create('h4','',e.title),create('p','hint',e.author+' · '+Math.ceil(e.duration_ms/60_000)+' min'));vlogCover(entry,e,live);entry.append(button('Voir le vlog',()=>openModule('home',true,{vlogs:true,episode:e.id}),'btn outline'));host.append(entry)}
   const groups=placeGroups(photos,selected);
   host.append(create('h3','','Lieux et photos publiés'),create('p','hint','Photos regroupées selon le lieu indiqué et la date de publication (UTC).'));
   if(!groups.length)host.append(create('p','hint','Aucune photo publiée pour cette date.'));
@@ -66,8 +69,8 @@ export function renderVisitorDays(box,context={},openModule=()=>{}){
  }
  async function reload(){
   const stamp=++seq;status.textContent='Chargement…';data=null;draw();
-  try{const [raw,shared]=await Promise.all([Auth.rpc('loulous_publications_visible'),Auth.rpc('loulous_map_gallery',{p_private:false}).catch(()=>null)]);if(!live()||stamp!==seq)return;
-   data=normalizeProjection(raw);photos=shared?.shared||[];days=dayOptions([...data.reports,...photos.map(p=>({day:p.date}))]);selected=defaultDay(days,wanted||selected);wanted=null;status.textContent=shared?'':'Photos du carnet indisponibles.';draw();
+  try{const [raw,shared,vlogData]=await Promise.all([Auth.rpc('loulous_publications_visible'),Auth.rpc('loulous_map_gallery',{p_private:false}).catch(()=>null),Auth.rpc('loulous_vlogs_v2',{p_action:'list',p_data:{visitor:true}}).catch(()=>null)]);if(!live()||stamp!==seq)return;
+   data=normalizeProjection(raw);photos=shared?.shared||[];vlogs=vlogData?.episodes||[];days=dayOptions([...data.reports,...photos.map(p=>({day:p.date})),...vlogs.map(v=>({day:v.filmed_on}))]);selected=defaultDay(days,wanted||selected);wanted=null;status.textContent=shared?'':'Photos du carnet indisponibles.';draw();
   }catch{if(live()&&stamp===seq)status.textContent='Carnet indisponible.'}
  }
  root.append(button('Actualiser',reload,'btn outline'));void reload();timer=setInterval(()=>{if(live()&&!document.hidden&&!root.querySelector('dialog[open],details[open]'))void reload()},30000);

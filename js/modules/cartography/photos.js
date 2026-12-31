@@ -1,7 +1,7 @@
-import {DESTINATIONS} from '../media/stickers-model.js?v=0.8.24';
-import {decorate} from '../journal/layers.js?v=0.8.24';
-import {Auth} from '../../services/auth.js?v=0.8.24';
-import {create as el} from '../../utils/dom.js?v=0.8.24';
+import {DESTINATIONS} from '../media/stickers-model.js?v=0.8.25';
+import {decorate} from '../journal/layers.js?v=0.8.25';
+import {Auth} from '../../services/auth.js?v=0.8.25';
+import {create as el} from '../../utils/dom.js?v=0.8.25';
 
 export function rows(data,privateMode,now=Date.now()){
  const all=new Map();

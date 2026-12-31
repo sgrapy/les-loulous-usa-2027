@@ -1,5 +1,5 @@
-import {Auth} from '../../services/auth.js?v=0.8.24';
-import {create} from '../../utils/dom.js?v=0.8.24';
+import {Auth} from '../../services/auth.js?v=0.8.25';
+import {create} from '../../utils/dom.js?v=0.8.25';
 
 export function pinChoice(){
  const box=create('section','media-panel'),note=create('p'),action=create('button','btn outline');

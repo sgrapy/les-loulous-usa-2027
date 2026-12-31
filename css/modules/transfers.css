@@ -5,3 +5,5 @@
 .transfer-progress progress+ p+progress{height:8px;opacity:.8}
 
 .vlog-section,.vlog-list,.vlog-editor{display:grid;gap:14px}.vlog-editor{border:0;padding:0;min-width:0}.vlog-clips{display:grid;gap:6px}.vlog-clip{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.vlog-clip span{flex:1;min-width:130px}.vlog-card video{max-width:100%;max-height:70vh;background:#101419}.vlog-card p{white-space:pre-wrap;overflow-wrap:anywhere}.vlog-tabs{margin-bottom:20px;flex-wrap:wrap}.vlog-editor input,.vlog-editor select,.vlog-editor textarea{max-width:100%;width:100%}.vlog-editor textarea{min-height:90px}.vlog-editor:disabled{opacity:.7}.vlog-section [hidden]{display:none!important}
+
+.vlog-cover{max-width:100%;margin:.5rem 0}.vlog-cover img{display:block;width:min(100%,520px);aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:var(--surface)}.vlog-discussion{display:grid;gap:.55rem;border-top:1px solid var(--line);padding-top:.75rem}.vlog-discussion textarea{width:100%;min-height:80px}.vlog-discussion .social-note p{white-space:pre-wrap;overflow-wrap:anywhere}.vlog-discussion [hidden]{display:none!important}.vlog-card:focus{outline:2px solid var(--accent)}

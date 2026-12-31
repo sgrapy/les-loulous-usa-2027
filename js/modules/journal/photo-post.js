@@ -1,14 +1,15 @@
-import {batchProgress} from '../media/progress.js?v=0.8.25';
-import {saveAuto,geo} from '../media/photo-geo.js?v=0.8.25';
-import {postcard} from "./postcard.js?v=0.8.25";
-import {suggest} from './context-values.js?v=0.8.25';
-import {decorate} from './layers.js?v=0.8.25';
-import {queuePanel} from "./queue-ui.js?v=0.8.25";
-import {Auth} from '../../services/auth.js?v=0.8.25';
-import {create as el} from '../../utils/dom.js?v=0.8.25';
-import {compressPhoto,packet} from '../media/compression.js?v=0.8.25';
-import {editLayers} from './layer-editor.js?v=0.8.25';
-import {AUDIENCES} from './model.js?v=0.8.25';
+import {mountPanorama} from '../media/panorama.js?v=0.8.26';
+import {batchProgress} from '../media/progress.js?v=0.8.26';
+import {saveAuto,geo} from '../media/photo-geo.js?v=0.8.26';
+import {postcard} from "./postcard.js?v=0.8.26";
+import {suggest} from './context-values.js?v=0.8.26';
+import {decorate} from './layers.js?v=0.8.26';
+import {queuePanel} from "./queue-ui.js?v=0.8.26";
+import {Auth} from '../../services/auth.js?v=0.8.26';
+import {create as el} from '../../utils/dom.js?v=0.8.26';
+import {compressPhoto,packet} from '../media/compression.js?v=0.8.26';
+import {editLayers} from './layer-editor.js?v=0.8.26';
+import {AUDIENCES} from './model.js?v=0.8.26';
 const btn=(t,fn)=>{const a=el('button','btn outline',t);a.type='button';a.onclick=fn;return a};
 const select=(items)=>{const a=el('select');for(const [v,t] of items){const o=el('option','',t);o.value=v;a.append(o)}a.value=items[0][0];return a};
 function label(t,i){const l=el('label','moment-field',t);l.append(i);return l}
@@ -25,7 +26,7 @@ export function gallery(host,photos,post){
  try{const x=await Auth.media(post?'read_post':'read',{id:p.id,post,thumbnail:true});if(!tile.isConnected)return;
  const b=btn('',async()=>{
  const dialog=el('dialog','moment-dialog'),close=btn('Fermer',()=>dialog.close()),stage=el('div','','Chargement…');dialog.append(close,stage);tile.append(dialog);dialog.onclose=()=>dialog.remove();dialog.showModal();
- try{const d=await Auth.media(post?'read_post':'read',{id:p.id,post});if(dialog.open)stage.replaceChildren(image(d.url,p.sticker))}catch{stage.textContent='Photo inaccessible.'}
+ try{const d=await Auth.media(post?'read_post':'read',{id:p.id,post});if(dialog.open){const frame=image(d.url,p.sticker);stage.replaceChildren(frame);mountPanorama(stage,frame.firstChild,{sticker:p.sticker})}}catch{stage.textContent='Photo inaccessible.'}
  });b.className='moment-open';b.append(image(x.url,p.sticker));tile.replaceChildren(b)
  }catch{tile.replaceChildren(btn('Réessayer',load))}
  }

@@ -1,5 +1,5 @@
-import {Auth} from '../../services/auth.js?v=0.8.25';
-import {create} from '../../utils/dom.js?v=0.8.25';
+import {Auth} from '../../services/auth.js?v=0.8.26';
+import {create} from '../../utils/dom.js?v=0.8.26';
 
 export function pinChoice(){
  const box=create('section','media-panel'),note=create('p'),action=create('button','btn outline');
@@ -15,7 +15,7 @@ export function pinChoice(){
   try{
    const shared=await Auth.rpc('loulous_pin_choice',{p_id:id});
    if(stamp!==seq)return;
-   note.textContent=shared?'Lieu précis partagé avec les membres ayant accès à cette photo.':'Seule la ville publiée est visible si elle est reconnue.';
+   note.textContent=shared?'Lieu précis partagé avec les membres ayant accès à cette photo.':'Les visiteurs voient le centre de la ville reconnue. Pour un lieu hors du catalogue, autorise la position précise si tu veux afficher le repère. La photo doit également être partagée.';
    action.textContent=shared?'Retirer la position précise':'Autoriser la position précise';
    action.hidden=false;action.disabled=false;
    action.onclick=async()=>{

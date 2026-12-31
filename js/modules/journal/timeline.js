@@ -1,6 +1,7 @@
-import {decorate} from './layers.js?v=0.8.25';
-import {Auth} from '../../services/auth.js?v=0.8.25';
-import {create as el} from '../../utils/dom.js?v=0.8.25';
+import {mountPanorama} from '../media/panorama.js?v=0.8.26';
+import {decorate} from './layers.js?v=0.8.26';
+import {Auth} from '../../services/auth.js?v=0.8.26';
+import {create as el} from '../../utils/dom.js?v=0.8.26';
 const icons={sun:'☀',mountain:'▲',road:'↔',cactus:'🌵',star:'★'};
 export function avatar(p){
  return Object.hasOwn(icons,p.avatar)?icons[p.avatar]:Array.from(p.author.trim())[0]?.toLocaleUpperCase('fr')||'?';
@@ -38,13 +39,13 @@ export function mosaic(card,p){
   prev.setAttribute('aria-label','Photo précédente');next.setAttribute('aria-label','Photo suivante');
   async function show(i){
    if(i<0||i>=n)return;
-   index=i;const stamp=++seq;stage.textContent='Chargement…';
+   index=i;const stamp=++seq;stage.textContent='Chargement…';bar.querySelector('.pano-launch')?.remove();
    count.textContent=(i+1)+' / '+n;prev.disabled=!i;next.disabled=i===n-1;
    const fail=()=>{if(dialog.open&&stamp===seq)stage.replaceChildren(button('Réessayer',()=>show(i)))};
    try{
     const url=await get(i,false);
     if(dialog.open&&stamp===seq&&card.isConnected){
-     const f=frame(url,p.photos[i],i);f.firstChild.onerror=fail;stage.replaceChildren(f);
+     const f=frame(url,p.photos[i],i);f.firstChild.onerror=fail;stage.replaceChildren(f);mountPanorama(bar,f.firstChild,{sticker:p.photos[i].sticker});
     }
    }catch{fail()}
   }

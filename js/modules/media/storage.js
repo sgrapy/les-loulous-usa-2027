@@ -1,6 +1,6 @@
-import {Auth} from '../../services/auth.js?v=0.8.25';
-import {create as el} from '../../utils/dom.js?v=0.8.25';
-import {formatBytes as fmt} from './compression.js?v=0.8.25';
+import {Auth} from '../../services/auth.js?v=0.8.26';
+import {create as el} from '../../utils/dom.js?v=0.8.26';
+import {formatBytes as fmt} from './compression.js?v=0.8.26';
 export const MAX=9000000000;
 export function usage(data,key){
  const rows=data.groups.filter(g=>key==='global'||g.owner===key||g.kind===key);

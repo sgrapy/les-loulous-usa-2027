@@ -1,5 +1,6 @@
-import {create as el} from '../../utils/dom.js?v=0.8.25';
-import {Auth} from '../../services/auth.js?v=0.8.25';
+import {mountPanorama} from './panorama.js?v=0.8.26';
+import {create as el} from '../../utils/dom.js?v=0.8.26';
+import {Auth} from '../../services/auth.js?v=0.8.26';
 export function choose(selection,items){
  for(const item of items)if(selection.size<24)selection.set(item.id,item);
  return items.every(item=>selection.has(item.id));
@@ -18,7 +19,7 @@ export function slideshow(host,items,alive,start=0,auto=true){
  }
  function move(step){
   if(!alive()||!d.open)return;
-  loaded=false;clearTimeout(timer);
+  loaded=false;clearTimeout(timer);controls.querySelector(".pano-launch")?.remove();
   index=(index+step+items.length)%items.length;
   const item=items[index],id=++seq;
   desc.textContent=[(index+1)+' / '+items.length,item.caption,item.city,item.shot_day].filter(Boolean).join(' · ');
@@ -28,7 +29,7 @@ export function slideshow(host,items,alive,start=0,auto=true){
   Auth.media('read',{id:item.id}).then(({url})=>{
    if(!valid())return;
    const img=el('img');img.alt=item.caption||'Photo privée';img.referrerPolicy='no-referrer';
-   img.onload=()=>{if(valid()){stage.replaceChildren(img);loaded=true;schedule()}};
+   img.onload=()=>{if(valid()){stage.replaceChildren(img);controls.querySelector(".pano-launch")?.remove();mountPanorama(controls,img,{onOpen:()=>{playing=false;schedule()}});loaded=true;schedule()}};
    img.onerror=fail;img.src=url;
   }).catch(fail);
  }

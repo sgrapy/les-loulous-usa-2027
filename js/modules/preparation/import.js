@@ -1,4 +1,4 @@
-import { emptyPlan, defaults } from './model.js?v=0.8.25';
+import { emptyPlan, defaults } from './model.js?v=0.8.26';
 export function parseCSV(source){
  const text=source.replace(/^\uFEFF/,'');
  const first=text.split(/\r?\n/,1)[0];

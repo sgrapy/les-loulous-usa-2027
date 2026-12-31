@@ -1,5 +1,5 @@
-import {Auth} from '../../services/auth.js?v=0.8.25';
-import {create as el} from '../../utils/dom.js?v=0.8.25';
+import {Auth} from '../../services/auth.js?v=0.8.26';
+import {create as el} from '../../utils/dom.js?v=0.8.26';
 // Vlog covers deliberately request only the stored thumbnail; never the full photo.
 export function vlogCover(host,episode,live){
  if(!episode.cover)return;

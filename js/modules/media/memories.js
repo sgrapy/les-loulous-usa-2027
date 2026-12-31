@@ -1,13 +1,13 @@
-import {pinChoice} from './pin-choice.js?v=0.8.25';
-import {pins,gpxForm} from './memory-tools.js?v=0.8.25';
-import {geo,weather,locationOf,cleanDigest} from './photo-geo.js?v=0.8.25';
-import {compressPhoto} from './compression.js?v=0.8.25';
-import {create as el} from '../../utils/dom.js?v=0.8.25';
-import {Auth} from '../../services/auth.js?v=0.8.25';
-import {loadEngine,mapStyle} from '../cartography/providers.js?v=0.8.25';
-import {encryptSnapshot,decryptSnapshot} from '../../services/offline.js?v=0.8.25';
-import {nearestDestination,DESTINATIONS} from './stickers-model.js?v=0.8.25';
-import {inspect,point} from './exif.js?v=0.8.25';
+import {pinChoice} from './pin-choice.js?v=0.8.26';
+import {pins,gpxForm} from './memory-tools.js?v=0.8.26';
+import {geo,weather,locationOf,cleanDigest} from './photo-geo.js?v=0.8.26';
+import {compressPhoto} from './compression.js?v=0.8.26';
+import {create as el} from '../../utils/dom.js?v=0.8.26';
+import {Auth} from '../../services/auth.js?v=0.8.26';
+import {loadEngine,mapStyle} from '../cartography/providers.js?v=0.8.26';
+import {encryptSnapshot,decryptSnapshot} from '../../services/offline.js?v=0.8.26';
+import {nearestDestination,DESTINATIONS} from './stickers-model.js?v=0.8.26';
+import {inspect,point} from './exif.js?v=0.8.26';
 const sessions=new WeakMap();
 export function records(owner){
  if(!sessions.has(owner))sessions.set(owner,new Map());
@@ -23,7 +23,7 @@ export async function memories(box,s,owner,initial){
  try{
   const all=await geo('list',null);if(!s.alive)return;
   db.clear();const seen=new Set(photos.map(p=>p.id));for(const [id,r] of Object.entries(all)){db.set(id,r);if(!seen.has(id))photos.push({id,...r})}
- }catch{msg.textContent='Impossible de lire la carte privée. Vérifie la migration 0.8.25 et les droits.';return}
+ }catch{msg.textContent='Impossible de lire la carte privée. Vérifie la migration 0.8.26 et les droits.';return}
  const meteo=el('p'),batch=el('p'),batchLabel=el('label','','Retrouver les positions depuis plusieurs JPEG originaux'),batchFiles=el('input');
  batchFiles.type='file';batchFiles.multiple=true;batchFiles.accept='image/jpeg';batchLabel.append(batchFiles);
  batchFiles.onchange=async()=>{

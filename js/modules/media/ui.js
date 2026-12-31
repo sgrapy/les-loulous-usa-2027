@@ -1,16 +1,17 @@
-import {purgePanel} from './purge.js?v=0.8.23';
-import {family} from './family.js?v=0.8.23';
-import {locationOf,saveAuto} from '../media/photo-geo.js?v=0.8.23';
-import {storage} from './storage.js?v=0.8.23';
-import {inspect} from './exif.js?v=0.8.23';
-import {records,memories} from './memories.js?v=0.8.23';
-import {renderRetouch} from './retouch-ui.js?v=0.8.23';
-import {renderAlbums} from './albums-ui.js?v=0.8.23';
-import {renderAV} from './av-ui.js?v=0.8.23';
-import {Auth} from '../../services/auth.js?v=0.8.23';
-import {profile} from '../../core/session.js?v=0.8.23';
-import {create} from '../../utils/dom.js?v=0.8.23';
-import {compressPhoto,packet,formatBytes,LIMITS,eligible} from './compression.js?v=0.8.23';
+import {batchProgress} from './progress.js?v=0.8.24';
+import {purgePanel} from './purge.js?v=0.8.24';
+import {family} from './family.js?v=0.8.24';
+import {locationOf,saveAuto} from '../media/photo-geo.js?v=0.8.24';
+import {storage} from './storage.js?v=0.8.24';
+import {inspect} from './exif.js?v=0.8.24';
+import {records,memories} from './memories.js?v=0.8.24';
+import {renderRetouch} from './retouch-ui.js?v=0.8.24';
+import {renderAlbums} from './albums-ui.js?v=0.8.24';
+import {renderAV} from './av-ui.js?v=0.8.24';
+import {Auth} from '../../services/auth.js?v=0.8.24';
+import {profile} from '../../core/session.js?v=0.8.24';
+import {create} from '../../utils/dom.js?v=0.8.24';
+import {compressPhoto,packet,formatBytes,LIMITS,eligible} from './compression.js?v=0.8.24';
 let scope=null;
 const descriptions={
  MEDIA_PAUSED:'Les transferts sont suspendus ou non initialisés.',MEDIA_EXCLUSIVE_REQUIRED:'Configuration du stockage exclusif non validée.',MEDIA_QUOTA:'Plafond global, individuel ou par type atteint.',
@@ -66,7 +67,7 @@ export function renderMedia(box,mode,tab='photo',initialId=null){
  const title=create('h3','','Photothèque privée');
  let page=0,photos=[],enabled=false;
  const sendButton=button('Envoyer les photos préparées',send),refresh=button('Actualiser la photothèque',()=>void load(),true);
- controls.append(sendButton,refresh);box.append(chooser,queue,controls,title,gallery);
+ const transfer=batchProgress();controls.append(sendButton,refresh);box.append(chooser,transfer.box,queue,controls,title,gallery);
  function update(){
   if(!s.alive)return;picker.disabled=s.working||!enabled;sendButton.disabled=s.working||!enabled||!s.queue.some(x=>x.state==='prepared');refresh.disabled=s.working;
   queue.replaceChildren();
@@ -100,13 +101,13 @@ export function renderMedia(box,mode,tab='photo',initialId=null){
   const files=Array.from(picker.files||[]);picker.value='';if(!files.length)return;
   if(files.length+s.queue.filter(x=>x.state==='prepared').length>20){status.textContent='Sélection maximale de 20 photos préparées.';return;}
   for(const x of s.queue)if(x.state!=='prepared')clearURL(s,x.url);s.queue=s.queue.filter(x=>x.state==='prepared');s.working=true;update();
-  for(const f of files){
+  for(const [i,f] of files.entries()){
    if(!s.alive)break;const x={name:f.name,state:'compressing',detail:'Compression locale…'};s.queue.push(x);update();
    try{
-    if(!eligible(f))throw Error('MEDIA_FORMAT');x.meta=await inspect(f);const c=await compressPhoto(f);if(!s.alive)break;
+    if(!eligible(f))throw Error('MEDIA_FORMAT');transfer.update('Préparation',i,files.length,0,f.name+' · Lecture des métadonnées',true);x.meta=await inspect(f);const c=await compressPhoto(f,(phase,n)=>{if(s.alive){transfer.update('Préparation',i,files.length,n,f.name+' · '+phase);}});if(!s.alive)break;
     if(s.queue.some(y=>y!==x&&y.state==='prepared'&&y.digest===c.digest)){x.state='duplicate';x.detail='Doublon exact de la version compressée.';continue;}
     Object.assign(x,c,{state:'prepared',url:objectURL(s,c.thumb),detail:formatBytes(f.size)+' → '+formatBytes(c.main.size+c.thumb.size)+' (miniature incluse)'});
-   }catch(e){x.state='error';x.detail=message(e);}finally{update();}
+   }catch(e){x.state='error';x.detail=message(e);}finally{if(s.alive)transfer.update('Préparation',i+1,files.length,0,x.state==='prepared'?'Photo prête':x.detail);update();}
   }
   s.working=false;update();if(s.alive)status.textContent='Vérifie les aperçus avant d’envoyer.';
  };
@@ -114,11 +115,11 @@ export function renderMedia(box,mode,tab='photo',initialId=null){
   if(s.working||!enabled)return;if(!navigator.onLine){status.textContent='Hors connexion : aucun transfert lancé.';return;}
   const rows=s.queue.filter(x=>x.state==='prepared');if(!rows.length||!confirm('Envoyer '+rows.length+' photo(s) compressée(s), en privé ?'))return;
   s.working=true;update();
-  for(const x of rows){
+  for(const [i,x] of rows.entries()){
    if(!s.alive||!navigator.onLine)break;
-   x.state='sending';x.detail='Envoi vers le serveur…';update();
+   x.state='sending';transfer.update('Transfert',i,rows.length,0,x.name+' · Envoi…');x.detail='Envoi vers le serveur…';update();
    try{const data=await packet(x.main,x.thumb);if(!s.alive)break;
-    const r=await Auth.media('upload',data,n=>{x.detail=n===100?'Contrôle Backblaze…':'Envoi '+n+' %';update();});
+    const r=await Auth.media('upload',data,n=>{x.detail=n===100?'Vérification par le serveur / Backblaze…':'Envoi '+n+' %';if(s.alive)transfer.update('Transfert',i,rows.length,n===100?99:n,x.name+' · '+x.detail,n===100);});
     x.state=r.state==='ready'?'done':'uncertain';x.detail=r.duplicate?(r.state==='ready'?'Déjà enregistrée.':'Doublon non confirmé, espace réservé.'):'Envoi confirmé.';
     if(s.alive&&profile&&r.id&&r.state==='ready'){
      const loc=locationOf(x.meta);
@@ -127,7 +128,7 @@ export function renderMedia(box,mode,tab='photo',initialId=null){
     }
     if(r.state!=='ready'&&!r.duplicate)x.detail='Réponse non confirmée.';
    }catch(e){x.state='error';x.detail=message(e);}
-   finally{clearURL(s,x.url);x.url=null;x.main=x.thumb=null;update();}
+   finally{clearURL(s,x.url);x.url=null;x.main=x.thumb=null;if(s.alive)transfer.update('Transfert',i+1,rows.length,0,x.name+' · '+x.detail);update();}
   }
   s.working=false;update();if(s.alive)await load();
  }

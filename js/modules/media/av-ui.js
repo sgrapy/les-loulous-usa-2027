@@ -1,13 +1,14 @@
-import {Auth} from '../../services/auth.js?v=0.8.23';
-import {create} from '../../utils/dom.js?v=0.8.23';
-import {formatBytes} from './compression.js?v=0.8.23';
-import {AV_LIMITS,avSupported,prepareClip,recordMicrophone} from './av.js?v=0.8.23';
+import {batchProgress} from './progress.js?v=0.8.24';
+import {Auth} from '../../services/auth.js?v=0.8.24';
+import {create} from '../../utils/dom.js?v=0.8.24';
+import {formatBytes} from './compression.js?v=0.8.24';
+import {AV_LIMITS,avSupported,prepareClip,recordMicrophone} from './av.js?v=0.8.24';
 const labels={MEDIA_AV_UNSUPPORTED:'Ce navigateur ne sait pas encoder dans le format WebM demandé, ou le fichier est trop volumineux (100 Mio max.). Utilise Chrome/Edge/Android compatible.',MEDIA_RANGE:'Début ou durée invalide.',MEDIA_TOO_LARGE:'Fichier trop lourd pour la limite configurée. Raccourcis le clip ou passe en 720p.',MEDIA_CANCELLED:'Préparation annulée (ou application passée en arrière-plan).',MEDIA_WEBM_INVALID:'Format WebM non accepté par le serveur.',MEDIA_DECODE:'Source illisible sur cet appareil.',MEDIA_QUOTA:'Plafond commun atteint.',MEDIA_PAUSED:'Transferts suspendus.',ACCESS_DENIED:'Accès refusé.',MEDIA_NETWORK:'Transfert non confirmé. Actualise la liste.',MEDIA_PENDING_LIMIT:'Des transferts restent à vérifier.',MEDIA_INTEGRITY:'Intégrité non confirmée.',MEDIA_PROVIDER:'Stockage inaccessible.'};
 const msg=e=>labels[e?.code||e?.message]||'Opération impossible ou non confirmée. '+(e?.name==='NotAllowedError'?'Autorisation microphone refusée.':'');
 const btn=(label,fn)=>{const b=create('button','btn outline',label);b.type='button';b.onclick=fn;return b;};
 const field=(label,el)=>{const w=create('label','media-panel');w.append(create('strong','',label),el);return w;};
 export function renderAV(box,s){
- const status=create('p','media-status');status.setAttribute('role','status');
+ const transfer=batchProgress();const status=create('p','media-status');status.setAttribute('role','status');
  const info=create('p','');const panel=create('div','media-panel'),gallery=create('div','media-grid'),preview=create('div','media-panel');
  const kind=create('select','');for(const [v,t] of [['video','Vidéo'],['audio','Audio']]){const o=create('option','',t);o.value=v;kind.append(o);}
  const file=create('input','');file.type='file';file.accept='video/*';
@@ -17,7 +18,7 @@ export function renderAV(box,s){
  const prepare=btn('Compresser localement',()=>void process(false)),mic=btn('Enregistrer au microphone',()=>void process(true)),stop=btn('Terminer l’enregistrement',()=>stopRecording?.()),cancel=btn('Annuler la préparation',()=>controller?.abort()),send=btn('Envoyer la version compressée',()=>void upload()),refresh=btn('Actualiser',()=>void load());
  let ready=null,controller=null,stopRecording=null,enabled=false,limits={video:AV_LIMITS.video,audio:AV_LIMITS.audio},items=[],page=0;
  const controls=create('div','media-controls');controls.append(prepare,mic,stop,cancel);panel.append(field('Type de média',kind),field('Fichier source (reste sur cet appareil)',file),field('Début de l’extrait (secondes)',start),field('Durée maximale (secondes)',duration),field('Qualité vidéo',quality),controls);
- box.append(create('h3','','Vidéos et messages audio privés'),create('p','','Extraits vidéo jusqu’à 30 s, audio jusqu’à 90 s. L’application réencode le média en WebM. Garde cette page visible pendant la préparation ; rien n’est envoyé avant confirmation.'),status,info,panel,preview,send,refresh,create('h3','','Mes médias enregistrés'),gallery);
+ box.append(create('h3','','Vidéos et messages audio privés'),create('p','','Extraits vidéo jusqu’à 30 s, audio jusqu’à 90 s. L’application réencode le média en WebM. Garde cette page visible pendant la préparation ; rien n’est envoyé avant confirmation.'),status,info,panel,transfer.box,preview,send,refresh,create('h3','','Mes médias enregistrés'),gallery);
  function update(){if(!s.alive)return;const busy=s.working;kind.disabled=file.disabled=start.disabled=duration.disabled=quality.disabled=busy;prepare.disabled=busy||!enabled;mic.disabled=busy||!enabled;stop.disabled=!stopRecording;cancel.disabled=!controller;send.disabled=busy||!enabled||!ready;refresh.disabled=busy;}
  function clear(){if(ready?.url){URL.revokeObjectURL(ready.url);s.urls.delete(ready.url);}ready=null;s.queue=[];preview.replaceChildren();}
  kind.onchange=()=>{file.value='';file.accept=kind.value==='video'?'video/*':'audio/*';duration.max=duration.value=kind.value==='video'?'30':'90';quality.disabled=kind.value==='audio';};
@@ -27,11 +28,11 @@ export function renderAV(box,s){
   clear();s.working=true;controller=new AbortController();s.cancel=()=>controller?.abort();status.textContent=isMic?'Autorise le microphone puis parle.':'Compression en temps réel…';update();
   try{
    const k=isMic?'audio':kind.value,original=isMic?null:file.files[0];
-   const options={signal:controller.signal,limit:limits[k],progress:n=>{if(s.alive)status.textContent=(isMic?'Enregistrement ':'Compression ')+n+' %';},onStop:fn=>{stopRecording=fn;update();}};
+   const options={signal:controller.signal,limit:limits[k],progress:n=>{if(s.alive){status.textContent=(isMic?'Enregistrement ':'Compression ')+n+' %';transfer.update(isMic?'Enregistrement':'Compression',0,1,n,status.textContent)}},onStop:fn=>{stopRecording=fn;update();}};
    const out=isMic?await recordMicrophone(options):await prepareClip(original,k,{...options,start:Number(start.value),duration:Number(duration.value),quality:Number(quality.value)});
    if(!s.alive)return;const url=URL.createObjectURL(out.blob);s.urls.add(url);ready={...out,url};s.queue=[{state:'prepared'}];const player=create(k==='video'?'video':'audio','media-player');player.controls=true;player.preload='metadata';player.src=url;
    preview.append(player,create('p','',original?formatBytes(original.size)+' → '+formatBytes(out.blob.size):formatBytes(out.blob.size)),btn('Retirer',()=>{if(!s.working){clear();update();}}));
-   status.textContent='Version compressée prête. Vérifie le son et l’image avant envoi.';
+   transfer.update('Compression',1,1,0,'Version prête');status.textContent='Version compressée prête. Vérifie le son et l’image avant envoi.';
   }catch(e){if(s.alive)status.textContent=msg(e);}
   finally{controller=null;stopRecording=null;s.cancel=null;s.working=false;update();}
  }
@@ -40,7 +41,7 @@ export function renderAV(box,s){
   if(!confirm('Envoyer uniquement cette version compressée et privée ?'))return;
   s.working=true;update();status.textContent='Envoi…';
   let result='';
-  try{const x=await Auth.media('upload_av',ready.blob,n=>{if(s.alive)status.textContent=n===100?'Contrôle Backblaze…':'Envoi '+n+' %';});result=x.state==='ready'?(x.duplicate?'Déjà enregistré.':'Média enregistré.'):'Transfert non confirmé.';if(s.alive)clear();}
+  try{const x=await Auth.media('upload_av',ready.blob,n=>{if(s.alive){status.textContent=n===100?'Contrôle Backblaze…':'Envoi '+n+' %';transfer.update('Transfert',0,1,n===100?99:n,status.textContent,n===100)}});result=x.state==='ready'?(x.duplicate?'Déjà enregistré.':'Média enregistré.'):'Transfert non confirmé.';if(s.alive){transfer.update('Transfert',1,1,0,result);if(x.state==='ready')clear();}}
   catch(e){result=msg(e);}
   finally{s.working=false;update();if(s.alive){await load();status.textContent=result;}}
  }

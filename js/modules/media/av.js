@@ -41,7 +41,7 @@ function recorder(stream,kind,seconds,limit,signal,progress,onStop){
  });
 }
 export async function prepareClip(file,kind,opts){
- if(!file||file.size<1||file.size>AV_LIMITS.input||!avSupported(kind))throw Error('MEDIA_AV_UNSUPPORTED');
+ if(!file||file.size<1||file.size>Math.min(1024*1024*1024,opts.inputLimit||AV_LIMITS.input)||!avSupported(kind))throw Error('MEDIA_AV_UNSUPPORTED');
  const {signal,progress,limit,quality=1080}=opts;
  const Audio=globalThis.AudioContext||globalThis.webkitAudioContext;if(!Audio)throw Error('MEDIA_AV_UNSUPPORTED');
  const context=new Audio(),el=document.createElement(kind==='video'?'video':'audio'),url=URL.createObjectURL(file);

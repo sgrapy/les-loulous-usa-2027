@@ -22,14 +22,19 @@ async function decode(file){
  if(globalThis.createImageBitmap){try{const bmp=await createImageBitmap(file,{imageOrientation:'from-image'});return {image:bmp,width:bmp.width,height:bmp.height,close:()=>bmp.close()};}catch{}}
  const url=URL.createObjectURL(file),img=new Image();try{img.src=url;await img.decode();return {image:img,width:img.naturalWidth,height:img.naturalHeight,close:()=>URL.revokeObjectURL(url)};}catch{URL.revokeObjectURL(url);throw Error('MEDIA_DECODE');}
 }
-export async function compressPhoto(file){
+export async function compressPhoto(file,progress=()=>{}){
  if(!eligible(file))throw Error('MEDIA_FORMAT');
+ progress("Décodage de l’image",0);
  const source=await decode(file);
  try{
   if(source.width*source.height>LIMITS.maxPixels)throw Error('MEDIA_DIMENSIONS');
+  progress("Compression de la photo",25);
   const main=await adapt(source.image,source.width,source.height,LIMITS.maxSide,LIMITS.maxBytes,LIMITS.quality);
+  progress("Création de la miniature",50);
   const thumb=await adapt(source.image,source.width,source.height,LIMITS.thumbSide,LIMITS.thumbBytes,.75);
+  progress("Vérification de l’empreinte",75);
   const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await main.blob.arrayBuffer())),x=>x.toString(16).padStart(2,'0')).join('');
+  progress("Photo préparée",100);
   return {main:main.blob,thumb:thumb.blob,width:main.width,height:main.height,digest};
  }finally{source.close();}
 }

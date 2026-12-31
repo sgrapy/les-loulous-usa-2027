@@ -1,11 +1,11 @@
-import {gallery} from '../journal/photo-post.js?v=0.8.23';
-import {defaultDay,localDay,dayOptions,placeGroups} from './visitor-days.js?v=0.8.23';
-import {Auth} from '../../services/auth.js?v=0.8.23';
-import {profile} from '../../core/session.js?v=0.8.23';
-import {create} from '../../utils/dom.js?v=0.8.23';
-import {button,field,selectField} from '../../components/account-ui.js?v=0.8.23';
-import {AUDIENCES,METRICS,FIELDS,selectedContent,formatMetric,normalizeProjection} from './model.js?v=0.8.23';
-import {MOODS} from '../reports/model.js?v=0.8.23';
+import {gallery} from '../journal/photo-post.js?v=0.8.24';
+import {defaultDay,localDay,dayOptions,placeGroups} from './visitor-days.js?v=0.8.24';
+import {Auth} from '../../services/auth.js?v=0.8.24';
+import {profile} from '../../core/session.js?v=0.8.24';
+import {create} from '../../utils/dom.js?v=0.8.24';
+import {button,field,selectField} from '../../components/account-ui.js?v=0.8.24';
+import {AUDIENCES,METRICS,FIELDS,selectedContent,formatMetric,normalizeProjection} from './model.js?v=0.8.24';
+import {MOODS} from '../reports/model.js?v=0.8.24';
 const error=e=>e?.code==='STATS_CONFLICT'?'Une version plus récente existe. Actualise avant de recommencer.':e?.status===403||e?.status===401?'Accès refusé.':'Partage indisponible. Vérifie la migration v0.7.7, les droits et la connexion.';
 let epoch=0,timer=null;
 export function disposePublications(){epoch++;if(timer!==null){globalThis.clearInterval?.(timer);timer=null}}

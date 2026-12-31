@@ -1,14 +1,14 @@
-import {pending as photoKeys,remove as removePhoto} from "../modules/journal/outbox.js?v=0.8.23";
-import {clearStatsVault,readStatsVault} from '../modules/stats-transfer/vault.js?v=0.8.23';
-import {disposePublicMap} from '../components/public-map.js?v=0.8.23';
-import {clearVaults,hasVault} from '../modules/gps/vault.js?v=0.8.23';
-import {clearOfflineSnapshot,readOfflineSnapshot} from '../services/offline.js?v=0.8.23';
-import { Auth } from '../services/auth.js?v=0.8.23';
-import { $ } from '../utils/dom.js?v=0.8.23';
-import { readable } from '../utils/errors.js?v=0.8.23';
-import { ROLE_LABEL } from './permissions.js?v=0.8.23';
-import { acceptSettings, fetchMemberSettings, resetMemberSettings, settings } from '../services/settings.js?v=0.8.23';
-import { invitationPattern } from './validation.js?v=0.8.23';
+import {pending as photoKeys,remove as removePhoto} from "../modules/journal/outbox.js?v=0.8.24";
+import {clearStatsVault,readStatsVault} from '../modules/stats-transfer/vault.js?v=0.8.24';
+import {disposePublicMap} from '../components/public-map.js?v=0.8.24';
+import {clearVaults,hasVault} from '../modules/gps/vault.js?v=0.8.24';
+import {clearOfflineSnapshot,readOfflineSnapshot} from '../services/offline.js?v=0.8.24';
+import { Auth } from '../services/auth.js?v=0.8.24';
+import { $ } from '../utils/dom.js?v=0.8.24';
+import { readable } from '../utils/errors.js?v=0.8.24';
+import { ROLE_LABEL } from './permissions.js?v=0.8.24';
+import { acceptSettings, fetchMemberSettings, resetMemberSettings, settings } from '../services/settings.js?v=0.8.24';
+import { invitationPattern } from './validation.js?v=0.8.24';
 
 export let session = null, profile = null;
 let signInPending = false, checkPending = false, generation = 0;
@@ -17,7 +17,7 @@ export function setProfile(value) { profile = value; }
 const message=str=>{$('login-message').textContent=str;};
 let incoming='';
 function publicScreen(notice=''){
- workspace.disposeMap?.();workspace.disposeTrips?.();workspace.disposeGPS?.();workspace.disposeStats?.();workspace.disposeStatsRights?.();workspace.disposePublications?.();workspace.disposeJournal?.();workspace.disposeMedia?.();
+ workspace.disposeMap?.();workspace.disposeTrips?.();workspace.disposeGPS?.();workspace.disposeStats?.();workspace.disposeStatsRights?.();workspace.disposePublications?.();workspace.disposeJournal?.();workspace.disposeMedia?.();workspace.disposeVlogs?.();
  resetMemberSettings();
  $('member-view').hidden=true;$('public-view').hidden=false;$('public-nav').hidden=false;$('login-link').hidden=false;$('logout').hidden=true;
  $('module-content').replaceChildren();$('module-nav').replaceChildren();$('mobile-nav').replaceChildren();$('menu-toggle').setAttribute('aria-controls','public-nav');
@@ -56,6 +56,7 @@ async function login(email,password,persist){
 export async function logout(scope='local'){
  if(workspace.mayLeaveJournal&&!workspace.mayLeaveJournal())return;
  if(workspace.mayLeaveMedia&&!workspace.mayLeaveMedia())return;
+ if(workspace.mayLeaveVlogs&&!workspace.mayLeaveVlogs())return;
  if(readStatsVault()&&!confirm('La déconnexion efface le coffre de statistiques et ses modifications non synchronisées. Continuer ?'))return;
  if(readOfflineSnapshot()&&!confirm('La déconnexion efface le carnet local et toutes ses modifications non synchronisées. Synchronise-les avant de te déconnecter. Continuer ?'))return;
  if(profile?.id&&hasVault(profile.id)&&!confirm('La déconnexion efface le brouillon GPS chiffré de cet appareil. Si nécessaire, annule et exporte le GPX avant de te déconnecter. Continuer ?'))return;

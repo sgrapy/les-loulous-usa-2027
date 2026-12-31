@@ -1,5 +1,5 @@
-import {create as el} from '../../utils/dom.js?v=0.8.23';
-import {Auth} from '../../services/auth.js?v=0.8.23';
+import {create as el} from '../../utils/dom.js?v=0.8.24';
+import {Auth} from '../../services/auth.js?v=0.8.24';
 export function choose(selection,items){
  for(const item of items)if(selection.size<24)selection.set(item.id,item);
  return items.every(item=>selection.has(item.id));

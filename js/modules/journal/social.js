@@ -1,5 +1,5 @@
-import {Auth} from '../../services/auth.js?v=0.8.23';
-import {create as el} from '../../utils/dom.js?v=0.8.23';
+import {Auth} from '../../services/auth.js?v=0.8.24';
+import {create as el} from '../../utils/dom.js?v=0.8.24';
 export const symbols=['❤️','👍','😂','😍','👏','🇺🇸','🥹','😮','🤩','✈️'];
 export function choices(raw){
  const a=raw.split('\n').map(x=>x.trim()).filter(Boolean);

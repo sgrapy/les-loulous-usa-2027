@@ -1,17 +1,17 @@
-import {batchProgress} from './progress.js?v=0.8.27';
-import {purgePanel} from './purge.js?v=0.8.27';
-import {family} from './family.js?v=0.8.27';
-import {locationOf,saveAuto} from '../media/photo-geo.js?v=0.8.27';
-import {storage} from './storage.js?v=0.8.27';
-import {inspect} from './exif.js?v=0.8.27';
-import {records,memories} from './memories.js?v=0.8.27';
-import {renderRetouch} from './retouch-ui.js?v=0.8.27';
-import {renderAlbums} from './albums-ui.js?v=0.8.27';
-import {renderAV} from './av-ui.js?v=0.8.27';
-import {Auth} from '../../services/auth.js?v=0.8.27';
-import {profile} from '../../core/session.js?v=0.8.27';
-import {create} from '../../utils/dom.js?v=0.8.27';
-import {compressPhoto,packet,formatBytes,LIMITS,eligible} from './compression.js?v=0.8.27';
+import {batchProgress} from './progress.js?v=0.8.28';
+import {purgePanel} from './purge.js?v=0.8.28';
+import {family} from './family.js?v=0.8.28';
+import {locationOf,saveAuto} from '../media/photo-geo.js?v=0.8.28';
+import {storage} from './storage.js?v=0.8.28';
+import {inspect} from './exif.js?v=0.8.28';
+import {records,memories} from './memories.js?v=0.8.28';
+import {renderRetouch} from './retouch-ui.js?v=0.8.28';
+import {renderAlbums} from './albums-ui.js?v=0.8.28';
+import {renderAV} from './av-ui.js?v=0.8.28';
+import {Auth} from '../../services/auth.js?v=0.8.28';
+import {profile} from '../../core/session.js?v=0.8.28';
+import {create} from '../../utils/dom.js?v=0.8.28';
+import {compressPhoto,packet,formatBytes,LIMITS,eligible} from './compression.js?v=0.8.28';
 let scope=null;
 const descriptions={
  MEDIA_PAUSED:'Les transferts sont suspendus ou non initialisés.',MEDIA_EXCLUSIVE_REQUIRED:'Configuration du stockage exclusif non validée.',MEDIA_QUOTA:'Plafond global, individuel ou par type atteint.',
@@ -119,7 +119,7 @@ export function renderMedia(box,mode,tab='photo',initialId=null){
    if(!s.alive||!navigator.onLine)break;
    x.state='sending';transfer.update('Transfert',i,rows.length,0,x.name+' · Envoi…');x.detail='Envoi vers le serveur…';update();
    try{const data=await packet(x.main,x.thumb);if(!s.alive)break;
-    const r=await Auth.media('upload',data,n=>{x.detail=n===100?'Vérification par le serveur / Backblaze…':'Envoi '+n+' %';if(s.alive)transfer.update('Transfert',i,rows.length,n===100?99:n,x.name+' · '+x.detail,n===100);});
+    const r=await Auth.media('upload',data,n=>{x.detail=n===100?'Envoi navigateur terminé · traitement serveur (format, stockage, contrôle)…':'Envoi '+n+' %';if(s.alive)transfer.update('Transfert',i,rows.length,n===100?99:n,x.name+' · '+x.detail,n===100);});
     x.state=r.state==='ready'?'done':'uncertain';x.detail=r.duplicate?(r.state==='ready'?'Déjà enregistrée.':'Doublon non confirmé, espace réservé.'):'Envoi confirmé.';
     if(s.alive&&profile&&r.id&&r.state==='ready'){
      const loc=locationOf(x.meta);
@@ -127,7 +127,7 @@ export function renderMedia(box,mode,tab='photo',initialId=null){
      else x.detail+=' · Aucun GPS EXIF';
     }
     if(r.state!=='ready'&&!r.duplicate)x.detail='Réponse non confirmée.';
-   }catch(e){x.state='error';x.detail=message(e);}
+   }catch(e){x.state='error';x.detail=message(e)+(e.stage?' · '+e.stage:'');}
    finally{clearURL(s,x.url);x.url=null;x.main=x.thumb=null;if(s.alive)transfer.update('Transfert',i+1,rows.length,0,x.name+' · '+x.detail);update();}
   }
   s.working=false;update();if(s.alive)await load();

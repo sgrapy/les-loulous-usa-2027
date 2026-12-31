@@ -1,4 +1,4 @@
-import { CONFIG as C } from '../config.js?v=0.8.27';
+import { CONFIG as C } from '../config.js?v=0.8.28';
 const KEY='loulous.session.v3';
 const parse=(s)=>{try{return JSON.parse(s||'null')}catch{return null}};
 const load=(store)=>{try{return parse(store.getItem(KEY))}catch{return null}};
@@ -85,11 +85,12 @@ export const Auth={
     const token=await getToken(),url=C.url+'/functions/v1/media-photos?action='+encodeURIComponent(action);
     if(action==='upload'||action==='upload_av'){
       return new Promise((resolve,reject)=>{
-        const x=new XMLHttpRequest();x.open('POST',url);x.timeout=100000;
+        const x=new XMLHttpRequest();x.open('POST',url);x.timeout=180000;let timer;const clean=()=>clearTimeout(timer);
         x.setRequestHeader('apikey',C.publishableKey);x.setRequestHeader('Authorization','Bearer '+token);x.setRequestHeader('Content-Type','application/octet-stream');
         x.upload.onprogress=e=>{if(e.lengthComputable)onProgress?.(Math.round(100*e.loaded/e.total))};
-        x.onload=()=>{let data;try{data=JSON.parse(x.responseText)}catch{}if(x.status>=200&&x.status<300&&data)resolve(data);else reject(Object.assign(Error(data?.message||'MEDIA_NETWORK'),{code:data?.message||'MEDIA_NETWORK',status:x.status}));};
-        x.onerror=x.ontimeout=x.onabort=()=>reject(Error('MEDIA_NETWORK'));x.send(body);
+        x.upload.onload=()=>{onProgress?.(100);timer=setTimeout(()=>x.abort(),110000)};
+        x.onload=()=>{clean();let data;try{data=JSON.parse(x.responseText)}catch{}if(x.status>=200&&x.status<300&&data)resolve(data);else reject(Object.assign(Error(data?.message||'MEDIA_NETWORK'),{code:data?.message||'MEDIA_NETWORK',status:x.status,stage:data?.stage}));};
+        x.onerror=x.ontimeout=x.onabort=()=>{clean();reject(Object.assign(Error('MEDIA_NETWORK'),{code:'MEDIA_NETWORK'}))};x.send(body);
       });
     }
     const r=await fetch(url,{method:'POST',headers:{apikey:C.publishableKey,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(['init','inventory'].includes(action)?120000:30000)});

@@ -1,5 +1,5 @@
-import {Auth} from '../../services/auth.js?v=0.8.27';
-import {create} from '../../utils/dom.js?v=0.8.27';
+import {Auth} from '../../services/auth.js?v=0.8.28';
+import {create} from '../../utils/dom.js?v=0.8.28';
 
 export function pinChoice(){
  const box=create('section','media-panel'),note=create('p'),action=create('button','btn outline');
@@ -29,4 +29,20 @@ export function pinChoice(){
   }catch{if(stamp===seq)note.textContent='État du partage indisponible. Vérifie la connexion et la migration SQL.'}
  }
  return {box,select};
+}
+
+// Per-photographer controls. Publishing rights remain independent.
+export function pinSettings(onChange=()=>{}){
+ const box=create('details','media-panel'),summary=create('summary','','Partage GPS de mes photos'),note=create('p'),controls=create('div','media-controls');
+ note.setAttribute('role','status');box.append(summary,create('p','','Les visiteurs autorisés voient les photos publiées et autorisées. Tu peux autoriser leurs positions précises en une fois, y compris hors des villes du voyage. Vérifie les photos prises dans des lieux privés.'),note,controls);
+ const actions=[['all_on','Autoriser mes photos actuelles','Partager les coordonnées GPS précises de toutes mes photos actuellement localisées, quand elles sont visibles par un visiteur ? Cette autorisation concerne aussi les futures publications de ces photos.'],['all_off','Retirer toutes mes positions précises','Retirer les positions précises de mes photos et désactiver le partage automatique ? Les villes reconnues peuvent rester visibles.'],['future_on','Activer pour les prochaines photos','Autoriser la position précise des prochaines photos localisées, lorsqu’elles seront partagées ? Tu pourras retirer cet accord photo par photo.'],['future_off','Désactiver pour les prochaines photos',null]];
+ const buttons=actions.map(([key,label,question])=>{const b=create('button','btn outline',label);b.type='button';b.onclick=()=>{if(!question||confirm(question))run(key)};controls.append(b);return b;});
+ let busy=false;
+ async function run(key='status'){
+  if(busy)return;busy=true;buttons.forEach(b=>b.disabled=true);note.textContent='Vérification…';
+  try{const x=await Auth.rpc('loulous_photo_pin_settings',{p_action:key});note.textContent=x.exact+' / '+x.total+' photos avec position précise autorisée · prochaines photos : '+(x.future?'automatique':'accord individuel');if(key!=='status')onChange();}
+  catch{note.textContent='Modification non confirmée. Vérifie la connexion et la migration v0.8.28.';}
+  finally{busy=false;buttons.forEach(b=>b.disabled=false);}
+ }
+ box.addEventListener('toggle',()=>{if(box.open)run();});return box;
 }

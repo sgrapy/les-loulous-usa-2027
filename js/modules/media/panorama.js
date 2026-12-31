@@ -1,5 +1,5 @@
-import {create as el} from '../../utils/dom.js?v=0.8.27';
-import {decorate} from '../journal/layers.js?v=0.8.27';
+import {create as el} from '../../utils/dom.js?v=0.8.28';
+import {decorate} from '../journal/layers.js?v=0.8.28';
 
 export function isPanorama(w,h){return w>0&&h>0&&(w/h>=2||h/w>=2)}
 export function geometry(w,h,vw,vh,zoom=1){

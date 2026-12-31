@@ -1,15 +1,15 @@
-import {mountPanorama} from '../media/panorama.js?v=0.8.27';
-import {batchProgress} from '../media/progress.js?v=0.8.27';
-import {saveAuto,geo} from '../media/photo-geo.js?v=0.8.27';
-import {postcard} from "./postcard.js?v=0.8.27";
-import {suggest} from './context-values.js?v=0.8.27';
-import {decorate} from './layers.js?v=0.8.27';
-import {queuePanel} from "./queue-ui.js?v=0.8.27";
-import {Auth} from '../../services/auth.js?v=0.8.27';
-import {create as el} from '../../utils/dom.js?v=0.8.27';
-import {compressPhoto,packet} from '../media/compression.js?v=0.8.27';
-import {editLayers} from './layer-editor.js?v=0.8.27';
-import {AUDIENCES} from './model.js?v=0.8.27';
+import {mountPanorama} from '../media/panorama.js?v=0.8.28';
+import {batchProgress} from '../media/progress.js?v=0.8.28';
+import {saveAuto,geo} from '../media/photo-geo.js?v=0.8.28';
+import {postcard} from "./postcard.js?v=0.8.28";
+import {suggest} from './context-values.js?v=0.8.28';
+import {decorate} from './layers.js?v=0.8.28';
+import {queuePanel} from "./queue-ui.js?v=0.8.28";
+import {Auth} from '../../services/auth.js?v=0.8.28';
+import {create as el} from '../../utils/dom.js?v=0.8.28';
+import {compressPhoto,packet} from '../media/compression.js?v=0.8.28';
+import {editLayers} from './layer-editor.js?v=0.8.28';
+import {AUDIENCES} from './model.js?v=0.8.28';
 const btn=(t,fn)=>{const a=el('button','btn outline',t);a.type='button';a.onclick=fn;return a};
 const select=(items)=>{const a=el('select');for(const [v,t] of items){const o=el('option','',t);o.value=v;a.append(o)}a.value=items[0][0];return a};
 function label(t,i){const l=el('label','moment-field',t);l.append(i);return l}
@@ -99,7 +99,7 @@ export function composer(root,state,live,refresh,owner){
  for(const [i,r] of rows.entries()){
  if(!live())return;
  if(!r.id){status.textContent='Envoi '+(i+1)+' / '+rows.length;
- const binary=await packet(r.main,r.thumb);if(!live())return;const result=await Auth.media('upload',binary,n=>{if(live())transfer.update('Transfert',i,rows.length,n===100?99:n,n===100?'Vérification Backblaze…':'Photo '+(i+1)+' · '+n+' %',n===100)});if(result.state!=='ready'||!result.id)throw Error();r.id=result.id}
+ const binary=await packet(r.main,r.thumb);if(!live())return;const result=await Auth.media('upload',binary,n=>{if(live())transfer.update('Transfert',i,rows.length,n===100?99:n,n===100?'Envoi navigateur terminé · traitement serveur (format, stockage, contrôle)…':'Photo '+(i+1)+' · '+n+' %',n===100)});if(result.state!=='ready'||!result.id)throw Error();r.id=result.id}
  if(r.main&&r.context?.location)await saveAuto(r.id,r.context.location);if(live())transfer.update('Transfert',i+1,rows.length,0,'Photo '+(i+1)+' confirmée');
  }
  if(!live())return;
@@ -111,7 +111,7 @@ export function composer(root,state,live,refresh,owner){
  let result='Brouillon privé enregistré.';
  if(a!=='private'){try{await Auth.rpc('loulous_journal_write',{p_id:id,p_action:'publish',p_revision:rev,p_content:null,p_audience:a,p_recipients:recipients});result='Publication envoyée. Actualise le journal pour la voir.'}catch{result='Brouillon enregistré. Diffusion non confirmée, vérifie la liste avant de réessayer.'}}
  story.checked=false;editing=null;rows.length=0;current=null;release();text.value=city.value=mood.value='';checks.forEach(c=>c.checked=false);audience.value='private';audience.onchange();draw();status.textContent=result;transfer.update('Publication',1,1,0,result);await refresh();
- }catch(e){status.textContent='Envoi non confirmé. Vérifie les droits, le quota et tes brouillons. Les photos déjà transférées restent privées. '+(e.code||'')}
+ }catch(e){status.textContent='Envoi non confirmé. Vérifie les droits, le quota et tes brouillons. Les photos déjà transférées restent privées. '+(e.code||'')+(e.stage?' · '+e.stage:'');transfer.fail(status.textContent)}
  finally{busy=panel.disabled=false}
  });submit.className='btn';
  audience.onchange=()=>{people.hidden=audience.value!=='selected';submit.textContent=audience.value==='private'?'Enregistrer le brouillon':story.checked?'Publier la story · 24 h':'Publier les photos'};story.onchange=audience.onchange;audience.onchange();

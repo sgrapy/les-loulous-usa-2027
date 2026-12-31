@@ -1,8 +1,8 @@
-import {batchProgress} from './progress.js?v=0.8.27';
-import {Auth} from '../../services/auth.js?v=0.8.27';
-import {create} from '../../utils/dom.js?v=0.8.27';
-import {formatBytes} from './compression.js?v=0.8.27';
-import {AV_LIMITS,avSupported,prepareClip,recordMicrophone} from './av.js?v=0.8.27';
+import {batchProgress} from './progress.js?v=0.8.28';
+import {Auth} from '../../services/auth.js?v=0.8.28';
+import {create} from '../../utils/dom.js?v=0.8.28';
+import {formatBytes} from './compression.js?v=0.8.28';
+import {AV_LIMITS,avSupported,prepareClip,recordMicrophone} from './av.js?v=0.8.28';
 const labels={MEDIA_AV_UNSUPPORTED:'Ce navigateur ne sait pas encoder dans le format WebM demandé, ou le fichier est trop volumineux (100 Mio max.). Utilise Chrome/Edge/Android compatible.',MEDIA_RANGE:'Début ou durée invalide.',MEDIA_TOO_LARGE:'Fichier trop lourd pour la limite configurée. Raccourcis le clip ou passe en 720p.',MEDIA_CANCELLED:'Préparation annulée (ou application passée en arrière-plan).',MEDIA_WEBM_INVALID:'Format WebM non accepté par le serveur.',MEDIA_DECODE:'Source illisible sur cet appareil.',MEDIA_QUOTA:'Plafond commun atteint.',MEDIA_PAUSED:'Transferts suspendus.',ACCESS_DENIED:'Accès refusé.',MEDIA_NETWORK:'Transfert non confirmé. Actualise la liste.',MEDIA_PENDING_LIMIT:'Des transferts restent à vérifier.',MEDIA_INTEGRITY:'Intégrité non confirmée.',MEDIA_PROVIDER:'Stockage inaccessible.'};
 const msg=e=>labels[e?.code||e?.message]||'Opération impossible ou non confirmée. '+(e?.name==='NotAllowedError'?'Autorisation microphone refusée.':'');
 const btn=(label,fn)=>{const b=create('button','btn outline',label);b.type='button';b.onclick=fn;return b;};
@@ -41,8 +41,8 @@ export function renderAV(box,s){
   if(!confirm('Envoyer uniquement cette version compressée et privée ?'))return;
   s.working=true;update();status.textContent='Envoi…';
   let result='';
-  try{const x=await Auth.media('upload_av',ready.blob,n=>{if(s.alive){status.textContent=n===100?'Contrôle Backblaze…':'Envoi '+n+' %';transfer.update('Transfert',0,1,n===100?99:n,status.textContent,n===100)}});result=x.state==='ready'?(x.duplicate?'Déjà enregistré.':'Média enregistré.'):'Transfert non confirmé.';if(s.alive){transfer.update('Transfert',1,1,0,result);if(x.state==='ready')clear();}}
-  catch(e){result=msg(e);}
+  try{const x=await Auth.media('upload_av',ready.blob,n=>{if(s.alive){status.textContent=n===100?'Envoi navigateur terminé · traitement serveur (format, stockage, contrôle)…':'Envoi '+n+' %';transfer.update('Transfert',0,1,n===100?99:n,status.textContent,n===100)}});if(x.state!=='ready'||!x.id)throw Error('MEDIA_NETWORK');result=x.duplicate?'Déjà enregistré.':'Média enregistré.';if(s.alive){transfer.update('Transfert',1,1,0,result);if(x.state==='ready')clear();}}
+  catch(e){result=msg(e)+(e.stage?" · "+e.stage:"");if(s.alive)transfer.fail(result);}
   finally{s.working=false;update();if(s.alive){await load();status.textContent=result;}}
  }
  function draw(){

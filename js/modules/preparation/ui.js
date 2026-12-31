@@ -1,15 +1,15 @@
-import {settings} from '../../services/settings.js?v=0.8.27';
-import {isDayMeta,isDayTask,isProgramEvent} from './daily.js?v=0.8.27';
-import {renderDailyImport} from './daily-ui.js?v=0.8.27';
-import {addPOIFields,appendPOIDetails} from './poi-ui.js?v=0.8.27';
-import {VISIT_STATUSES,matchesPlace} from './poi.js?v=0.8.27';
-import {create} from '../../utils/dom.js?v=0.8.27';
-import {field,selectField,button,statusNode} from '../../components/account-ui.js?v=0.8.27';
-import {profile} from '../../core/session.js?v=0.8.27';
-import {loadPlan,savePlan,planError} from '../../services/plan.js?v=0.8.27';
-import {DAYS,CATEGORIES,PRIORITIES,STATUSES,defaults,newId,dayItems,dateLabel,dateNow,duration,overlaps,normalizeRecord,normalizePlan,mergePlan} from './model.js?v=0.8.27';
-import {readImport,downloadText,jsonTemplate} from './import.js?v=0.8.27';
-import {renderOfflineSettings} from './offline-settings.js?v=0.8.27';
+import {settings} from '../../services/settings.js?v=0.8.28';
+import {isDayMeta,isDayTask,isProgramEvent} from './daily.js?v=0.8.28';
+import {renderDailyImport} from './daily-ui.js?v=0.8.28';
+import {addPOIFields,appendPOIDetails} from './poi-ui.js?v=0.8.28';
+import {VISIT_STATUSES,matchesPlace} from './poi.js?v=0.8.28';
+import {create} from '../../utils/dom.js?v=0.8.28';
+import {field,selectField,button,statusNode} from '../../components/account-ui.js?v=0.8.28';
+import {profile} from '../../core/session.js?v=0.8.28';
+import {loadPlan,savePlan,planError} from '../../services/plan.js?v=0.8.28';
+import {DAYS,CATEGORIES,PRIORITIES,STATUSES,defaults,newId,dayItems,dateLabel,dateNow,duration,overlaps,normalizeRecord,normalizePlan,mergePlan} from './model.js?v=0.8.28';
+import {readImport,downloadText,jsonTemplate} from './import.js?v=0.8.28';
+import {renderOfflineSettings} from './offline-settings.js?v=0.8.28';
 
 const labels={places:'Lieux',stages:'Étapes',events:'Activités'};
 const views={day:'Journée',week:'Semaine',month:'Mois',list:'Liste chronologique',timeline:'Frise du voyage',summary:'Tableau des journées'};

@@ -1,7 +1,7 @@
-import {create} from '../../utils/dom.js?v=0.8.27';
-import {field,selectField,button} from '../../components/account-ui.js?v=0.8.27';
-import {styleChoices} from '../cartography/providers.js?v=0.8.27';
-import {makeTimeline,normalizeTripPrefs,readTripPrefs,saveTripPrefs} from './playback.js?v=0.8.27';
+import {create} from '../../utils/dom.js?v=0.8.28';
+import {field,selectField,button} from '../../components/account-ui.js?v=0.8.28';
+import {styleChoices} from '../cartography/providers.js?v=0.8.28';
+import {makeTimeline,normalizeTripPrefs,readTripPrefs,saveTripPrefs} from './playback.js?v=0.8.28';
 export function makeVisualPanel(parent,uid,callbacks){
  const root=create('section','trip-visual'),play=create('div','trip-playback'),opts=create('details','trip-visual-settings'),prefsBox=create('div','trip-visual-grid');
  let prefs=readTripPrefs(uid),route=null,resultRef=null,timeline=null,progress=0,timer=null,last=0,closed=false;

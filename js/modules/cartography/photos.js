@@ -1,9 +1,9 @@
-import {mountPanorama} from '../media/panorama.js?v=0.8.27';
-import {pinChoice} from '../media/pin-choice.js?v=0.8.27';
-import {DESTINATIONS} from '../media/stickers-model.js?v=0.8.27';
-import {decorate} from '../journal/layers.js?v=0.8.27';
-import {Auth} from '../../services/auth.js?v=0.8.27';
-import {create as el} from '../../utils/dom.js?v=0.8.27';
+import {mountPanorama} from '../media/panorama.js?v=0.8.28';
+import {pinChoice,pinSettings} from '../media/pin-choice.js?v=0.8.28';
+import {DESTINATIONS} from '../media/stickers-model.js?v=0.8.28';
+import {decorate} from '../journal/layers.js?v=0.8.28';
+import {Auth} from '../../services/auth.js?v=0.8.28';
+import {create as el} from '../../utils/dom.js?v=0.8.28';
 
 export function rows(data,privateMode,now=Date.now()){
  const all=new Map();
@@ -39,6 +39,7 @@ export function photoLayer(toolbar,uid,privateMode,allowed,context={},navigate=n
  const browse=el('button','btn outline','Voir les photos'),fit=el('button','btn outline','Cadrer les photos');
  browse.hidden=fit.hidden=true;
  toolbar.append(label,browse,fit);
+ if(privateMode)toolbar.append(pinSettings(()=>void load()));
  let pending=0,queue=[];
  function pump(){
   while(pending<5&&queue.length){

@@ -1,6 +1,6 @@
-import {DAYS} from '../preparation/model.js?v=0.8.27';
-import {FIELDS} from '../statistics/daily-model.js?v=0.8.27';
-import {validateProjection,validateDraft,rowKey} from './model.js?v=0.8.27';
+import {DAYS} from '../preparation/model.js?v=0.8.28';
+import {FIELDS} from '../statistics/daily-model.js?v=0.8.28';
+import {validateProjection,validateDraft,rowKey} from './model.js?v=0.8.28';
 
 // Only additive, non-financial metrics. Separate common transport from personal
 // activity: walking is not added to the transport distance of the family.

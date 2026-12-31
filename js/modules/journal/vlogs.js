@@ -1,11 +1,11 @@
-import {vlogCover} from './vlog-cover.js?v=0.8.27';
-import {vlogDiscussion} from './vlog-social.js?v=0.8.27';
-import {Auth} from '../../services/auth.js?v=0.8.27';
-import {create as el} from '../../utils/dom.js?v=0.8.27';
-import {profile} from '../../core/session.js?v=0.8.27';
-import {prepareClip,AV_LIMITS} from '../media/av.js?v=0.8.27';
-import {batchProgress} from '../media/progress.js?v=0.8.27';
-import {vlogSegments,MAX_CLIPS} from './vlog-model.js?v=0.8.27';
+import {vlogCover} from './vlog-cover.js?v=0.8.28';
+import {vlogDiscussion} from './vlog-social.js?v=0.8.28';
+import {Auth} from '../../services/auth.js?v=0.8.28';
+import {create as el} from '../../utils/dom.js?v=0.8.28';
+import {profile} from '../../core/session.js?v=0.8.28';
+import {prepareClip,AV_LIMITS} from '../media/av.js?v=0.8.28';
+import {batchProgress} from '../media/progress.js?v=0.8.28';
+import {vlogSegments,MAX_CLIPS} from './vlog-model.js?v=0.8.28';
 const rpc=(p_action,p_data={})=>Auth.rpc('loulous_vlogs_v2',{p_action,p_data});
 const button=(text,fn)=>{const b=el('button','btn outline',text);b.type='button';b.onclick=fn;return b};
 const field=(name,input)=>{const w=el('label','media-panel');w.append(el('strong','',name),input);return w};
@@ -65,13 +65,13 @@ export function renderVlogs(box,editor=false,context={},openModule=()=>{}){
  const v=await prepareClip(w.f,'video',{...w,signal,inputLimit:1024*1024*1024,limit:policy.video_limit||AV_LIMITS.video,quality:Number(quality.value),progress:n=>{if(live())progress.update('Compression',i,work.length,n,w.f.name+' · '+n+' %')}});
  if(signal.aborted||!live())throw Error('MEDIA_CANCELLED');
  progress.update('Transfert',i,work.length,0,'Clip '+(i+1)+' · envoi');
- const r=await Auth.media('upload_av',v.blob,n=>{if(live())progress.update('Transfert',i,work.length,n===100?99:n,n===100?'Contrôle Backblaze…':'Clip '+(i+1)+' · '+n+' %',n===100)});
+ const r=await Auth.media('upload_av',v.blob,n=>{if(live())progress.update('Transfert',i,work.length,n===100?99:n,n===100?'Envoi navigateur terminé · traitement serveur (format, stockage, contrôle)…':'Clip '+(i+1)+' · '+n+' %',n===100)});
  if(!live())return;if(r.state!=='ready'||!r.id)throw Error('MEDIA_NETWORK');
  if(!selected.some(x=>x.id===r.id)){selected.push({id:r.id,duration_ms:Math.round(v.duration*1000),label:w.f.name});change()}
  progress.update('Préparation et transfert',i+1,work.length,0,'Clip confirmé par le serveur');
  }
  file.value='';status.textContent='Clips prêts. Enregistre le vlog ou publie-le après vérification.';await refreshLibrary();
- }catch(e){if(live())status.textContent=e.message==='VLOG_DURATION'?'Durée trop longue : 20 clips de 29,5 s maximum (environ 9 min 50). Les clips confirmés restent récupérables.':'Préparation interrompue ('+e.message+'). Les clips confirmés restent dans ta photothèque.'}
+ }catch(e){if(live())status.textContent=e.message==='VLOG_DURATION'?'Durée trop longue : 20 clips de 29,5 s maximum (environ 9 min 50). Les clips confirmés restent récupérables.':'Préparation interrompue ('+e.message+(e.stage?' · '+e.stage:'')+'). Les clips confirmés restent dans ta photothèque.';if(live())progress.fail(status.textContent)}
  finally{if(live()){s.controller=null;setBusy(false);drawClips()}}
  });
  const save=button('Enregistrer / publier',async()=>{

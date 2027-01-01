@@ -1,6 +1,6 @@
-import {drawStickers} from './stickers-render.js?v=0.8.31';
-import {normalize,geometry} from './retouch-model.js?v=0.8.31';
-import {eligible,LIMITS} from './compression.js?v=0.8.31';
+import {drawStickers} from './stickers-render.js?v=0.8.32';
+import {normalize,geometry} from './retouch-model.js?v=0.8.32';
+import {eligible,LIMITS} from './compression.js?v=0.8.32';
 export async function decodeImage(file){
  if(!eligible(file))throw Error('FORMAT_IMAGE');
  let image,close;

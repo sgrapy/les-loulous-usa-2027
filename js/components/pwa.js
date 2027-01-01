@@ -1,4 +1,4 @@
-import { $ } from '../utils/dom.js?v=0.8.31';
+import { $ } from '../utils/dom.js?v=0.8.32';
 
 export function initPwa(){
   if(typeof navigator==='undefined')return;

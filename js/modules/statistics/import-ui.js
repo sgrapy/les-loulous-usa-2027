@@ -1,13 +1,13 @@
-import {Auth} from '../../services/auth.js?v=0.8.31';
-import {profile} from '../../core/session.js?v=0.8.31';
-import {create} from '../../utils/dom.js?v=0.8.31';
-import {field,selectField,button} from '../../components/account-ui.js?v=0.8.31';
-import {DAYS,dateNow} from '../preparation/model.js?v=0.8.31';
-import {MODES} from '../trips/model.js?v=0.8.31';
-import {importGPX} from '../gps/formats.js?v=0.8.31';
-import {hasVault,openVault} from '../gps/vault.js?v=0.8.31';
-import {CATEGORIES,FIELDS,can,sourceError} from './daily-model.js?v=0.8.31';
-import {parseJSON,parseCSV,trackCandidate,odometerCandidates,preview,merged,sourceLabel} from './import-model.js?v=0.8.31';
+import {Auth} from '../../services/auth.js?v=0.8.32';
+import {profile} from '../../core/session.js?v=0.8.32';
+import {create} from '../../utils/dom.js?v=0.8.32';
+import {field,selectField,button} from '../../components/account-ui.js?v=0.8.32';
+import {DAYS,dateNow} from '../preparation/model.js?v=0.8.32';
+import {MODES} from '../trips/model.js?v=0.8.32';
+import {importGPX} from '../gps/formats.js?v=0.8.32';
+import {hasVault,openVault} from '../gps/vault.js?v=0.8.32';
+import {CATEGORIES,FIELDS,can,sourceError} from './daily-model.js?v=0.8.32';
+import {parseJSON,parseCSV,trackCandidate,odometerCandidates,preview,merged,sourceLabel} from './import-model.js?v=0.8.32';
 export function renderImports(root,access,rows,live,refresh){
  if(!Object.keys(FIELDS).some(c=>can(access,c,'read')&&(can(access,c,'create')||can(access,c,'update'))))return;
  const uid=profile.id,section=create('details','account-panel stats-import'),summary=create('summary','','Importer ou rapprocher les sources');

@@ -1,15 +1,15 @@
-import {byline,mosaic,split} from './timeline.js?v=0.8.31';
-import {storyCard} from './stories.js?v=0.8.31';
-import {composer,gallery} from './photo-post.js?v=0.8.31';
+import {byline,mosaic,split} from './timeline.js?v=0.8.32';
+import {storyCard} from './stories.js?v=0.8.32';
+import {composer,gallery} from './photo-post.js?v=0.8.32';
 let moment=null;
-import {discussion} from './social.js?v=0.8.31';
-import {Auth} from '../../services/auth.js?v=0.8.31';
-import {profile} from '../../core/session.js?v=0.8.31';
-import {create} from '../../utils/dom.js?v=0.8.31';
-import {button,field,selectField,statusNode} from '../../components/account-ui.js?v=0.8.31';
-import {TYPES,AUDIENCES,emptyContent,validateContent,normalizeFeed,filterFeed,postStatus} from './model.js?v=0.8.31';
+import {discussion} from './social.js?v=0.8.32';
+import {Auth} from '../../services/auth.js?v=0.8.32';
+import {profile} from '../../core/session.js?v=0.8.32';
+import {create} from '../../utils/dom.js?v=0.8.32';
+import {button,field,selectField,statusNode} from '../../components/account-ui.js?v=0.8.32';
+import {TYPES,AUDIENCES,emptyContent,validateContent,normalizeFeed,filterFeed,postStatus} from './model.js?v=0.8.32';
 
-import {createBlockEditor,renderBlocks} from './block-ui.js?v=0.8.31';
+import {createBlockEditor,renderBlocks} from './block-ui.js?v=0.8.32';
 
 let editorPending=()=>false,unloadHandler=null;
 export function mayLeaveJournal(){return !editorPending()||confirm('Des modifications du journal ne sont pas encore confirmées par le serveur. Quitter quand même ?')}

@@ -1,7 +1,7 @@
-import {create} from '../../utils/dom.js?v=0.9.0';
-import {button,field,selectField} from '../../components/account-ui.js?v=0.9.0';
-import {KINDS,COLORS,STYLES,newBlock,validateBlocks,plainBody,legacyBlocks,TEMPLATES,template,parseMarkdown,parseArticleJSON} from './blocks.js?v=0.9.0';
-import {validateContent} from './model.js?v=0.9.0';
+import {create} from '../../utils/dom.js?v=0.9.1';
+import {button,field,selectField} from '../../components/account-ui.js?v=0.9.1';
+import {KINDS,COLORS,STYLES,newBlock,validateBlocks,plainBody,legacyBlocks,TEMPLATES,template,parseMarkdown,parseArticleJSON} from './blocks.js?v=0.9.1';
+import {validateContent} from './model.js?v=0.9.1';
 
 export function renderBlocks(host,blocks){
  for(const b of validateBlocks(blocks)){

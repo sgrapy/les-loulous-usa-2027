@@ -1,5 +1,5 @@
-import {DAYS} from '../preparation/model.js?v=0.9.0';
-import {FIELDS,can,parseValues} from '../statistics/daily-model.js?v=0.9.0';
+import {DAYS} from '../preparation/model.js?v=0.9.1';
+import {FIELDS,can,parseValues} from '../statistics/daily-model.js?v=0.9.1';
 export const CATS=['general','personal','vehicle','finance','fuel','parking','reports'];
 export const exportable=access=>CATS.filter(c=>can(access,c,'read')&&can(access,c,'export'));
 export const rowKey=(day,category)=>day+'|'+category;

@@ -1,6 +1,6 @@
-import {DAYS} from '../preparation/model.js?v=0.9.0';
-import {manualDistances,manualDurations,can} from '../statistics/daily-model.js?v=0.9.0';
-import {buildStats,defaultSelections} from '../statistics/model.js?v=0.9.0';
+import {DAYS} from '../preparation/model.js?v=0.9.1';
+import {manualDistances,manualDurations,can} from '../statistics/daily-model.js?v=0.9.1';
+import {buildStats,defaultSelections} from '../statistics/model.js?v=0.9.1';
 export const MOODS={great:'Géniale',good:'Bonne',mixed:'Mitigée',tired:'Fatigante',difficult:'Difficile'};
 export const TEXTS={title:120,summary:4000,favorite:1000,anecdote:1500,weather:120};
 export function parseReport(raw){

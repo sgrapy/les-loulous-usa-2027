@@ -1,6 +1,6 @@
-import {mountPanorama} from './panorama.js?v=0.9.0';
-import {create as el} from '../../utils/dom.js?v=0.9.0';
-import {Auth} from '../../services/auth.js?v=0.9.0';
+import {mountPanorama} from './panorama.js?v=0.9.1';
+import {create as el} from '../../utils/dom.js?v=0.9.1';
+import {Auth} from '../../services/auth.js?v=0.9.1';
 export function choose(selection,items){
  for(const item of items)if(selection.size<24)selection.set(item.id,item);
  return items.every(item=>selection.has(item.id));

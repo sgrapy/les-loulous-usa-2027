@@ -1,6 +1,6 @@
-import {Auth} from '../../services/auth.js?v=0.8.28';
-import {create as el} from '../../utils/dom.js?v=0.8.28';
-import {symbols,reactionButton,reactionCount} from './reactions.js?v=0.8.28';
+import {Auth} from '../../services/auth.js?v=0.8.29';
+import {create as el} from '../../utils/dom.js?v=0.8.29';
+import {symbols,reactionButton,reactionCount} from './reactions.js?v=0.8.29';
 export {symbols};
 export function choices(raw){
  const a=raw.split('\n').map(x=>x.trim()).filter(Boolean);
@@ -27,7 +27,7 @@ export function discussion(host,id){
  totals.hidden=true;picker.hidden=true;form.hidden=!!id;
  if(!id)root.append(el('summary','','Livre d’or des membres'));
  if(id){root.append(totals,shortcuts,picker,status,body,form);}
- else root.append(status,body,form);
+ else root.append(status,totals,body,form);
  status.role='status';text.maxLength=1500;text.placeholder=id?'Écrire un commentaire…':'Laisser un mot à la famille…';text.setAttribute('aria-label',text.placeholder);
  function reset(){mode.textContent='';target=null;editing=false;text.value='';if(id){form.hidden=true;form.classList.remove('editing-comment')}}
  function compose(n,edit){
@@ -45,7 +45,7 @@ export function discussion(host,id){
  const bar=id?picker:el('div','social-bar');
  bar.replaceChildren();
  const summary=reactionSummary(x.reactions);
- totals.replaceChildren(...summary.map(({icon,count})=>reactionCount(icon,count)));
+ totals.replaceChildren(...summary.map(({icon,count})=>reactionCount(icon,count,x.reactions?.[icon]?.people)));
  totals.hidden=!summary.length;
  for(const icon of symbols){const r=x.reactions?.[icon];const b=btn('',()=>run(r?.mine?'unreact':'react',{text:icon}));bar.append(reactionButton(b,icon,r?.mine))}
  if(!id)body.append(bar);
@@ -77,7 +77,7 @@ export function discussion(host,id){
  });
  reactNote.setAttribute('aria-expanded','false');
  const nSummary=reactionSummary(noteCounts);noteTotal.hidden=!nSummary.length;
- noteTotal.append(...nSummary.map(({icon,count})=>reactionCount(icon,count)));
+ noteTotal.append(...nSummary.map(({icon,count})=>reactionCount(icon,count,noteCounts[icon]?.people)));
  for(const icon of symbols){
   const r=noteCounts[icon],b=btn('',()=>run(r?.mine?'note_unreact':'note_react',{id:n.id,text:icon}));
   notePicker.append(reactionButton(b,icon,r?.mine,'Réagir au commentaire'));

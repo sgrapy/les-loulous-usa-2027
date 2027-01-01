@@ -1,6 +1,7 @@
-import {decorate} from './layers.js?v=0.8.28';
-import {Auth} from '../../services/auth.js?v=0.8.28';
-import {create as el} from '../../utils/dom.js?v=0.8.28';
+import {publicationLabel} from './model.js?v=0.8.29';
+import {decorate} from './layers.js?v=0.8.29';
+import {Auth} from '../../services/auth.js?v=0.8.29';
+import {create as el} from '../../utils/dom.js?v=0.8.29';
 function button(label,fn){
  const b=el('button','btn outline',label);b.type='button';b.onclick=fn;return b;
 }
@@ -46,7 +47,7 @@ export function storyCard(card,p){
   dialog.onclose=()=>{stamp++;clearTimeout(timer);local.remove()};
   dialog.append(el('strong','',p.author),stage,caption,bar);card.append(dialog);dialog.showModal();show(0);
  });
- card.append(el('p','journal-meta',p.author+' · Story jusqu’au '+new Date(p.until).toLocaleString('fr-FR')),open);
+ card.append(el('p','journal-meta',p.author+' · '+publicationLabel(p.published_at,p.date)+' · Story jusqu’au '+new Date(p.until).toLocaleString('fr-FR')),open);
  const loadCover=()=>Auth.media('read_post',{post:p.id,id:p.photos[0].id,thumbnail:true}).then(({url})=>{
   if(card.isConnected&&!expired()){const img=el('img','story-cover');img.alt='';img.src=url;open.prepend(img)}
  }).catch(()=>{});

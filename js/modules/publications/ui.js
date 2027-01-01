@@ -1,15 +1,16 @@
-import {vlogCover,vlogsForDay} from '../journal/vlog-cover.js?v=0.8.28';
-import {gallery} from '../journal/photo-post.js?v=0.8.28';
-import {defaultDay,localDay,dayOptions,placeGroups} from './visitor-days.js?v=0.8.28';
-import {Auth} from '../../services/auth.js?v=0.8.28';
-import {profile} from '../../core/session.js?v=0.8.28';
-import {create} from '../../utils/dom.js?v=0.8.28';
-import {button,field,selectField} from '../../components/account-ui.js?v=0.8.28';
-import {AUDIENCES,METRICS,FIELDS,selectedContent,formatMetric,normalizeProjection} from './model.js?v=0.8.28';
-import {MOODS} from '../reports/model.js?v=0.8.28';
+import {vlogPlayer} from '../journal/vlog-player.js?v=0.8.29';
+import {vlogsForDay} from '../journal/vlog-cover.js?v=0.8.29';
+import {gallery} from '../journal/photo-post.js?v=0.8.29';
+import {defaultDay,localDay,dayOptions,placeGroups} from './visitor-days.js?v=0.8.29';
+import {Auth} from '../../services/auth.js?v=0.8.29';
+import {profile} from '../../core/session.js?v=0.8.29';
+import {create} from '../../utils/dom.js?v=0.8.29';
+import {button,field,selectField} from '../../components/account-ui.js?v=0.8.29';
+import {AUDIENCES,METRICS,FIELDS,selectedContent,formatMetric,normalizeProjection} from './model.js?v=0.8.29';
+import {MOODS} from '../reports/model.js?v=0.8.29';
 const error=e=>e?.code==='STATS_CONFLICT'?'Une version plus récente existe. Actualise avant de recommencer.':e?.status===403||e?.status===401?'Accès refusé.':'Partage indisponible. Vérifie la migration v0.7.7, les droits et la connexion.';
-let epoch=0,timer=null;
-export function disposePublications(){epoch++;if(timer!==null){globalThis.clearInterval?.(timer);timer=null}}
+let epoch=0,timer=null,dayPlayers=[];
+export function disposePublications(){epoch++;dayPlayers.forEach(p=>p.dispose());dayPlayers=[];if(timer!==null){globalThis.clearInterval?.(timer);timer=null}}
 export function drawContent(host,content){host.append(create('h3','',String(content.title||'')));for(const [k,v] of Object.entries(content)){if(k==='title'||!Object.hasOwn(FIELDS,k))continue;host.append(create('h4','',FIELDS[k]),create('p','publication-text',String(k==='mood'?(MOODS[v]||v):v)+(k==='rating'?'/5':k.startsWith('temp_')?' °C':'')))}}
 export function drawProjection(host,raw,{reports=true,metrics=true}={}){
  const data=normalizeProjection(raw);host.replaceChildren();
@@ -43,7 +44,7 @@ export function renderVisitorDays(box,context={},openModule=()=>{}){
  function draw(){
   day.value=selected;day.min=days[0];day.max=days.at(-1);
   previous.disabled=selected===days[0];next.disabled=selected===days.at(-1);
-  host.replaceChildren();
+  dayPlayers.forEach(p=>p.dispose());dayPlayers=[];host.replaceChildren();
   if(!data)return;
   if(data.paused){host.append(create('p','hint','Le partage des bilans est en pause.'));}
   const reports=data.reports.filter(r=>r.day===selected);
@@ -55,7 +56,7 @@ export function renderVisitorDays(box,context={},openModule=()=>{}){
    host.append(metrics);
   }
   const dailyVlogs=vlogsForDay(vlogs,selected);host.append(create('h3','','Les vlogs de cette journée'));if(!dailyVlogs.length)host.append(create('p','hint','Aucun vlog publié pour cette date.'));
-  for(const e of dailyVlogs){const entry=create('article','account-panel vlog-card');entry.append(create('h4','',e.title),create('p','hint',e.author+' · '+Math.ceil(e.duration_ms/60_000)+' min'));vlogCover(entry,e,live);entry.append(button('Voir le vlog',()=>openModule('home',true,{vlogs:true,episode:e.id}),'btn outline'));host.append(entry)}
+  for(const e of dailyVlogs){const entry=create('article','account-panel vlog-card');entry.append(create('h4','',e.title),create('p','hint',e.author+' · '+Math.ceil(e.duration_ms/60_000)+' min'));host.append(entry);dayPlayers.push(vlogPlayer(entry,e,live));entry.append(button('Ouvrir les commentaires du vlog',()=>openModule('home',true,{vlogs:true,episode:e.id}),'btn outline'))}
   const groups=placeGroups(photos,selected);
   host.append(create('h3','','Lieux et photos publiés'),create('p','hint','Photos regroupées selon le lieu indiqué et la date de publication (UTC).'));
   if(!groups.length)host.append(create('p','hint','Aucune photo publiée pour cette date.'));
@@ -73,7 +74,7 @@ export function renderVisitorDays(box,context={},openModule=()=>{}){
    data=normalizeProjection(raw);photos=shared?.shared||[];vlogs=vlogData?.episodes||[];days=dayOptions([...data.reports,...photos.map(p=>({day:p.date})),...vlogs.map(v=>({day:v.filmed_on}))]);selected=defaultDay(days,wanted||selected);wanted=null;status.textContent=shared?'':'Photos du carnet indisponibles.';draw();
   }catch{if(live()&&stamp===seq)status.textContent='Carnet indisponible.'}
  }
- root.append(button('Actualiser',reload,'btn outline'));void reload();timer=setInterval(()=>{if(live()&&!document.hidden&&!root.querySelector('dialog[open],details[open]'))void reload()},30000);
+ root.append(button('Actualiser',reload,'btn outline'));void reload();timer=setInterval(()=>{if(live()&&!document.hidden&&!root.querySelector('dialog[open],details[open]')&&![...root.querySelectorAll('video')].some(v=>!v.paused&&!v.ended))void reload()},30000);
 }
 export function renderPublicationEditor(box){
  const root=create('section','account-panel publications-root');box.append(root);root.append(create('h2','','Publier mes bilans'),create('p','hint','Seuls les champs explicitement cochés du bilan personnel validé seront visibles. Vérifie chaque texte : aucune adresse privée, donnée financière, localisation précise, réservation ou information personnelle. La modification du bilan retire automatiquement sa version publiée.'));

@@ -1,4 +1,4 @@
-import {validateBlocks,plainBody} from './blocks.js?v=0.8.28';
+import {validateBlocks,plainBody} from './blocks.js?v=0.8.29';
 export const TYPES=Object.freeze({
  article:'Article',express:'Publication express',anecdote:'Anecdote',discovery:'Découverte touristique',daily:'Bilan libre',
  message:'Message court',favorite:'Coup de cœur',golden:'Golden hour',story:'Story (24 h)',comparison:'France / USA',unusual:'Moment insolite',retrospective:'Rétrospective'
@@ -27,6 +27,7 @@ export function normalizeFeed(value){
    c.photos=p.photos.map(({id,sticker})=>({id,sticker}));
   }
   if(typeof p.avatar==="string")c.avatar=p.avatar;
+  if(typeof p.published_at==="string"&&Number.isFinite(Date.parse(p.published_at)))c.published_at=p.published_at;
   return {...c,id:p.id,author:p.author,date:p.date};
  });
 }
@@ -39,4 +40,13 @@ export function postStatus(p,now=Date.now()){
  if(p.audience==='private')return 'Brouillon privé';
  if(p.content.type==='story'&&new Date(p.published_at).getTime()+86400000<=now)return 'Story expirée (archive personnelle)';
  return AUDIENCES[p.audience]||'Audience inconnue';
+}
+
+// The timestamp is the actual publication time; the browser renders it in the viewer's time zone.
+export function publicationLabel(stamp,day){
+ if(typeof stamp==='string'&&Number.isFinite(Date.parse(stamp))){
+  const d=new Date(stamp);
+  return new Intl.DateTimeFormat('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'}).format(d)+' à '+new Intl.DateTimeFormat('fr-FR',{hour:'2-digit',minute:'2-digit',timeZoneName:'short'}).format(d);
+ }
+ return String(day||'').split('-').reverse().join('/');
 }

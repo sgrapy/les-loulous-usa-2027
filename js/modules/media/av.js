@@ -29,12 +29,12 @@ function recorder(stream,kind,seconds,limit,signal,progress,onStop){
   const chunks=[];let bytes=0,reason='',timer,tick,started=performance.now();
   function stop(){if(r.state!=='inactive')r.stop();}
   function abort(){reason='MEDIA_CANCELLED';stop();}
-  function hidden(){if(document.hidden){reason='MEDIA_CANCELLED';stop();}}
+  function hidden(){if(document.hidden){reason='MEDIA_BACKGROUND';stop();}}
   function clean(){clearTimeout(timer);clearInterval(tick);signal?.removeEventListener('abort',abort);document.removeEventListener('visibilitychange',hidden);}
   r.ondataavailable=e=>{if(e.data.size){bytes+=e.data.size;if(bytes>limit){reason='MEDIA_TOO_LARGE';stop();}else chunks.push(e.data);}};
   r.onerror=()=>{reason='MEDIA_ENCODE';stop();clean();reject(Error(reason));};
   r.onstop=()=>{clean();const blob=new Blob(chunks,{type:kind+'/webm'});if(reason||!blob.size||blob.size>limit)reject(Error(reason||'MEDIA_TOO_LARGE'));else resolve(blob);};
-  if(signal?.aborted||document.hidden){reject(Error('MEDIA_CANCELLED'));return;}
+  if(signal?.aborted||document.hidden){reject(Error(signal?.aborted?'MEDIA_CANCELLED':'MEDIA_BACKGROUND'));return;}
   signal?.addEventListener('abort',abort,{once:true});document.addEventListener('visibilitychange',hidden);onStop?.(stop);
   try{r.start(250);timer=setTimeout(stop,seconds*1000);tick=setInterval(()=>progress?.(Math.min(99,Math.round((performance.now()-started)/(seconds*1000)*100))),200);}
   catch(e){clean();reject(e);}

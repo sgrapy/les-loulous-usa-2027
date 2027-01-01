@@ -1,15 +1,15 @@
-import {mountPanorama} from '../media/panorama.js?v=0.8.28';
-import {batchProgress} from '../media/progress.js?v=0.8.28';
-import {saveAuto,geo} from '../media/photo-geo.js?v=0.8.28';
-import {postcard} from "./postcard.js?v=0.8.28";
-import {suggest} from './context-values.js?v=0.8.28';
-import {decorate} from './layers.js?v=0.8.28';
-import {queuePanel} from "./queue-ui.js?v=0.8.28";
-import {Auth} from '../../services/auth.js?v=0.8.28';
-import {create as el} from '../../utils/dom.js?v=0.8.28';
-import {compressPhoto,packet} from '../media/compression.js?v=0.8.28';
-import {editLayers} from './layer-editor.js?v=0.8.28';
-import {AUDIENCES} from './model.js?v=0.8.28';
+import {mountPanorama} from '../media/panorama.js?v=0.8.29';
+import {batchProgress} from '../media/progress.js?v=0.8.29';
+import {saveAuto,geo} from '../media/photo-geo.js?v=0.8.29';
+import {postcard} from "./postcard.js?v=0.8.29";
+import {suggest} from './context-values.js?v=0.8.29';
+import {decorate} from './layers.js?v=0.8.29';
+import {queuePanel} from "./queue-ui.js?v=0.8.29";
+import {Auth} from '../../services/auth.js?v=0.8.29';
+import {create as el} from '../../utils/dom.js?v=0.8.29';
+import {compressPhoto,packet} from '../media/compression.js?v=0.8.29';
+import {editLayers} from './layer-editor.js?v=0.8.29';
+import {AUDIENCES} from './model.js?v=0.8.29';
 const btn=(t,fn)=>{const a=el('button','btn outline',t);a.type='button';a.onclick=fn;return a};
 const select=(items)=>{const a=el('select');for(const [v,t] of items){const o=el('option','',t);o.value=v;a.append(o)}a.value=items[0][0];return a};
 function label(t,i){const l=el('label','moment-field',t);l.append(i);return l}

@@ -9,3 +9,12 @@
 .loulou-reaction-count .loulou-reaction{width:1.52rem;height:1.52rem;font-size:1rem}
 .loulou-reaction-number{font-weight:700}
 @media (min-width:600px){.social-bar .loulou-reaction-button .loulou-reaction{width:2.8rem;height:2.8rem}}
+
+.reaction-counts .reaction-detail{position:relative;margin:0;padding:0;min-width:0;border:0}
+.reaction-counts .reaction-summary{list-style:none;padding:0;margin:0;display:flex;cursor:pointer;font-weight:normal}
+.reaction-summary::-webkit-details-marker{display:none}
+.reaction-summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:999px}
+.reaction-detail[open] .loulou-reaction-count,.reaction-summary:hover .loulou-reaction-count{border-color:var(--accent)}
+.reaction-detail .reaction-people{margin-top:.35rem;padding:.65rem .8rem;border:1px solid var(--line);border-radius:.7rem;background:var(--bg);min-width:8rem;max-width:min(16rem,75vw);overflow-wrap:anywhere}
+.reaction-people strong{display:block;margin-bottom:.3rem;font-size:.82rem}
+.reaction-people p{font-size:.9rem;margin:.18rem 0}

@@ -1,7 +1,8 @@
-import {mountPanorama} from '../media/panorama.js?v=0.8.28';
-import {decorate} from './layers.js?v=0.8.28';
-import {Auth} from '../../services/auth.js?v=0.8.28';
-import {create as el} from '../../utils/dom.js?v=0.8.28';
+import {publicationLabel} from './model.js?v=0.8.29';
+import {mountPanorama} from '../media/panorama.js?v=0.8.29';
+import {decorate} from './layers.js?v=0.8.29';
+import {Auth} from '../../services/auth.js?v=0.8.29';
+import {create as el} from '../../utils/dom.js?v=0.8.29';
 const icons={sun:'☀',mountain:'▲',road:'↔',cactus:'🌵',star:'★'};
 export function avatar(p){
  return Object.hasOwn(icons,p.avatar)?icons[p.avatar]:Array.from(p.author.trim())[0]?.toLocaleUpperCase('fr')||'?';
@@ -14,7 +15,7 @@ export function split(posts,compact){
 export function byline(p,type){
  const head=el('header','feed-head'),info=el('div'),icon=el('span','feed-avatar',avatar(p));
  icon.setAttribute('aria-hidden','true');
- info.append(el('strong','',p.author||'Voyageur'),el('div','journal-meta',[p.date.split('-').reverse().join('/'),type,p.city].filter(Boolean).join(' · ')));
+ info.append(el('strong','',p.author||'Voyageur'),el('div','journal-meta',[publicationLabel(p.published_at,p.date),type,p.city].filter(Boolean).join(' · ')));
  head.append(icon,info);return head;
 }
 function button(label,fn){

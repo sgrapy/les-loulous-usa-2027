@@ -1,0 +1,21 @@
+.games-panel{display:grid;gap:14px}
+.games-body{display:grid;gap:18px}
+.games-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:14px}
+.games-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:grid;gap:8px;align-content:start;min-width:0}
+.games-card h3,.games-card p{margin:0}
+.games-card progress{width:100%;accent-color:var(--accent)}
+.games-level{font-size:1.35rem}
+.games-icon{font-size:1.8rem;color:var(--accent)}
+.games-member{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:8px}
+.games-member button{font-size:.85rem;padding:8px 10px}
+.header-countdown{font-size:13px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;text-align:center;line-height:1.25;min-width:0}
+.header-countdown span{display:block;color:var(--muted);font-size:11px;font-weight:600}
+@media(min-width:681px) and (max-width:1050px){.topbar:has(.header-countdown:not([hidden])){gap:8px;padding-inline:12px}.header-countdown{font-size:12px}}
+@media(max-width:680px){
+ .topbar:has(.header-countdown:not([hidden])){height:104px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:66px 32px;gap:0 6px}
+ .topbar:has(.header-countdown:not([hidden])) .header-countdown{grid-column:1/-1;grid-row:2;border-top:1px solid var(--line);align-self:stretch;display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+ .topbar:has(.header-countdown:not([hidden])) .top-actions{grid-column:2;grid-row:1}
+ body:has(.header-countdown:not([hidden])) .sidebar.open{top:104px}
+ html:has(.header-countdown:not([hidden])){scroll-padding-top:108px}
+}
+@media(max-width:370px){.topbar:has(.header-countdown:not([hidden])) .brand-name{font-size:13px}.topbar:has(.header-countdown:not([hidden])) .brand-name>span{font-size:12px}.topbar:has(.header-countdown:not([hidden])) .brand{gap:4px}.topbar:has(.header-countdown:not([hidden])) .top-actions{gap:3px}}

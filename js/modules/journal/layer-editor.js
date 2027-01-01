@@ -1,8 +1,8 @@
-import {label as layerLabel,source} from './context-values.js?v=0.8.32';
-import {contextPanel} from './context-panel.js?v=0.8.32';
-import {create as el} from '../../utils/dom.js?v=0.8.32';
-import {ARTWORK,ART_BY_ID,artworkURL,COLLECTIONS} from '../media/sticker-catalog.js?v=0.8.32';
-import {decode,encode,place,clamp} from './layers.js?v=0.8.32';
+import {label as layerLabel,source} from './context-values.js?v=0.9.0';
+import {contextPanel} from './context-panel.js?v=0.9.0';
+import {create as el} from '../../utils/dom.js?v=0.9.0';
+import {ARTWORK,ART_BY_ID,artworkURL,COLLECTIONS} from '../media/sticker-catalog.js?v=0.9.0';
+import {decode,encode,place,clamp} from './layers.js?v=0.9.0';
 export function editLayers(host,row,done,city=""){
  const modal=el('dialog','layer-dialog'),board=el('div','layer-board'),photo=el('img'),tools=el('div','layer-tools'),palette=el('div','layer-palette'),packs=el('select'),info=el('p'),controls=el('div','layer-tools');
  let layers=decode(row.sticker),index=layers.length-1,undo=[],redo=[],points=new Map(),base;

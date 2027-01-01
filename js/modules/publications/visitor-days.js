@@ -1,4 +1,4 @@
-import {DAYS} from '../preparation/model.js?v=0.8.32';
+import {DAYS} from '../preparation/model.js?v=0.9.0';
 export function defaultDay(days,today){
  if(!days.length)return '';
  return days.includes(today)?today:days.filter(d=>d<=today).at(-1)||days[0];

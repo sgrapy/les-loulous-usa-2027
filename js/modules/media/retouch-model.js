@@ -1,4 +1,4 @@
-import {normalizeLayers,MAX_PROJECT_CHARS} from './stickers-model.js?v=0.8.32';
+import {normalizeLayers,MAX_PROJECT_CHARS} from './stickers-model.js?v=0.9.0';
 export const RANGES=Object.freeze({
  brightness:[-100,100],exposure:[-100,100],contrast:[-100,100],saturation:[-100,100],vibrance:[-100,100],temperature:[-100,100],tint:[-100,100],highlights:[-100,100],shadows:[-100,100],whites:[-100,100],blacks:[-100,100],sharpness:[0,100],grain:[0,100],vignette:[0,100],blur:[0,100],straighten:[-15,15],left:[0,80],right:[0,80],top:[0,80],bottom:[0,80],textSize:[2,15],textX:[0,100],textY:[0,100],border:[0,10]});
 export const RATIOS={'free':0,'1:1':1,'4:5':4/5,'9:16':9/16,'16:9':16/9,'3:2':1.5,'4:3':4/3};

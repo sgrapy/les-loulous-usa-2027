@@ -1,22 +1,22 @@
-import { CONFIG as C } from '../config.js?v=0.8.32';
-import { $ } from '../utils/dom.js?v=0.8.32';
-
+import { CONFIG as C } from '../config.js?v=0.9.0';
+import { $ } from '../utils/dom.js?v=0.9.0';
+export function tripClock(now,departure=C.departure,returnDate=C.returnDate){
+ const target=Date.parse(departure),end=Date.parse(returnDate);
+ if(!Number.isFinite(target)||!Number.isFinite(end)||end<=target)return {label:'Road trip',value:'Dates à confirmer',phase:'unknown',digits:[0,0,0,0]};
+ const day=86400000;
+ const remaining=Math.max(0,Math.ceil((target-now)/1000));
+ const digits=[Math.floor(remaining/86400),Math.floor(remaining%86400/3600),Math.floor(remaining%3600/60),remaining%60];
+ const [d,h,m,s]=digits.map(x=>String(x).padStart(2,'0'));
+ if(now<target)return {label:'Départ dans',value:d+' j '+h+' h '+m+' m '+s+' s',phase:'before',digits};
+ if(now<end)return {label:'Road trip en cours',value:'Jour '+(Math.floor((now-target)/day)+1)+' · '+Math.ceil((end-now)/day)+' j restants',phase:'during',digits};
+ return {label:'Depuis le retour',value:Math.floor((now-end)/day)+' j · Nos souvenirs',phase:'after',digits};
+}
 function countdown(){
-  const now=Date.now(), target=Date.parse(C.departure), end=Date.parse(C.returnDate);
-  const remaining=Math.max(0, Math.floor((target-now)/1000));
-  const digits=[Math.floor(remaining/86400),Math.floor(remaining%86400/3600),Math.floor(remaining%3600/60),remaining%60];
-  ['days','hours','minutes','seconds'].forEach((id,i)=>{$(id).textContent=String(digits[i]).padStart(2,'0');});
-  if(now>=target){
-    $('clock').hidden=true;
-    $('count-title').textContent=now<end?'Le voyage a commencé !':'Les souvenirs restent.';
-    $('count-detail').textContent=now<end?'Road trip USA · juillet 2027':'Road trip USA · juillet 2027';
-  } else {
-    $('clock').hidden=false;
-    $('count-title').textContent='La route nous attend.';
-    $('count-detail').textContent='Départ le 6 juillet 2027';
-  }
+ const state=tripClock(Date.now());
+ ['days','hours','minutes','seconds'].forEach((id,i)=>{$(id).textContent=String(state.digits[i]).padStart(2,'0');});
+ $('clock').hidden=state.phase!=='before';
+ $('count-title').textContent=state.phase==='before'?'La route nous attend.':state.phase==='during'?'Le voyage a commencé !':state.phase==='after'?'Les souvenirs restent.':'Notre voyage';
+ $('count-detail').textContent=state.phase==='before'?'Départ le '+new Intl.DateTimeFormat('fr-FR',{dateStyle:'long',timeZone:'Europe/Paris'}).format(new Date(C.departure)):'Road trip USA · juillet 2027';
+ $('header-count-label').textContent=state.label;$('header-count-value').textContent=state.value;
 }
-export function initCountdown() {
-  countdown();
-  setInterval(countdown,1000);
-}
+export function initCountdown(){countdown();setInterval(countdown,1000)}

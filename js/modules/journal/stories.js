@@ -1,7 +1,7 @@
-import {publicationLabel} from './model.js?v=0.8.32';
-import {decorate} from './layers.js?v=0.8.32';
-import {Auth} from '../../services/auth.js?v=0.8.32';
-import {create as el} from '../../utils/dom.js?v=0.8.32';
+import {publicationLabel} from './model.js?v=0.9.0';
+import {decorate} from './layers.js?v=0.9.0';
+import {Auth} from '../../services/auth.js?v=0.9.0';
+import {create as el} from '../../utils/dom.js?v=0.9.0';
 function button(label,fn){
  const b=el('button','btn outline',label);b.type='button';b.onclick=fn;return b;
 }

@@ -40,14 +40,31 @@ function recorder(stream,kind,seconds,limit,signal,progress,onStop){
   catch(e){clean();reject(e);}
  });
 }
+// Trigger resume synchronously from the user gesture, never wait indefinitely.
+export function resumeAudio(context,signal,timeout=5000){
+ return new Promise((resolve,reject)=>{
+  let timer,finished=false;
+  const done=error=>{if(finished)return;finished=true;clearTimeout(timer);signal?.removeEventListener('abort',cancel);error?reject(error):resolve(context)};
+  const cancel=()=>done(Error('MEDIA_CANCELLED'));
+  if(signal?.aborted)return cancel();
+  signal?.addEventListener('abort',cancel,{once:true});
+  timer=setTimeout(()=>done(Error('MEDIA_AUDIO_START')),timeout);
+  try{Promise.resolve(context.resume()).then(()=>done(context.state==='running'?null:Error('MEDIA_AUDIO_START')),()=>done(Error('MEDIA_AUDIO_START')))}catch{done(Error('MEDIA_AUDIO_START'))}
+ });
+}
+export function startAudio(signal){
+ const Audio=globalThis.AudioContext||globalThis.webkitAudioContext;if(!Audio)throw Error('MEDIA_AV_UNSUPPORTED');
+ const context=new Audio();
+ const ready=resumeAudio(context,signal);ready.catch(()=>{});
+ return {context,ready,close:()=>context.close().catch(()=>{})};
+}
 export async function prepareClip(file,kind,opts){
  if(!file||file.size<1||file.size>Math.min(1024*1024*1024,opts.inputLimit||AV_LIMITS.input)||!avSupported(kind))throw Error('MEDIA_AV_UNSUPPORTED');
  const {signal,progress,limit,quality=1080}=opts;
- const Audio=globalThis.AudioContext||globalThis.webkitAudioContext;if(!Audio)throw Error('MEDIA_AV_UNSUPPORTED');
- const context=new Audio(),el=document.createElement(kind==='video'?'video':'audio'),url=URL.createObjectURL(file);
+ const own=!opts.audio,audio=opts.audio||startAudio(signal),context=audio.context,el=document.createElement(kind==='video'?'video':'audio'),url=URL.createObjectURL(file);
  let frame,stream,canvasStream,drawTimer,source,ended,playTimer;
  try{
-  await context.resume();if(context.state!=='running')throw Error('MEDIA_AV_UNSUPPORTED');el.preload='auto';el.playsInline=true;
+  await audio.ready;if(context.state!=='running')await resumeAudio(context,signal);el.preload='auto';el.playsInline=true;
   const loaded=waitEvent(el,'loadeddata',signal);el.src=url;await loaded;
   const range=clipRange(el.duration,opts.start,opts.duration,kind);
   if(range.start>0){const seek=waitEvent(el,'seeked',signal);el.currentTime=range.start;await seek;}
@@ -66,7 +83,7 @@ export async function prepareClip(file,kind,opts){
   result.catch(()=>{});ended=()=>stop?.();el.addEventListener('ended',ended,{once:true});
   try{await Promise.race([el.play(),new Promise((_,reject)=>{playTimer=setTimeout(()=>reject(Error('MEDIA_DECODE')),4000);})]);}catch(e){stop?.();throw e;}
   const blob=await result;return {blob,kind,duration:range.duration};
- }finally{clearTimeout(playTimer);clearInterval(drawTimer);if(ended)el.removeEventListener('ended',ended);el.pause();el.removeAttribute('src');el.load();source?.disconnect();stream?.getTracks().forEach(t=>t.stop());canvasStream?.getTracks().forEach(t=>t.stop());await context.close().catch(()=>{});URL.revokeObjectURL(url);}
+ }finally{clearTimeout(playTimer);clearInterval(drawTimer);if(ended)el.removeEventListener('ended',ended);el.pause();el.removeAttribute('src');el.load();source?.disconnect();stream?.getTracks().forEach(t=>t.stop());canvasStream?.getTracks().forEach(t=>t.stop());if(own)await audio.close();URL.revokeObjectURL(url);}
 }
 export async function recordMicrophone({signal,limit,progress,onStop}){
  if(!avSupported('audio')||!navigator.mediaDevices?.getUserMedia)throw Error('MEDIA_AV_UNSUPPORTED');

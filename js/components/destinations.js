@@ -1,5 +1,5 @@
-import { $ } from '../utils/dom.js?v=0.8.29';
-import { setTheme } from './appearance.js?v=0.8.29';
+import { $ } from '../utils/dom.js?v=0.8.30';
+import { setTheme } from './appearance.js?v=0.8.30';
 
 const destinations = {
   seattle:{title:'Seattle',theme:'pnw',description:'Direction le Nord-Ouest américain : les forêts de conifères, la baie, les cafés et les paysages verdoyants de l’État de Washington.'},

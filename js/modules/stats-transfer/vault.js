@@ -1,4 +1,4 @@
-import {validateDraft} from './model.js?v=0.8.29';
+import {validateDraft} from './model.js?v=0.8.30';
 export const STATS_KEY='loulous.stats.offline.v1';
 const enc=new TextEncoder(),dec=new TextDecoder(),aad=enc.encode(STATS_KEY);
 const b64=bytes=>btoa(Array.from(bytes,x=>String.fromCharCode(x)).join(''));

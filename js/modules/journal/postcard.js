@@ -1,9 +1,9 @@
-import {create as el} from '../../utils/dom.js?v=0.8.29';
-import {Auth} from '../../services/auth.js?v=0.8.29';
-import {source} from './context-values.js?v=0.8.29';
-import {decode} from './layers.js?v=0.8.29';
-import {paint,styles} from './postcard-render.js?v=0.8.29';
-import {compressPhoto} from '../media/compression.js?v=0.8.29';
+import {create as el} from '../../utils/dom.js?v=0.8.30';
+import {Auth} from '../../services/auth.js?v=0.8.30';
+import {source} from './context-values.js?v=0.8.30';
+import {decode} from './layers.js?v=0.8.30';
+import {paint,styles} from './postcard-render.js?v=0.8.30';
+import {compressPhoto} from '../media/compression.js?v=0.8.30';
 
 async function image(src){
  const img=new Image();img.crossOrigin='anonymous';img.referrerPolicy='no-referrer';img.src=src;await img.decode();return img;

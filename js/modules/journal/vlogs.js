@@ -1,12 +1,12 @@
-import {vlogPlayer} from './vlog-player.js?v=0.8.30';
-import {publicationLabel} from './model.js?v=0.8.30';
-import {vlogDiscussion} from './vlog-social.js?v=0.8.30';
-import {Auth} from '../../services/auth.js?v=0.8.30';
-import {create as el} from '../../utils/dom.js?v=0.8.30';
-import {profile} from '../../core/session.js?v=0.8.30';
-import {prepareClip,AV_LIMITS,startAudio} from '../media/av.js?v=0.8.30';
-import {batchProgress} from '../media/progress.js?v=0.8.30';
-import {vlogSegments,MAX_CLIPS} from './vlog-model.js?v=0.8.30';
+import {vlogPlayer} from './vlog-player.js?v=0.8.31';
+import {publicationLabel} from './model.js?v=0.8.31';
+import {vlogDiscussion} from './vlog-social.js?v=0.8.31';
+import {Auth} from '../../services/auth.js?v=0.8.31';
+import {create as el} from '../../utils/dom.js?v=0.8.31';
+import {profile} from '../../core/session.js?v=0.8.31';
+import {prepareClip,AV_LIMITS,startAudio,MAX_VLOG_SOURCE_BYTES,validAVSource} from '../media/av.js?v=0.8.31';
+import {batchProgress} from '../media/progress.js?v=0.8.31';
+import {vlogSegments,MAX_CLIPS} from './vlog-model.js?v=0.8.31';
 const rpc=(p_action,p_data={})=>Auth.rpc('loulous_vlogs_v2',{p_action,p_data});
 const button=(text,fn)=>{const b=el('button','btn outline',text);b.type='button';b.onclick=fn;return b};
 const field=(name,input)=>{const w=el('label','media-panel');w.append(el('strong','',name),input);return w};
@@ -18,7 +18,7 @@ export function disposeVlogs(){active?.controller?.abort();active?.players?.forE
 function sourceDuration(file,signal){return new Promise((resolve,reject)=>{
  const video=document.createElement('video'),url=URL.createObjectURL(file);let timer,finished=false;
  const end=(error)=>{if(finished)return;finished=true;video.onloadedmetadata=video.onerror=null;clearTimeout(timer);signal?.removeEventListener('abort',cancel);const d=video.duration;video.removeAttribute('src');video.load();URL.revokeObjectURL(url);error?reject(error):resolve(d)};
- const cancel=()=>end(Error('MEDIA_CANCELLED'));if(signal?.aborted){cancel();return}video.preload='metadata';video.onloadedmetadata=()=>end();video.onerror=()=>end(Error('MEDIA_FORMAT'));signal?.addEventListener('abort',cancel,{once:true});timer=setTimeout(()=>end(Error('MEDIA_FORMAT')),15000);video.src=url;
+ const cancel=()=>end(Error('MEDIA_CANCELLED'));if(signal?.aborted){cancel();return}video.preload='metadata';video.onloadedmetadata=()=>end();video.onerror=()=>end(Error('MEDIA_FORMAT'));signal?.addEventListener('abort',cancel,{once:true});timer=setTimeout(()=>end(Error('MEDIA_FORMAT')),45000);video.src=url;
 })}
 export function renderVlogs(box,editor=false,context={},openModule=()=>{}){
  disposeVlogs();const s={owner:profile?.id,busy:false,dirty:false,controller:null,players:[]};active=s;
@@ -32,7 +32,7 @@ export function renderVlogs(box,editor=false,context={},openModule=()=>{}){
  const file=input('file');file.accept='video/*';file.multiple=true;
  const quality=el('select');for(const q of ['1080','720']){const o=el('option','',q+'p');o.value=q;quality.append(o)}
  const coverPicker=el('select'),coverPreview=el('div','vlog-cover'),coverStatus=el('p','hint');
- const fileInfo=el('p','hint','Aucune vidéo sélectionnée · 1 Gio maximum par fichier source.');const progress=batchProgress(),chosen=el('div','vlog-clips'),picker=el('select'),editorFields=el('fieldset','vlog-editor');form.hidden=true;
+ const planInfo=el('p','hint');planInfo.setAttribute('role','status');const fileInfo=el('p','hint','Aucune vidéo sélectionnée · 8 Gio maximum par fichier source.');const progress=batchProgress(),chosen=el('div','vlog-clips'),picker=el('select'),editorFields=el('fieldset','vlog-editor');form.hidden=true;
  const setBusy=b=>{s.busy=b;editorFields.disabled=b;cancel.disabled=!b};
  const mark=()=>{s.dirty=true};for(const x of [title,description,date,audience])x.oninput=mark;
  const change=()=>{mark();drawClips()};
@@ -58,7 +58,7 @@ export function renderVlogs(box,editor=false,context={},openModule=()=>{}){
  if(!batch&&!file.files?.length){report('Sélectionne d’abord une vidéo ou ajoute un clip privé existant.');return}
  if(!navigator.onLine){report('Connexion nécessaire.');return}
  
- const sources=[...file.files];if(!batch&&(sources.length>MAX_CLIPS||sources.some(f=>f.size>1024*1024*1024))){report('20 fichiers au maximum, 1 Gio maximum par fichier source. Précompresse les gros fichiers sur ton appareil.');return}
+ const sources=[...file.files];if(!batch&&(sources.length>MAX_CLIPS||sources.some(f=>!validAVSource(f,'video',MAX_VLOG_SOURCE_BYTES)))){report('20 fichiers au maximum, 8 Gio maximum par fichier source. Précompresse les gros fichiers sur ton appareil.');return}
  setBusy(true);s.controller=new AbortController();const signal=s.controller.signal;let wake,audio,wakeFinished=false;
  progress.update('Initialisation',0,1,0,'Démarrage de l’encodeur local…',true);
  try{
@@ -72,6 +72,7 @@ export function renderVlogs(box,editor=false,context={},openModule=()=>{}){
  if(!batch){
   const work=[];for(const f of sources){progress.update('Analyse vidéo',0,sources.length,0,'Lecture de la durée : '+f.name,true);const dur=await sourceDuration(f,signal);for(const seg of vlogSegments(dur,MAX_CLIPS-selected.length-work.length))work.push({f,...seg})}
   batch={work,next:0,prepared:null};mark();
+  planInfo.textContent='Découpage automatique : '+work.length+' clips · '+fmt(work.reduce((total,x)=>total+x.duration*1000,0))+' au total · lecture enchaînée. Le fichier original reste sur ton appareil.';
  }
  if(batch.work.length-batch.next>MAX_CLIPS-selected.length)throw Error('VLOG_DURATION');
  for(;batch.next<batch.work.length;){
@@ -79,8 +80,8 @@ export function renderVlogs(box,editor=false,context={},openModule=()=>{}){
   if(signal.aborted||!live())throw Error('MEDIA_CANCELLED');
   if(document.hidden)throw Error('MEDIA_BACKGROUND');
   if(!batch.prepared){
-   progress.update('Compression',i,total,0,w.f.name+' · clip '+(i+1));
-   batch.prepared=await prepareClip(w.f,'video',{...w,signal,audio,inputLimit:1024*1024*1024,limit:policy.video_limit||AV_LIMITS.video,quality:Number(quality.value),progress:n=>{if(live())progress.update('Compression',i,total,n,w.f.name+' · '+n+' %')}});
+   progress.update('Compression',i,total,0,w.f.name+' · clip '+(i+1)+' / '+total+' · '+fmt(w.start*1000)+' → '+fmt((w.start+w.duration)*1000));
+   batch.prepared=await prepareClip(w.f,'video',{...w,signal,audio,inputLimit:MAX_VLOG_SOURCE_BYTES,limit:policy.video_limit||AV_LIMITS.video,quality:Number(quality.value),progress:n=>{if(live())progress.update('Compression',i,total,n,w.f.name+' · '+n+' %')}});
   }
   if(signal.aborted||!live())throw Error('MEDIA_CANCELLED');
   const v=batch.prepared;
@@ -100,15 +101,15 @@ export function renderVlogs(box,editor=false,context={},openModule=()=>{}){
  finally{wakeFinished=true;try{await wake?.release()}catch{}try{await audio?.close()}catch{}if(live()){s.controller=null;setBusy(false);drawClips()}}
  });
  function clearBatch(){batch=null;compress.textContent='Compresser et transférer';progress.clear();}
- file.onchange=()=>{clearBatch();mark();const files=[...file.files];fileInfo.textContent=files.length?files.map(f=>f.name+' · '+(f.size/1048576).toFixed(1)+' Mio').join(' / ')+(files.some(f=>f.size>1073741824)?' — fichier trop volumineux (1 Gio maximum).':''):'Aucune vidéo sélectionnée · 1 Gio maximum par fichier source.'};
+ file.onchange=()=>{clearBatch();planInfo.textContent='';mark();const files=[...file.files];fileInfo.textContent=files.length?files.map(f=>f.name+' · '+(f.size/1048576).toFixed(1)+' Mio').join(' / ')+(files.some(f=>!validAVSource(f,'video',MAX_VLOG_SOURCE_BYTES))?' — fichier trop volumineux (8 Gio maximum).':''):'Aucune vidéo sélectionnée · 8 Gio maximum par fichier source.'};
  const save=button('Enregistrer / publier',async()=>{
  if(batch&&!confirm('Il reste des clips non transférés. Enregistrer seulement ceux déjà confirmés ?'))return;
  if(!title.value.trim()||!date.value||!selected.length){status.textContent='Titre, date et vidéo nécessaires.';return}
  if(audience.value!=='private'&&!confirm('Publier ce vlog pour les membres choisis ? Les clips et la miniature de couverture choisie seront visibles par ce public.'))return;
- setBusy(true);try{const result=await rpc('save',{id:current?.id||null,revision:current?.revision||0,title:title.value.trim(),description:description.value,filmed_on:date.value,clips:selected.map(x=>x.id),cover:coverId,audience:audience.value});if(!live())return;current={id:result.id,revision:result.revision};clearBatch();file.value='';fileInfo.textContent='Aucune vidéo sélectionnée';s.dirty=false;status.textContent=audience.value==='private'?'Brouillon enregistré.':'Vlog publié.';await load()}catch(e){if(live())status.textContent='Enregistrement refusé ou non confirmé. '+e.message}finally{if(live())setBusy(false)}
+ setBusy(true);try{const result=await rpc('save',{id:current?.id||null,revision:current?.revision||0,title:title.value.trim(),description:description.value,filmed_on:date.value,clips:selected.map(x=>x.id),cover:coverId,audience:audience.value});if(!live())return;current={id:result.id,revision:result.revision};clearBatch();planInfo.textContent='';file.value='';fileInfo.textContent='Aucune vidéo sélectionnée';s.dirty=false;status.textContent=audience.value==='private'?'Brouillon enregistré.':'Vlog publié.';await load()}catch(e){if(live())status.textContent='Enregistrement refusé ou non confirmé. '+e.message}finally{if(live())setBusy(false)}
  });
- const reset=button('Nouveau vlog',()=>{if(s.dirty&&!confirm('Effacer les modifications non enregistrées ?'))return;current=null;selected=[];coverId=null;clearBatch();file.value='';fileInfo.textContent='Aucune vidéo sélectionnée';drawCoverPicker();title.value=description.value='';audience.value='private';s.dirty=false;progress.clear();drawClips()});
- editorFields.append(field('Titre',title),field('Date',date),field('Description facultative',description),field('Importer une vidéo longue ou plusieurs extraits',file),fileInfo,field('Résolution',quality),el('p','hint','En cliquant sur Compresser et transférer, seules les versions optimisées privées seront envoyées. Utilise de préférence le Wi-Fi. Pendant la compression, garde cet onglet visible. La durée de préparation dépend de la durée de la vidéo ; les clips confirmés ne sont pas retraités lors d’une reprise sur cette page.'),compress,progress.box,field('Ou réutiliser un clip vidéo privé',picker),add,chosen,field('Miniature : automatique ou photo choisie (partagée avec le vlog)',coverPicker),coverPreview,coverStatus,field('Visibilité',audience),save,reset);form.append(el('h3','','Créer ou modifier un vlog'),editorFields,cancel);drawClips();
+ const reset=button('Nouveau vlog',()=>{if(s.dirty&&!confirm('Effacer les modifications non enregistrées ?'))return;current=null;selected=[];coverId=null;clearBatch();planInfo.textContent='';file.value='';fileInfo.textContent='Aucune vidéo sélectionnée';drawCoverPicker();title.value=description.value='';audience.value='private';s.dirty=false;progress.clear();drawClips()});
+ editorFields.append(field('Titre',title),field('Date',date),field('Description facultative',description),field('Importer une vidéo longue ou plusieurs extraits',file),fileInfo,field('Résolution',quality),el('p','hint','Une longue vidéo est automatiquement divisée en clips de 29,5 s maximum (20 clips / 9 min 50 par vlog). En cliquant sur Compresser et transférer, seules les versions optimisées privées seront envoyées. Utilise de préférence le Wi-Fi. Pendant la compression, garde cet onglet visible. La durée de préparation dépend de la durée de la vidéo ; les clips confirmés ne sont pas retraités lors d’une reprise sur cette page.'),compress,planInfo,progress.box,field('Ou réutiliser un clip vidéo privé',picker),add,chosen,field('Miniature : automatique ou photo choisie (partagée avec le vlog)',coverPicker),coverPreview,coverStatus,field('Visibilité',audience),save,reset);form.append(el('h3','','Créer ou modifier un vlog'),editorFields,cancel);drawClips();
  function drawEpisode(e){
  const card=el('article','media-panel vlog-card');
  list.append(card);
@@ -119,7 +120,7 @@ export function renderVlogs(box,editor=false,context={},openModule=()=>{}){
  if(!editor)card.append(button('Voir cette journée dans le carnet',()=>openModule('journal',true,{date:e.filmed_on})));
  if(e.audience!=='private')vlogDiscussion(card,e.id,live);
  if(editor&&e.mine){
- card.append(button('Modifier',()=>{if(s.busy||s.dirty&&!confirm('Remplacer la saisie non enregistrée ?'))return;clearBatch();file.value='';fileInfo.textContent='Aucune vidéo sélectionnée';current=e;title.value=e.title;description.value=e.description;date.value=e.filmed_on;audience.value=e.audience;coverId=e.cover||null;drawCoverPicker();selected=e.clips.map(id=>library.find(x=>x.id===id)||{id});s.dirty=false;drawClips();form.scrollIntoView({block:'start'})}));
+ card.append(button('Modifier',()=>{if(s.busy||s.dirty&&!confirm('Remplacer la saisie non enregistrée ?'))return;clearBatch();planInfo.textContent='';file.value='';fileInfo.textContent='Aucune vidéo sélectionnée';current=e;title.value=e.title;description.value=e.description;date.value=e.filmed_on;audience.value=e.audience;coverId=e.cover||null;drawCoverPicker();selected=e.clips.map(id=>library.find(x=>x.id===id)||{id});s.dirty=false;drawClips();form.scrollIntoView({block:'start'})}));
  if(e.audience!=='private')card.append(button('Retirer le partage',async()=>{if(s.busy||!confirm('Retirer la diffusion de ce vlog ?'))return;try{await rpc('withdraw',{id:e.id,revision:e.revision});if(live())await load()}catch{if(live())status.textContent='Retrait non confirmé.'}}));
  }if(context.episode===e.id){card.tabIndex=-1;card.focus({preventScroll:true});card.scrollIntoView({block:'start'})}
  }

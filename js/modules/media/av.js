@@ -1,3 +1,4 @@
+export const MAX_VLOG_SOURCE_BYTES=8*1024**3;
 export const AV_LIMITS=Object.freeze({video:6000000,audio:1000000,videoSeconds:30,audioSeconds:90,input:100*1024*1024});
 export const avMime=kind=>kind==='video'?'video/webm;codecs=vp8,opus':'audio/webm;codecs=opus';
 export function avSupported(kind){return !!globalThis.MediaRecorder?.isTypeSupported?.(avMime(kind));}
@@ -58,16 +59,23 @@ export function startAudio(signal){
  const ready=resumeAudio(context,signal);ready.catch(()=>{});
  return {context,ready,close:()=>context.close().catch(()=>{})};
 }
+// The original stays as a local File/object URL. Only each encoded clip is sent.
+export function validAVSource(file,kind,inputLimit=AV_LIMITS.input){
+ const hardLimit=kind==='video'?MAX_VLOG_SOURCE_BYTES:AV_LIMITS.input;
+ return !!file&&Number.isSafeInteger(file.size)&&file.size>0&&file.size<=Math.min(hardLimit,inputLimit);
+}
 export async function prepareClip(file,kind,opts){
- if(!file||file.size<1||file.size>Math.min(1024*1024*1024,opts.inputLimit||AV_LIMITS.input)||!avSupported(kind))throw Error('MEDIA_AV_UNSUPPORTED');
+ if(!validAVSource(file,kind,opts.inputLimit))throw Error('MEDIA_SOURCE_SIZE');
+ if(!avSupported(kind))throw Error('MEDIA_AV_UNSUPPORTED');
  const {signal,progress,limit,quality=1080}=opts;
+ const decodeTimeout=opts.inputLimit>AV_LIMITS.input?45000:10000;
  const own=!opts.audio,audio=opts.audio||startAudio(signal),context=audio.context,el=document.createElement(kind==='video'?'video':'audio'),url=URL.createObjectURL(file);
  let frame,stream,canvasStream,drawTimer,source,ended,playTimer;
  try{
   await audio.ready;if(context.state!=='running')await resumeAudio(context,signal);el.preload='auto';el.playsInline=true;
-  const loaded=waitEvent(el,'loadeddata',signal);el.src=url;await loaded;
+  const loaded=waitEvent(el,'loadeddata',signal,decodeTimeout);el.src=url;await loaded;
   const range=clipRange(el.duration,opts.start,opts.duration,kind);
-  if(range.start>0){const seek=waitEvent(el,'seeked',signal);el.currentTime=range.start;await seek;}
+  if(range.start>0){const seek=waitEvent(el,'seeked',signal,decodeTimeout);el.currentTime=range.start;await seek;}
   const dest=context.createMediaStreamDestination();source=context.createMediaElementSource(el);source.connect(dest);
   stream=new MediaStream(dest.stream.getAudioTracks());
   if(kind==='video'){

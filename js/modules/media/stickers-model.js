@@ -1,4 +1,4 @@
-import {ART_BY_ID} from './sticker-catalog.js?v=0.8.30';
+import {ART_BY_ID} from './sticker-catalog.js?v=0.8.31';
 export const MAX_STICKERS=20,MAX_IMAGE_CHARS=160000,MAX_PROJECT_CHARS=3500000;
 export const DESTINATIONS=[
  ['Seattle','Washington',47.6062,-122.3321],['Baker City','Oregon',44.7749,-117.8344],['Elko','Nevada',40.8324,-115.7631],['Las Vegas','Nevada',36.1699,-115.1398],['Palm Springs','Californie',33.8303,-116.5453],['San Diego','Californie',32.7157,-117.1611],['Los Angeles','Californie',34.0522,-118.2437],['Hollywood','Californie',34.0928,-118.3287],['Malibu','Californie',34.0259,-118.7798],['Santa Monica','Californie',34.0195,-118.4912],['Beverly Hills','Californie',34.0736,-118.4004],['San Francisco','Californie',37.7749,-122.4194],['Sacramento','Californie',38.5816,-121.4944],['Eureka','Californie',40.8021,-124.1637],['Eugene','Oregon',44.0521,-123.0868],['Salem','Oregon',44.9429,-123.0351],['Portland','Oregon',45.5152,-122.6784],['Forks','Washington',47.9504,-124.3855]];

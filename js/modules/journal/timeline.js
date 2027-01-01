@@ -1,8 +1,8 @@
-import {publicationLabel} from './model.js?v=0.8.30';
-import {mountPanorama} from '../media/panorama.js?v=0.8.30';
-import {decorate} from './layers.js?v=0.8.30';
-import {Auth} from '../../services/auth.js?v=0.8.30';
-import {create as el} from '../../utils/dom.js?v=0.8.30';
+import {publicationLabel} from './model.js?v=0.8.31';
+import {mountPanorama} from '../media/panorama.js?v=0.8.31';
+import {decorate} from './layers.js?v=0.8.31';
+import {Auth} from '../../services/auth.js?v=0.8.31';
+import {create as el} from '../../utils/dom.js?v=0.8.31';
 const icons={sun:'☀',mountain:'▲',road:'↔',cactus:'🌵',star:'★'};
 export function avatar(p){
  return Object.hasOwn(icons,p.avatar)?icons[p.avatar]:Array.from(p.author.trim())[0]?.toLocaleUpperCase('fr')||'?';

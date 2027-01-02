@@ -50,3 +50,19 @@
 .culture-map-pin{background:#193b40;color:#fff4df;border:2px solid #fff4df;border-radius:20px;padding:5px 8px;cursor:pointer;font-size:1.1rem;box-shadow:0 2px 6px #0005}
 .culture-map-pin.is-found{background:#306a46}
 .culture-panel .challenge-detail>a{display:inline-flex;margin:.25rem}
+/* Quiz : réponses tactiles, correction et progression. */
+.quiz-panel .quiz-summary,.quiz-panel .quiz-question,.quiz-panel .quiz-config,.quiz-panel .quiz-result{margin-block:1rem}
+.quiz-summary{display:grid;gap:.45rem}
+.quiz-score{font-size:clamp(1.2rem,4vw,1.8rem)}
+.quiz-summary progress{width:100%;height:.65rem}
+.quiz-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin-block:1rem}
+.quiz-answer{text-align:left;white-space:normal;overflow-wrap:anywhere;min-height:3.75rem;line-height:1.35}
+.quiz-answer.quiz-answer-correct{border:3px solid #52a86a;opacity:1}
+.quiz-answer.quiz-answer-wrong{border:3px solid #d87769;opacity:1;text-decoration:line-through}
+.quiz-feedback{border-inline-start:4px solid #52a86a;padding:.7rem 1rem;margin-block:1rem}
+.quiz-feedback.quiz-bad{border-color:#d87769}
+.quiz-clock{font-weight:700;font-variant-numeric:tabular-nums}
+.quiz-result .games-level{font-size:3rem}
+.quiz-review{padding:.75rem 0;border-bottom:1px solid var(--border,#888)}
+.quiz-config input[type=number]{width:100%;min-width:0}
+@media(max-width:600px){.quiz-options{grid-template-columns:1fr}}

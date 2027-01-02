@@ -1,13 +1,13 @@
-import {pinChoice,pinSettings} from './pin-choice.js?v=0.9.7';
-import {pins,gpxForm} from './memory-tools.js?v=0.9.7';
-import {geo,weather,locationOf,cleanDigest} from './photo-geo.js?v=0.9.7';
-import {compressPhoto} from './compression.js?v=0.9.7';
-import {create as el} from '../../utils/dom.js?v=0.9.7';
-import {Auth} from '../../services/auth.js?v=0.9.7';
-import {loadEngine,mapStyle} from '../cartography/providers.js?v=0.9.7';
-import {encryptSnapshot,decryptSnapshot} from '../../services/offline.js?v=0.9.7';
-import {nearestDestination,DESTINATIONS} from './stickers-model.js?v=0.9.7';
-import {inspect,point} from './exif.js?v=0.9.7';
+import {pinChoice,pinSettings} from './pin-choice.js?v=0.9.8';
+import {pins,gpxForm} from './memory-tools.js?v=0.9.8';
+import {geo,weather,locationOf,cleanDigest} from './photo-geo.js?v=0.9.8';
+import {compressPhoto} from './compression.js?v=0.9.8';
+import {create as el} from '../../utils/dom.js?v=0.9.8';
+import {Auth} from '../../services/auth.js?v=0.9.8';
+import {loadEngine,mapStyle} from '../cartography/providers.js?v=0.9.8';
+import {encryptSnapshot,decryptSnapshot} from '../../services/offline.js?v=0.9.8';
+import {nearestDestination,DESTINATIONS} from './stickers-model.js?v=0.9.8';
+import {inspect,point} from './exif.js?v=0.9.8';
 const sessions=new WeakMap();
 export function records(owner){
  if(!sessions.has(owner))sessions.set(owner,new Map());

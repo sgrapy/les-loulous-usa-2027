@@ -1,8 +1,8 @@
-import {Auth} from '../../services/auth.js?v=0.9.7';
-import {create as el} from '../../utils/dom.js?v=0.9.7';
-import {CONFIG} from '../../config.js?v=0.9.7';
-import {coords} from './plates-model.js?v=0.9.7';
-import {FREE,normalizeBingo,boardProgress,patternName,relatedBoards} from './bingo-model.js?v=0.9.7';
+import {Auth} from '../../services/auth.js?v=0.9.8';
+import {create as el} from '../../utils/dom.js?v=0.9.8';
+import {CONFIG} from '../../config.js?v=0.9.8';
+import {coords} from './plates-model.js?v=0.9.8';
+import {FREE,normalizeBingo,boardProgress,patternName,relatedBoards} from './bingo-model.js?v=0.9.8';
 const btn=(t,f)=>{const b=el('button','btn outline',t);b.type='button';b.onclick=f;return b};
 const select=(label,choices,value)=>{const s=el('select');s.setAttribute('aria-label',label);for(const [v,t] of choices){const o=el('option','',t);o.value=v;s.append(o)}s.value=value??choices[0]?.[0]??'';return s};
 const label=(t,x)=>{const l=el('label','bingo-field',t);l.append(x);return l};
@@ -14,7 +14,7 @@ export async function renderBingo(root,{current,back,mode:initialMode}){
  header.append(btn('← Jeux et défis',()=>{if(!busy&&(!pending||confirm('Quitter la tentative non confirmée ?')))back()}),el('h2','','Les bingos des Loulous'));
  status.setAttribute('role','status');panel.append(header,modeSel,status,body);root.replaceChildren(panel);
  const alive=()=>current()&&panel.isConnected;
- const error=e=>String(e?.code||e?.message||'').includes('ACCESS_DENIED')?'Accès suspendu ou photo non autorisée.':String(e?.code||e?.message||'').includes('BINGO_LIMIT')?'Limite de 10 grilles actives ou 200 parties atteinte. Archive une grille active si possible.':'Opération non confirmée. Vérifie le réseau et la migration 0.9.7.';
+ const error=e=>String(e?.code||e?.message||'').includes('ACCESS_DENIED')?'Accès suspendu ou photo non autorisée.':String(e?.code||e?.message||'').includes('BINGO_LIMIT')?'Limite de 10 grilles actives ou 200 parties atteinte. Archive une grille active si possible.':'Opération non confirmée. Vérifie le réseau et la migration 0.9.8.';
  modeSel.onchange=()=>{if(busy||pending){modeSel.value=mode;return}mode=modeSel.value;chosen=selection=lastCode=null;void load()};
  async function load(message=''){
   const n=++seq;status.textContent='Chargement…';body.replaceChildren();

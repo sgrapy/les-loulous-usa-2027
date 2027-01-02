@@ -1,0 +1,14 @@
+.players-panel,.players-body{display:grid;gap:14px;min-width:0}
+.player-card{align-content:start}
+.player-emblem{font-size:2.1rem;line-height:1.2}
+.player-detail{min-width:0}
+.player-detail summary{cursor:pointer;font-weight:650;margin-bottom:8px}
+.player-detail progress,.player-day progress{width:100%;accent-color:var(--accent)}
+.player-days{display:grid;gap:6px;margin-top:8px}
+.player-day{display:grid;grid-template-columns: minmax(78px,auto) minmax(32px,1fr) auto;gap:6px;align-items:center;font-size:.82rem}
+.player-rank{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:center;border-top:1px solid var(--line);padding:10px 0}
+.players-field{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between}
+.players-field input:not([type=checkbox]),.players-field select{max-width:100%;min-width:0;flex:1}
+.players-field input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
+.players-panel .rewards-controls button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+@media(max-width:480px){.players-field>span{flex-basis:100%}.players-field:has(input[type=checkbox])>span{flex-basis:auto}.player-rank{gap:4px;grid-template-columns:32px minmax(0,1fr) auto}}

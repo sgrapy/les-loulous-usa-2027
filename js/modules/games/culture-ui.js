@@ -1,9 +1,9 @@
-import {Auth} from '../../services/auth.js?v=0.9.9';
-import {create as el} from '../../utils/dom.js?v=0.9.9';
-import {CONFIG} from '../../config.js?v=0.9.9';
-import {coords} from './plates-model.js?v=0.9.9';
-import {loadEngine,mapStyle} from '../cartography/providers.js?v=0.9.9';
-import {UNIVERSES,RELATIONS,ICONS,normalizeCulture,discovered,filterCulture} from './culture-model.js?v=0.9.9';
+import {Auth} from '../../services/auth.js?v=0.9.10';
+import {create as el} from '../../utils/dom.js?v=0.9.10';
+import {CONFIG} from '../../config.js?v=0.9.10';
+import {coords} from './plates-model.js?v=0.9.10';
+import {loadEngine,mapStyle} from '../cartography/providers.js?v=0.9.10';
+import {UNIVERSES,RELATIONS,ICONS,normalizeCulture,discovered,filterCulture} from './culture-model.js?v=0.9.10';
 let dispose=()=>{};
 export function disposeCulture(){dispose();dispose=()=>{}}
 const btn=(t,f)=>{const b=el('button','btn outline',t);b.type='button';b.onclick=f;return b};
@@ -22,7 +22,7 @@ export async function renderCulture(root,{current,back,mode:initialMode}){
  header.append(btn('← Jeux et défis',()=>{if(!busy&&(!pending||confirm('Quitter la tentative non confirmée ?'))){disposeCulture();back()}}),el('h2','','Cinéma et culture'));
  const controls=el('div','challenge-filters');controls.append(field('Mode',modeSel),field('Collection',scopeSel));status.setAttribute('role','status');
  panel.append(header,controls,status,body);root.replaceChildren(panel);
- const err=e=>/ACCESS_DENIED|MEDIA_DENIED|42501/.test(String(e?.code)+' '+String(e?.message))?'Accès ou média non autorisé.':'Opération non confirmée. Vérifie le réseau et la migration 0.9.9.';
+ const err=e=>/ACCESS_DENIED|MEDIA_DENIED|42501/.test(String(e?.code)+' '+String(e?.message))?'Accès ou média non autorisé.':'Opération non confirmée. Vérifie le réseau et la migration 0.9.10.';
  modeSel.onchange=()=>{if(busy||pending){modeSel.value=mode;return}mode=modeSel.value;void load()};
  scopeSel.onchange=()=>{if(busy||pending){scopeSel.value=scope;return}scope=scopeSel.value;draw()};
  async function load(message=''){

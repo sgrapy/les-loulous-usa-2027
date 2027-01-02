@@ -1,21 +1,22 @@
-import {Auth} from '../../services/auth.js?v=0.9.9';
-import {create} from '../../utils/dom.js?v=0.9.9';
-import {GAMES,normalizeDashboard} from './model.js?v=0.9.9';
-import {renderBingo} from './bingo-ui.js?v=0.9.9';
-import {renderPlates} from './plates-ui.js?v=0.9.9';
-import {renderChallenges} from './challenges-ui.js?v=0.9.9';
-import {renderQuests} from './quests-ui.js?v=0.9.9';
-import {renderCulture,disposeCulture} from './culture-ui.js?v=0.9.9';
-import {renderQuiz,disposeQuiz} from './quiz-ui.js?v=0.9.9';
-import {renderRewards,disposeRewards} from './rewards-ui.js?v=0.9.9';
+import {Auth} from '../../services/auth.js?v=0.9.10';
+import {create} from '../../utils/dom.js?v=0.9.10';
+import {GAMES,normalizeDashboard} from './model.js?v=0.9.10';
+import {renderBingo} from './bingo-ui.js?v=0.9.10';
+import {renderPlates} from './plates-ui.js?v=0.9.10';
+import {renderChallenges} from './challenges-ui.js?v=0.9.10';
+import {renderQuests} from './quests-ui.js?v=0.9.10';
+import {renderCulture,disposeCulture} from './culture-ui.js?v=0.9.10';
+import {renderQuiz,disposeQuiz} from './quiz-ui.js?v=0.9.10';
+import {renderRewards,disposeRewards} from './rewards-ui.js?v=0.9.10';
+import {renderPlayers,disposePlayers} from './players-ui.js?v=0.9.10';
 let generation=0;
-export function disposeGames(){generation++;disposeCulture();disposeQuiz();disposeRewards()}
+export function disposeGames(){generation++;disposeCulture();disposeQuiz();disposeRewards();disposePlayers()}
 const button=(text,action)=>{const b=create('button','btn outline',text);b.type='button';b.onclick=action;return b};
 function meter(title,p){
  const card=create('article','games-card');const bar=create('progress');bar.max=100;bar.value=p.percent;bar.setAttribute('aria-label',title);
  card.append(create('h3','',title),create('strong','games-level','Niveau '+p.level+' / 20'),create('p','',p.xp+' XP'),bar,create('p','hint',p.next===null?'Niveau maximum':p.remaining+' XP avant le niveau suivant'));return card;
 }
-function errorText(e){return e?.code==='ACCESS_DENIED'?'Accès aux jeux non autorisé ou suspendu.':e?.code==='GAME_CONFLICT'?'Les réglages ont changé. Actualise avant de réessayer.':'Impossible de charger ou enregistrer les jeux. Vérifie le réseau et la migration 0.9.9.'}
+function errorText(e){return e?.code==='ACCESS_DENIED'?'Accès aux jeux non autorisé ou suspendu.':e?.code==='GAME_CONFLICT'?'Les réglages ont changé. Actualise avant de réessayer.':'Impossible de charger ou enregistrer les jeux. Vérifie le réseau et la migration 0.9.10.'}
 export async function renderGames(box,admin=false){
  const stamp=++generation;const current=()=>stamp===generation&&box.isConnected;
  const panel=create('section','games-panel');const heading=create('h2','',admin?'Administration des jeux':'Jeux et défis');
@@ -30,6 +31,7 @@ export async function renderGames(box,admin=false){
    const meters=create('div','games-grid');meters.append(meter('Mon exploration',d.personal),meter('Progression familiale',d.family));body.append(meters);
    const test=create('p','hint','Simulation · '+d.test.xp+' XP (séparés du voyage réel).');body.append(test);
    const rewards=create('article','games-card');rewards.append(create('h3','','Badges, trophées et passeports'),create('p','','Tes récompenses personnelles et les souvenirs collectifs des Loulous.'),button('Ouvrir mes récompenses',()=>{if(current()){const gameStamp=++generation;box.replaceChildren();void renderRewards(box,{current:()=>gameStamp===generation&&box.isConnected,back:()=>{if(gameStamp===generation){disposeRewards();box.replaceChildren();void renderGames(box,false)}}})}}));body.append(rewards);
+   const players=create('article','games-card');players.append(create('h3','','Les Loulous · Joueurs et équipes'),create('p','','Profils, records, classements volontaires, équipes et objectifs.'),button('Ouvrir les joueurs et équipes',()=>{if(current()){const gameStamp=++generation;box.replaceChildren();void renderPlayers(box,{current:()=>gameStamp===generation&&box.isConnected,back:()=>{if(gameStamp===generation){disposePlayers();box.replaceChildren();void renderGames(box,false)}}})}}));body.append(players);
    const grid=create('div','games-grid');for(const g of d.games){if(!g.allowed)continue;const c=create('article','games-card');c.append(create('span','games-icon',g.icon),create('h3','',g.name),create('p','',g.description),['plates','bingo','photo','quests','culture','quiz'].includes(g.code)?button(g.code==='plates'?'Jouer · Chasse aux plaques':g.code==='bingo'?'Jouer · Bingos américains':g.code==='photo'?'Jouer · Défis photo et vidéo':g.code==='quests'?'Jouer · Chasses aux trésors':g.code==='culture'?'Explorer · Cinéma et culture':'Jouer · Quiz américains',()=>{if(current()){const gameStamp=++generation;box.replaceChildren();void (g.code==='plates'?renderPlates:g.code==='bingo'?renderBingo:g.code==='photo'?renderChallenges:g.code==='quests'?renderQuests:g.code==='culture'?renderCulture:renderQuiz)(box,{current:()=>gameStamp===generation&&box.isConnected,back:()=>{if(gameStamp===generation){disposeCulture();disposeQuiz();disposeRewards();box.replaceChildren();void renderGames(box,false)}}})}}):create('p','hint','Disponible à partir de la v'+g.release));grid.append(c)}
    if(!grid.children.length)grid.append(create('p','hint','Aucun jeu actuellement autorisé.'));body.append(grid);
   }else{

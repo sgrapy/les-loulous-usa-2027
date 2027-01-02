@@ -1,5 +1,5 @@
-import {Auth} from '../../services/auth.js?v=0.9.9';
-import {create as el} from '../../utils/dom.js?v=0.9.9';
+import {Auth} from '../../services/auth.js?v=0.9.10';
+import {create as el} from '../../utils/dom.js?v=0.9.10';
 export function week(date){
  const d=new Date(date+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+4-(d.getUTCDay()||7));
  const year=d.getUTCFullYear(),n=Math.ceil(((d-Date.UTC(year,0,1))/86400000+1)/7);

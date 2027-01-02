@@ -1,20 +1,20 @@
-import {vlogPlayer} from './vlog-player.js?v=0.9.9';
-import {byline,mosaic,split} from './timeline.js?v=0.9.9';
-import {storyCard} from './stories.js?v=0.9.9';
-import {composer,gallery} from './photo-post.js?v=0.9.9';
+import {vlogPlayer} from './vlog-player.js?v=0.9.10';
+import {byline,mosaic,split} from './timeline.js?v=0.9.10';
+import {storyCard} from './stories.js?v=0.9.10';
+import {composer,gallery} from './photo-post.js?v=0.9.10';
 let moment=null;
-import {discussion} from './social.js?v=0.9.9';
-import {Auth} from '../../services/auth.js?v=0.9.9';
-import {profile} from '../../core/session.js?v=0.9.9';
-import {create} from '../../utils/dom.js?v=0.9.9';
-import {button,field,selectField,statusNode} from '../../components/account-ui.js?v=0.9.9';
-import {TYPES,AUDIENCES,emptyContent,validateContent,normalizeFeed,filterFeed,postStatus} from './model.js?v=0.9.9';
+import {discussion} from './social.js?v=0.9.10';
+import {Auth} from '../../services/auth.js?v=0.9.10';
+import {profile} from '../../core/session.js?v=0.9.10';
+import {create} from '../../utils/dom.js?v=0.9.10';
+import {button,field,selectField,statusNode} from '../../components/account-ui.js?v=0.9.10';
+import {TYPES,AUDIENCES,emptyContent,validateContent,normalizeFeed,filterFeed,postStatus} from './model.js?v=0.9.10';
 
-import {createBlockEditor,renderBlocks} from './block-ui.js?v=0.9.9';
+import {createBlockEditor,renderBlocks} from './block-ui.js?v=0.9.10';
 
 let editorPending=()=>false,unloadHandler=null;
 export function mayLeaveJournal(){return !editorPending()||confirm('Des modifications du journal ne sont pas encore confirmées par le serveur. Quitter quand même ?')}
-const msg=e=>e?.code==='JOURNAL_CONFLICT'?'Une version plus récente existe. Copie tes modifications avant d’actualiser.':e?.code==='JOURNAL_INVALID'||e?.message==='JOURNAL_INVALID'?'Vérifie le titre, le contenu et l’audience.':e?.status===401||e?.status===403?'Accès refusé par le serveur.':'Journal indisponible. Vérifie la connexion et la migration v0.9.9.';
+const msg=e=>e?.code==='JOURNAL_CONFLICT'?'Une version plus récente existe. Copie tes modifications avant d’actualiser.':e?.code==='JOURNAL_INVALID'||e?.message==='JOURNAL_INVALID'?'Vérifie le titre, le contenu et l’audience.':e?.status===401||e?.status===403?'Accès refusé par le serveur.':'Journal indisponible. Vérifie la connexion et la migration v0.9.10.';
 let generation=0;const timers=[],postPlayers=new Set();
 function disposePlayers(host=null){for(const x of postPlayers)if(!host||x.host===host){x.player.dispose();postPlayers.delete(x)}}
 function postVideo(card,p,host,own=false){

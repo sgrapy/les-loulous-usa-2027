@@ -1,7 +1,7 @@
-import {weather} from '../media/photo-geo.js?v=0.9.9';
-import {create as el} from '../../utils/dom.js?v=0.9.9';
-import {cities,states,stateIndex,skies,dates,badge} from './context-values.js?v=0.9.9';
-import {COLLECTIONS} from '../media/sticker-catalog.js?v=0.9.9';
+import {weather} from '../media/photo-geo.js?v=0.9.10';
+import {create as el} from '../../utils/dom.js?v=0.9.10';
+import {cities,states,stateIndex,skies,dates,badge} from './context-values.js?v=0.9.10';
+import {COLLECTIONS} from '../media/sticker-catalog.js?v=0.9.10';
 export function contextPanel(meta,city,add,packs){
  const box=el('details','context-badges'),fields=el('div'),choices=el('div','layer-tools');
  box.append(el('summary','','Stickers du voyage · lieu, heure et chiffres'),el('p','','Suggestions locales à vérifier. Heure de l’appareil sans conversion. Météo automatique par lieu arrondi. Kilomètres à renseigner. Seuls les stickers ajoutés seront partagés.'),fields,choices);

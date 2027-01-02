@@ -1,7 +1,7 @@
-import {Auth} from '../../services/auth.js?v=0.9.9';
-import {create as el} from '../../utils/dom.js?v=0.9.9';
-import {CONFIG} from '../../config.js?v=0.9.9';
-import {CATEGORIES,DIFFICULTIES,MODES,SCOPES,availability,normalizeCatalog,normalizeState,safeSource,pct} from './quiz-model.js?v=0.9.9';
+import {Auth} from '../../services/auth.js?v=0.9.10';
+import {create as el} from '../../utils/dom.js?v=0.9.10';
+import {CONFIG} from '../../config.js?v=0.9.10';
+import {CATEGORIES,DIFFICULTIES,MODES,SCOPES,availability,normalizeCatalog,normalizeState,safeSource,pct} from './quiz-model.js?v=0.9.10';
 let dispose=()=>{};
 export function disposeQuiz(){dispose();dispose=()=>{}}
 const btn=(t,f)=>{const b=el('button','btn outline',t);b.type='button';b.onclick=f;return b};

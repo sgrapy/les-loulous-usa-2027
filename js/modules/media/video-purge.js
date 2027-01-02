@@ -1,5 +1,5 @@
-import {Auth} from '../../services/auth.js?v=0.9.9';
-import {create as el} from '../../utils/dom.js?v=0.9.9';
+import {Auth} from '../../services/auth.js?v=0.9.10';
+import {create as el} from '../../utils/dom.js?v=0.9.10';
 export const videoPhrase='SUPPRIMER VIDEOS ET VLOGS';
 export function canConfirmVideo(p,text){return !!p?.token&&p.blocked===0&&(p.videos+p.vlogs>0)&&text===videoPhrase;}
 export function videoPurgePanel(host,s,reload){

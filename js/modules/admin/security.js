@@ -1,8 +1,8 @@
-import { Auth } from '../../services/auth.js?v=0.9.9';
-import { $, create } from '../../utils/dom.js?v=0.9.9';
-import { readable } from '../../utils/errors.js?v=0.9.9';
-import { button, section, statusNode } from '../../components/account-ui.js?v=0.9.9';
-import { profile } from '../../core/session.js?v=0.9.9';
+import { Auth } from '../../services/auth.js?v=0.9.10';
+import { $, create } from '../../utils/dom.js?v=0.9.10';
+import { readable } from '../../utils/errors.js?v=0.9.10';
+import { button, section, statusNode } from '../../components/account-ui.js?v=0.9.10';
+import { profile } from '../../core/session.js?v=0.9.10';
 
 export function renderSecurity(box){
  if(profile?.role!=='super_admin')return;

@@ -1,12 +1,12 @@
-import {Auth} from '../../services/auth.js?v=0.9.9';
-import {create as el} from '../../utils/dom.js?v=0.9.9';
-import {CONFIG} from '../../config.js?v=0.9.9';
-import {normalizeRewards,levelList,METRICS,STAMP_TYPES,artCode} from './rewards-model.js?v=0.9.9';
+import {Auth} from '../../services/auth.js?v=0.9.10';
+import {create as el} from '../../utils/dom.js?v=0.9.10';
+import {CONFIG} from '../../config.js?v=0.9.10';
+import {normalizeRewards,levelList,METRICS,STAMP_TYPES,artCode} from './rewards-model.js?v=0.9.10';
 let dispose=()=>{};
 export function disposeRewards(){dispose();dispose=()=>{}}
 const btn=(t,f)=>{const b=el('button','btn outline',t);b.type='button';b.onclick=f;return b};
 const select=(label,choices,value)=>{const s=el('select');s.setAttribute('aria-label',label);for(const [v,t] of choices){const o=el('option','',t);o.value=v;s.append(o)}s.value=value;return s};
-const image=(code,locked)=>{const i=el('img',locked?'reward-art locked':'reward-art');i.src=new URL('../../../assets/rewards/'+code+'.png?v=0.9.9',import.meta.url).href;i.alt='';i.loading='lazy';i.width=160;i.height=160;return i};
+const image=(code,locked)=>{const i=el('img',locked?'reward-art locked':'reward-art');i.src=new URL('../../../assets/rewards/'+code+'.png?v=0.9.10',import.meta.url).href;i.alt='';i.loading='lazy';i.width=160;i.height=160;return i};
 const count=(rows)=>rows.filter(r=>r.unlocked).length+' / '+rows.length;
 const bar=(value,max,label)=>{const p=el('progress');p.value=value;p.max=max;p.setAttribute('aria-label',label);return p};
 export async function renderRewards(root,{current,back,mode:initialMode}){
@@ -21,7 +21,7 @@ export async function renderRewards(root,{current,back,mode:initialMode}){
  async function load(){
   const n=++seq;busy=true;modeSelect.disabled=scopeSelect.disabled=true;status.textContent='Chargement des collections…';body.replaceChildren();
   try{const r=normalizeRewards(await Auth.rpc('loulous_games_rewards_read',{p_mode:mode,p_scope:scope}),mode,scope);if(!alive()||n!==seq)return;data=r;busy=false;modeSelect.disabled=scopeSelect.disabled=false;status.textContent=mode==='test'?'Simulation : aucun effet sur le voyage réel.':'Voyage réel · récompenses calculées sur les résultats confirmés.';draw()}
-  catch(e){if(alive()&&n===seq){busy=false;modeSelect.disabled=scopeSelect.disabled=false;status.textContent='Collection indisponible. Vérifie le réseau, tes droits et la migration 0.9.9.';body.replaceChildren(btn('Réessayer',load))}}
+  catch(e){if(alive()&&n===seq){busy=false;modeSelect.disabled=scopeSelect.disabled=false;status.textContent='Collection indisponible. Vérifie le réseau, tes droits et la migration 0.9.10.';body.replaceChildren(btn('Réessayer',load))}}
  }
  async function claim(s,remove=false){
   if(busy||!alive()||!confirm(remove?'Retirer ton tampon « '+s.title+' » ? Les déclarations des autres voyageurs restent conservées.':'Confirmer '+s.title+' comme visité '+(mode==='test'?'en simulation':'pendant le voyage réel')+' ? Le tampon sera aussi visible dans le passeport familial. Aucun XP attribué.'))return;

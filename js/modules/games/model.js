@@ -1,6 +1,6 @@
 export const GAMES=Object.freeze([
- {code:'plates',icon:'▤',name:'Plaques d’immatriculation',description:'Collection des 50 États et plaques bonus.',release:'0.9.2'},
- {code:'bingo',icon:'▦',name:'Bingos américains',description:'Les découvertes sur la route et dans les villes.',release:'0.9.2'},
+ {code:'plates',icon:'▤',name:'Plaques d’immatriculation',description:'Collection des 50 États et plaques bonus.',release:'0.9.3'},
+ {code:'bingo',icon:'▦',name:'Bingos américains',description:'Les découvertes sur la route et dans les villes.',release:'0.9.3'},
  {code:'photo',icon:'◉',name:'Défis photo et vidéo',description:'Les souvenirs créatifs de la famille.',release:'0.9.3'},
  {code:'quests',icon:'⌖',name:'Chasses aux trésors',description:'Missions, énigmes et aventures géographiques.',release:'0.9.4'},
  {code:'culture',icon:'✦',name:'Cinéma et culture',description:'Hollywood, Twilight et les inspirations réelles de Los Santos.',release:'0.9.5'},

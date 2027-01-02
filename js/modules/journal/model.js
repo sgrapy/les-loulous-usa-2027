@@ -1,4 +1,4 @@
-import {validateBlocks,plainBody} from './blocks.js?v=0.9.2';
+import {validateBlocks,plainBody} from './blocks.js?v=0.9.3';
 export const TYPES=Object.freeze({
  article:'Article',express:'Publication express',anecdote:'Anecdote',discovery:'Découverte touristique',daily:'Bilan libre',
  message:'Message court',favorite:'Coup de cœur',golden:'Golden hour',story:'Story (24 h)',comparison:'France / USA',unusual:'Moment insolite',retrospective:'Rétrospective'
@@ -25,6 +25,10 @@ export function normalizeFeed(value){
    if(!['express','story'].includes(p.type)||!Array.isArray(p.photos)||!p.photos.length||p.photos.length>20||p.photos.some(f=>!f||typeof f.id!=='string'||!/^[a-f0-9-]{36}$/.test(f.id)||typeof f.sticker!=='string'||!/^[a-z0-9-]{0,64}$/.test(f.sticker)))throw Error('JOURNAL_INVALID');
    if(p.type==='story'){c.until=Date.parse(p.expires_at);if(!Number.isFinite(c.until))throw Error('JOURNAL_INVALID')}
    c.photos=p.photos.map(({id,sticker})=>({id,sticker}));
+  }
+  if(p.videos!==undefined){
+   if(p.type!=='express'||p.blocks!==undefined||!Array.isArray(p.videos)||!p.videos.length||p.videos.length>20||new Set(p.videos).size!==p.videos.length||p.videos.some(x=>typeof x!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(x)))throw Error('JOURNAL_INVALID');
+   c.videos=[...p.videos];
   }
   if(typeof p.avatar==="string")c.avatar=p.avatar;
   if(typeof p.published_at==="string"&&Number.isFinite(Date.parse(p.published_at)))c.published_at=p.published_at;

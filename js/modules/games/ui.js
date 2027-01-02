@@ -1,7 +1,7 @@
-import {Auth} from '../../services/auth.js?v=0.9.2';
-import {create} from '../../utils/dom.js?v=0.9.2';
-import {GAMES,normalizeDashboard} from './model.js?v=0.9.2';
-import {renderPlates} from './plates-ui.js?v=0.9.2';
+import {Auth} from '../../services/auth.js?v=0.9.3';
+import {create} from '../../utils/dom.js?v=0.9.3';
+import {GAMES,normalizeDashboard} from './model.js?v=0.9.3';
+import {renderPlates} from './plates-ui.js?v=0.9.3';
 let generation=0;
 export function disposeGames(){generation++}
 const button=(text,action)=>{const b=create('button','btn outline',text);b.type='button';b.onclick=action;return b};
@@ -9,7 +9,7 @@ function meter(title,p){
  const card=create('article','games-card');const bar=create('progress');bar.max=100;bar.value=p.percent;bar.setAttribute('aria-label',title);
  card.append(create('h3','',title),create('strong','games-level','Niveau '+p.level+' / 20'),create('p','',p.xp+' XP'),bar,create('p','hint',p.next===null?'Niveau maximum':p.remaining+' XP avant le niveau suivant'));return card;
 }
-function errorText(e){return e?.code==='ACCESS_DENIED'?'Accès aux jeux non autorisé ou suspendu.':e?.code==='GAME_CONFLICT'?'Les réglages ont changé. Actualise avant de réessayer.':'Impossible de charger ou enregistrer les jeux. Vérifie le réseau et la migration 0.9.2.'}
+function errorText(e){return e?.code==='ACCESS_DENIED'?'Accès aux jeux non autorisé ou suspendu.':e?.code==='GAME_CONFLICT'?'Les réglages ont changé. Actualise avant de réessayer.':'Impossible de charger ou enregistrer les jeux. Vérifie le réseau et la migration 0.9.3.'}
 export async function renderGames(box,admin=false){
  const stamp=++generation;const current=()=>stamp===generation&&box.isConnected;
  const panel=create('section','games-panel');const heading=create('h2','',admin?'Administration des jeux':'Jeux et défis');

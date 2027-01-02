@@ -1,12 +1,12 @@
-import {Auth} from '../../services/auth.js?v=0.9.2';
-import {create as el} from '../../utils/dom.js?v=0.9.2';
+import {Auth} from '../../services/auth.js?v=0.9.3';
+import {create as el} from '../../utils/dom.js?v=0.9.3';
 export const videoPhrase='SUPPRIMER VIDEOS ET VLOGS';
 export function canConfirmVideo(p,text){return !!p?.token&&p.blocked===0&&(p.videos+p.vlogs>0)&&text===videoPhrase;}
 export function videoPurgePanel(host,s,reload){
  const box=el('details','media-panel purge-panel'),msg=el('p'),area=el('div');
  const open=el('button','btn outline','Afficher les vidéos et vlogs');open.type='button';
  msg.role='status';box.append(el('summary','','Nettoyage des vidéos et vlogs · tous les comptes'),
- el('p','','Une suppression de vlog seul conserve ses clips et sa photo de couverture. Supprimer une vidéo retire aussi les vlogs qui l’utilisent (avec leurs commentaires et réactions), mais conserve les autres clips. Les liens vers les vidéos dans les albums sont retirés. Les photos, audios et publications du journal restent en place.'),
+ el('p','','Une suppression de vlog seul conserve ses clips et sa photo de couverture. Supprimer une vidéo retire aussi les vlogs qui l’utilisent (avec leurs commentaires et réactions), mais conserve les autres clips. Les liens vers les vidéos dans les albums sont retirés. Les publications utilisant un clip supprimé repassent en brouillon privé sans ce clip. Les autres publications, photos et audios restent en place.'),
  open,msg,area);host.append(box);
  let mode='videos_selected',offset=0,working=false;
  const selected=new Set();
@@ -53,12 +53,12 @@ export function videoPurgePanel(host,s,reload){
    if(!all&&!selected.size){msg.textContent='Sélectionne au moins un élément.';return;}
    const p=await Auth.media('video_purge_preview',{mode,ids:[...selected]});
    if(!s.alive)return;area.replaceChildren();
-   msg.textContent=p.videos+' vidéo(s) · '+p.vlogs+' vlog(s) supprimé(s) · '+(p.bytes/1e6).toFixed(2)+' Mo récupérables après confirmation B2 · '+(p.album_links||0)+' lien(s) d’album retiré(s).';
+   msg.textContent=p.videos+' vidéo(s) · '+p.vlogs+' vlog(s) supprimé(s) · '+(p.bytes/1e6).toFixed(2)+' Mo récupérables après confirmation B2 · '+(p.album_links||0)+' lien(s) d’album retiré(s) · '+(p.posts||0)+' publication(s) retirée(s) du fil.';
    if(p.blocked){msg.textContent+=' Arrêt : '+p.blocked+' transfert(s) non confirmés ou versions manquantes.';return;}
    if(!p.videos&&!p.vlogs)return;
    const l=el('label','','Pour confirmer sous 5 minutes, saisis '+videoPhrase),input=el('input');input.autocomplete='off';l.append(input);
    const go=b('Supprimer définitivement',()=>run(async()=>{
-    if(!canConfirmVideo(p,input.value)||!confirm('Supprimer définitivement '+p.videos+' vidéo(s) et '+p.vlogs+' vlog(s), sur tous les comptes concernés ?'))return;
+    if(!canConfirmVideo(p,input.value)||!confirm('Supprimer définitivement '+p.videos+' vidéo(s) et '+p.vlogs+' vlog(s), et retirer '+(p.posts||0)+' publication(s) du fil, sur tous les comptes concernés ?'))return;
     const r=await Auth.media('video_purge_start',{token:p.token,phrase:input.value});await drain(r.pending);
    }));
    go.disabled=true;input.oninput=()=>go.disabled=!canConfirmVideo(p,input.value);

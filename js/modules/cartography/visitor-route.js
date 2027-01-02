@@ -1,4 +1,4 @@
-import {PUBLIC_ROUTE} from '../../components/public-route.js?v=0.9.2';
+import {PUBLIC_ROUTE} from '../../components/public-route.js?v=0.9.3';
 // Only manually announced city statuses. Never infer that a GPS track is recorded.
 export function visitorSegments(shared){
  const visited=new Set(shared.filter(r=>r.statuses.includes('visited')).map(r=>r.city));

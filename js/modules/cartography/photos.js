@@ -1,9 +1,9 @@
-import {mountPanorama} from '../media/panorama.js?v=0.9.10';
-import {pinChoice,pinSettings} from '../media/pin-choice.js?v=0.9.10';
-import {DESTINATIONS} from '../media/stickers-model.js?v=0.9.10';
-import {decorate} from '../journal/layers.js?v=0.9.10';
-import {Auth} from '../../services/auth.js?v=0.9.10';
-import {create as el} from '../../utils/dom.js?v=0.9.10';
+import {mountPanorama} from '../media/panorama.js?v=0.9.11';
+import {pinChoice,pinSettings} from '../media/pin-choice.js?v=0.9.11';
+import {DESTINATIONS} from '../media/stickers-model.js?v=0.9.11';
+import {decorate} from '../journal/layers.js?v=0.9.11';
+import {Auth} from '../../services/auth.js?v=0.9.11';
+import {create as el} from '../../utils/dom.js?v=0.9.11';
 
 export function rows(data,privateMode,now=Date.now()){
  const all=new Map();

@@ -1,6 +1,6 @@
-import {saveAuto} from '../media/photo-geo.js?v=0.9.10';
-import {derive,MAX_AGE} from '../../services/offline.js?v=0.9.10';
-import {packet} from '../media/compression.js?v=0.9.10';
+import {saveAuto} from '../media/photo-geo.js?v=0.9.11';
+import {derive,MAX_AGE} from '../../services/offline.js?v=0.9.11';
+import {packet} from '../media/compression.js?v=0.9.11';
 const bytes=s=>new TextEncoder().encode(s);
 const params=r=>({name:'AES-GCM',iv:r.iv,additionalData:bytes(JSON.stringify([r.owner,r.id,r.created]))});
 export async function seal(owner,phrase,fields,rows){

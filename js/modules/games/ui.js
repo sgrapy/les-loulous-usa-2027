@@ -1,22 +1,23 @@
-import {Auth} from '../../services/auth.js?v=0.9.10';
-import {create} from '../../utils/dom.js?v=0.9.10';
-import {GAMES,normalizeDashboard} from './model.js?v=0.9.10';
-import {renderBingo} from './bingo-ui.js?v=0.9.10';
-import {renderPlates} from './plates-ui.js?v=0.9.10';
-import {renderChallenges} from './challenges-ui.js?v=0.9.10';
-import {renderQuests} from './quests-ui.js?v=0.9.10';
-import {renderCulture,disposeCulture} from './culture-ui.js?v=0.9.10';
-import {renderQuiz,disposeQuiz} from './quiz-ui.js?v=0.9.10';
-import {renderRewards,disposeRewards} from './rewards-ui.js?v=0.9.10';
-import {renderPlayers,disposePlayers} from './players-ui.js?v=0.9.10';
+import {Auth} from '../../services/auth.js?v=0.9.11';
+import {create} from '../../utils/dom.js?v=0.9.11';
+import {GAMES,normalizeDashboard} from './model.js?v=0.9.11';
+import {renderBingo} from './bingo-ui.js?v=0.9.11';
+import {renderPlates} from './plates-ui.js?v=0.9.11';
+import {renderChallenges} from './challenges-ui.js?v=0.9.11';
+import {renderQuests} from './quests-ui.js?v=0.9.11';
+import {renderCulture,disposeCulture} from './culture-ui.js?v=0.9.11';
+import {renderQuiz,disposeQuiz} from './quiz-ui.js?v=0.9.11';
+import {renderRewards,disposeRewards} from './rewards-ui.js?v=0.9.11';
+import {renderPlayers,disposePlayers} from './players-ui.js?v=0.9.11';
+import {renderStudio,disposeStudio} from './studio-ui.js?v=0.9.11';
 let generation=0;
-export function disposeGames(){generation++;disposeCulture();disposeQuiz();disposeRewards();disposePlayers()}
+export function disposeGames(){generation++;disposeCulture();disposeQuiz();disposeRewards();disposePlayers();disposeStudio()}
 const button=(text,action)=>{const b=create('button','btn outline',text);b.type='button';b.onclick=action;return b};
 function meter(title,p){
  const card=create('article','games-card');const bar=create('progress');bar.max=100;bar.value=p.percent;bar.setAttribute('aria-label',title);
  card.append(create('h3','',title),create('strong','games-level','Niveau '+p.level+' / 20'),create('p','',p.xp+' XP'),bar,create('p','hint',p.next===null?'Niveau maximum':p.remaining+' XP avant le niveau suivant'));return card;
 }
-function errorText(e){return e?.code==='ACCESS_DENIED'?'Accès aux jeux non autorisé ou suspendu.':e?.code==='GAME_CONFLICT'?'Les réglages ont changé. Actualise avant de réessayer.':'Impossible de charger ou enregistrer les jeux. Vérifie le réseau et la migration 0.9.10.'}
+function errorText(e){return e?.code==='ACCESS_DENIED'?'Accès aux jeux non autorisé ou suspendu.':e?.code==='GAME_CONFLICT'?'Les réglages ont changé. Actualise avant de réessayer.':'Impossible de charger ou enregistrer les jeux. Vérifie le réseau et la migration 0.9.11.'}
 export async function renderGames(box,admin=false){
  const stamp=++generation;const current=()=>stamp===generation&&box.isConnected;
  const panel=create('section','games-panel');const heading=create('h2','',admin?'Administration des jeux':'Jeux et défis');
@@ -37,6 +38,7 @@ export async function renderGames(box,admin=false){
   }else{
    if(!Array.isArray(data.games)||!Array.isArray(data.members)||!Number.isInteger(data.revision))throw Error('GAME_INVALID');
    status.textContent=data.paused?'Le module est suspendu dans Modules. Les permissions individuelles restent configurables.':'Active ou suspends les catégories et les accès individuels.';
+   const studio=create('article','games-card');studio.append(create('h3','','Game Studio'),create('p','','Bibliothèque, imports JSON/CSV et nettoyage de la simulation.'),button('Ouvrir Game Studio',()=>{if(current()){const gameStamp=++generation;box.replaceChildren();void renderStudio(box,{current:()=>gameStamp===generation&&box.isConnected,back:()=>{if(gameStamp===generation){disposeStudio();box.replaceChildren();void renderGames(box,true)}}})}}));body.append(studio);
    const controls=[];let busy=false;
    const update=async(game,member,allowed)=>{if(busy||!current())return;busy=true;controls.forEach(b=>b.disabled=true);status.textContent='Enregistrement…';try{await Auth.rpc('loulous_games_configure',{p_game:game,p_member:member,p_allowed:allowed,p_revision:data.revision});refresh()}catch(e){if(current()){status.textContent=errorText(e);controls.forEach(b=>b.disabled=false);busy=false}}};
    const grid=create('div','games-grid');

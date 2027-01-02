@@ -1,0 +1,10 @@
+.studio-panel,.studio-body,.studio-editor,.studio-controls,.studio-result{display:grid;gap:1rem}
+.studio-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:1rem;align-items:start}
+.studio-list{display:grid;gap:.45rem;max-height:34rem;overflow:auto;align-content:start}
+.studio-list button{text-align:left;overflow-wrap:anywhere;white-space:normal}
+.studio-field{display:grid;gap:.35rem;min-width:0}
+.studio-panel input,.studio-panel select,.studio-panel textarea{width:100%;max-width:100%;box-sizing:border-box}
+.studio-panel textarea{resize:vertical;min-height:4rem}
+.studio-danger{border:2px solid currentColor}
+.studio-result:empty{display:none}
+@media(max-width:720px){.studio-split{grid-template-columns:1fr}.studio-list{max-height:17rem}}

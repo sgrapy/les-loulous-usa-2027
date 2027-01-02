@@ -1,4 +1,4 @@
-import {dimensions} from './stickers-model.js?v=0.9.10';
+import {dimensions} from './stickers-model.js?v=0.9.11';
 function rounded(c,x,y,w,h,r){c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,Math.min(r,h/2,w/2));else c.rect(x,y,w,h);}
 function words(c,l,w,h,ink='#fff',outline=false){
  const size=Math.max(1,Math.min(h*.42,w*.18));c.font='900 '+size+'px '+l.font;c.textAlign='center';c.textBaseline='middle';c.fillStyle=ink;c.lineJoin='round';

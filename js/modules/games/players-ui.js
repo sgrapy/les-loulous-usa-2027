@@ -1,7 +1,7 @@
-import {Auth} from '../../services/auth.js?v=0.9.10';
-import {create as el} from '../../utils/dom.js?v=0.9.10';
-import {CONFIG} from '../../config.js?v=0.9.10';
-import {EMBLEMS,GAME_NAMES,normalizePlayers,goalPercent,goalStatus,suggestions,addDays} from './players-model.js?v=0.9.10';
+import {Auth} from '../../services/auth.js?v=0.9.11';
+import {create as el} from '../../utils/dom.js?v=0.9.11';
+import {CONFIG} from '../../config.js?v=0.9.11';
+import {EMBLEMS,GAME_NAMES,normalizePlayers,goalPercent,goalStatus,suggestions,addDays} from './players-model.js?v=0.9.11';
 let disposal=()=>{};
 export function disposePlayers(){disposal();disposal=()=>{}}
 const btn=(t,f)=>{const b=el('button','btn outline',t);b.type='button';b.onclick=f;return b};
@@ -22,7 +22,7 @@ export async function renderPlayers(root,{current,back,mode:initialMode}){
  async function load(){
   const n=++seq;busy=true;modeSelect.disabled=true;status.textContent='Chargement…';body.replaceChildren();
   try{const r=normalizePlayers(await Auth.rpc('loulous_players_read',{p_mode:mode,p_period:period,p_game:game,p_metric:rankingMetric}),mode,period,game,rankingMetric);if(!alive()||n!==seq)return;data=r;busy=false;modeSelect.disabled=false;status.textContent=mode==='test'?'Simulation · scores, équipes et objectifs distincts du voyage réel.':'Voyage réel · données confirmées.';draw()}
-  catch(e){if(alive()&&n===seq){busy=false;modeSelect.disabled=false;status.textContent='Joueurs indisponibles. Vérifie le réseau, les droits et la migration 0.9.10.';body.replaceChildren(btn('Réessayer',load),btn('Réinitialiser les filtres',()=>{period='all';game='all';rankingMetric='xp';void load()}))}}
+  catch(e){if(alive()&&n===seq){busy=false;modeSelect.disabled=false;status.textContent='Joueurs indisponibles. Vérifie le réseau, les droits et la migration 0.9.11.';body.replaceChildren(btn('Réessayer',load),btn('Réinitialiser les filtres',()=>{period='all';game='all';rankingMetric='xp';void load()}))}}
  }
  async function write(fn,args,onSuccess){
   if(busy||!alive())return;busy=true;modeSelect.disabled=true;status.textContent='Enregistrement…';const n=++seq;

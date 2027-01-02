@@ -1,4 +1,4 @@
-import {PUBLIC_ROUTE} from '../../components/public-route.js?v=0.9.10';
+import {PUBLIC_ROUTE} from '../../components/public-route.js?v=0.9.11';
 export const CITIES=[...new Set(PUBLIC_ROUTE.map(r=>r[0]))];
 export const STATUSES={visited:'Étape réalisée',current:'Ville actuelle annoncée',next:'Prochaine destination annoncée'};
 export const AUDIENCES={public:'Public (sans compte)',members:'Membres connectés',travelers:'Voyageurs uniquement',selected:'Membres sélectionnés',personal:'Personnel · non publié'};

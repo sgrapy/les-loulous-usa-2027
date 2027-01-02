@@ -1,8 +1,8 @@
-import {slideshow,slides,choose} from './slideshow.js?v=0.9.11';
-import {Auth} from '../../services/auth.js?v=0.9.11';
-import {create} from '../../utils/dom.js?v=0.9.11';
-import {formatBytes} from './compression.js?v=0.9.11';
-import {THEMES,PAGE_SIZE,queryData,metadataData,nextOffset,selectionData} from './albums-model.js?v=0.9.11';
+import {slideshow,slides,choose} from './slideshow.js?v=0.9.12';
+import {Auth} from '../../services/auth.js?v=0.9.12';
+import {create} from '../../utils/dom.js?v=0.9.12';
+import {formatBytes} from './compression.js?v=0.9.12';
+import {THEMES,PAGE_SIZE,queryData,metadataData,nextOffset,selectionData} from './albums-model.js?v=0.9.12';
 const el=create;
 const btn=(label,fn)=>{const b=el('button','btn outline',label);b.type='button';b.onclick=fn;return b;};
 const makeInput=(value='',type='text',max=80)=>{const i=el('input','');i.type=type;i.value=value??'';if(type==='text')i.maxLength=max;return i;};

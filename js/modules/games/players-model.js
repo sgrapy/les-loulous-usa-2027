@@ -1,5 +1,5 @@
-import {GAMES,progress} from './model.js?v=0.9.11';
-import {TITLES} from './rewards-model.js?v=0.9.11';
+import {GAMES,progress} from './model.js?v=0.9.12';
+import {TITLES} from './rewards-model.js?v=0.9.12';
 export const EMBLEMS=Object.freeze({compass:'🧭',mountain:'⛰️',cactus:'🌵',star:'⭐',camera:'📷',road:'🛣️'});
 export const GAME_NAMES=Object.freeze({all:'Tous les jeux',...Object.fromEntries(GAMES.map(g=>[g.code,g.name]))});
 const validInt=n=>Number.isSafeInteger(n)&&n>=0;

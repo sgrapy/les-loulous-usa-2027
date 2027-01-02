@@ -1,4 +1,4 @@
-import {create as el} from '../../utils/dom.js?v=0.9.11';
+import {create as el} from '../../utils/dom.js?v=0.9.12';
 export const boundedPercent=n=>Math.max(0,Math.min(100,Number.isFinite(n)?n:0));
 export function progressValue(done,total,current=0){
  return total>0?boundedPercent(100*(done+boundedPercent(current)/100)/total):0;

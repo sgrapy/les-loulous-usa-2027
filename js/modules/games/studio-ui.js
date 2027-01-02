@@ -1,6 +1,6 @@
-import {Auth} from '../../services/auth.js?v=0.9.11';
-import {create as el} from '../../utils/dom.js?v=0.9.11';
-import {SCHEMAS,KINDS,SCOPES,blank,fieldValue,checkRows,parseImport} from './studio-model.js?v=0.9.11';
+import {Auth} from '../../services/auth.js?v=0.9.12';
+import {create as el} from '../../utils/dom.js?v=0.9.12';
+import {SCHEMAS,KINDS,SCOPES,blank,fieldValue,checkRows,parseImport} from './studio-model.js?v=0.9.12';
 let dispose=()=>{};
 export function disposeStudio(){dispose();dispose=()=>{}}
 const btn=(t,f)=>{const b=el('button','btn outline',t);b.type='button';b.onclick=f;return b};

@@ -1,23 +1,26 @@
-import {Auth} from '../../services/auth.js?v=0.9.11';
-import {create} from '../../utils/dom.js?v=0.9.11';
-import {GAMES,normalizeDashboard} from './model.js?v=0.9.11';
-import {renderBingo} from './bingo-ui.js?v=0.9.11';
-import {renderPlates} from './plates-ui.js?v=0.9.11';
-import {renderChallenges} from './challenges-ui.js?v=0.9.11';
-import {renderQuests} from './quests-ui.js?v=0.9.11';
-import {renderCulture,disposeCulture} from './culture-ui.js?v=0.9.11';
-import {renderQuiz,disposeQuiz} from './quiz-ui.js?v=0.9.11';
-import {renderRewards,disposeRewards} from './rewards-ui.js?v=0.9.11';
-import {renderPlayers,disposePlayers} from './players-ui.js?v=0.9.11';
-import {renderStudio,disposeStudio} from './studio-ui.js?v=0.9.11';
+import {Auth} from '../../services/auth.js?v=0.9.12';
+import {create} from '../../utils/dom.js?v=0.9.12';
+import {GAMES,normalizeDashboard} from './model.js?v=0.9.12';
+import {renderBingo} from './bingo-ui.js?v=0.9.12';
+import {renderPlates} from './plates-ui.js?v=0.9.12';
+import {renderChallenges} from './challenges-ui.js?v=0.9.12';
+import {renderQuests} from './quests-ui.js?v=0.9.12';
+import {renderCulture,disposeCulture} from './culture-ui.js?v=0.9.12';
+import {renderQuiz,disposeQuiz} from './quiz-ui.js?v=0.9.12';
+import {renderRewards,disposeRewards} from './rewards-ui.js?v=0.9.12';
+import {renderPlayers,disposePlayers} from './players-ui.js?v=0.9.12';
+import {renderStudio,disposeStudio} from './studio-ui.js?v=0.9.12';
+import {renderGamePack,disposeOfflineGames} from './offline-ui.js?v=0.9.12';
+import {CONFIG} from '../../config.js?v=0.9.12';
+import {loadPlan} from '../../services/plan.js?v=0.9.12';
 let generation=0;
-export function disposeGames(){generation++;disposeCulture();disposeQuiz();disposeRewards();disposePlayers();disposeStudio()}
+export function disposeGames(){generation++;disposeCulture();disposeQuiz();disposeRewards();disposePlayers();disposeStudio();disposeOfflineGames()}
 const button=(text,action)=>{const b=create('button','btn outline',text);b.type='button';b.onclick=action;return b};
 function meter(title,p){
  const card=create('article','games-card');const bar=create('progress');bar.max=100;bar.value=p.percent;bar.setAttribute('aria-label',title);
  card.append(create('h3','',title),create('strong','games-level','Niveau '+p.level+' / 20'),create('p','',p.xp+' XP'),bar,create('p','hint',p.next===null?'Niveau maximum':p.remaining+' XP avant le niveau suivant'));return card;
 }
-function errorText(e){return e?.code==='ACCESS_DENIED'?'Accès aux jeux non autorisé ou suspendu.':e?.code==='GAME_CONFLICT'?'Les réglages ont changé. Actualise avant de réessayer.':'Impossible de charger ou enregistrer les jeux. Vérifie le réseau et la migration 0.9.11.'}
+function errorText(e){return e?.code==='ACCESS_DENIED'?'Accès aux jeux non autorisé ou suspendu.':e?.code==='GAME_CONFLICT'?'Les réglages ont changé. Actualise avant de réessayer.':'Impossible de charger ou enregistrer les jeux. Vérifie le réseau et la migration 0.9.12.'}
 export async function renderGames(box,admin=false){
  const stamp=++generation;const current=()=>stamp===generation&&box.isConnected;
  const panel=create('section','games-panel');const heading=create('h2','',admin?'Administration des jeux':'Jeux et défis');
@@ -33,6 +36,7 @@ export async function renderGames(box,admin=false){
    const test=create('p','hint','Simulation · '+d.test.xp+' XP (séparés du voyage réel).');body.append(test);
    const rewards=create('article','games-card');rewards.append(create('h3','','Badges, trophées et passeports'),create('p','','Tes récompenses personnelles et les souvenirs collectifs des Loulous.'),button('Ouvrir mes récompenses',()=>{if(current()){const gameStamp=++generation;box.replaceChildren();void renderRewards(box,{current:()=>gameStamp===generation&&box.isConnected,back:()=>{if(gameStamp===generation){disposeRewards();box.replaceChildren();void renderGames(box,false)}}})}}));body.append(rewards);
    const players=create('article','games-card');players.append(create('h3','','Les Loulous · Joueurs et équipes'),create('p','','Profils, records, classements volontaires, équipes et objectifs.'),button('Ouvrir les joueurs et équipes',()=>{if(current()){const gameStamp=++generation;box.replaceChildren();void renderPlayers(box,{current:()=>gameStamp===generation&&box.isConnected,back:()=>{if(gameStamp===generation){disposePlayers();box.replaceChildren();void renderGames(box,false)}}})}}));body.append(players);
+   const pack=create('article','games-card');pack.append(create('h3','','Jeux hors connexion'),create('p','','Prépare la prochaine étape, joue en mode avion et synchronise tes découvertes.'),button('Préparer ou synchroniser mes jeux',async()=>{try{const actor=await Auth.user();if(!current())return;const gameStamp=++generation;box.replaceChildren();void renderGamePack(box,{uid:actor.id,current:()=>gameStamp===generation&&box.isConnected,back:()=>{if(gameStamp===generation){disposeOfflineGames();box.replaceChildren();void renderGames(box,false)}},initialMode:Date.now()<Date.parse(CONFIG.departure)?'test':'real',allowed:d.games.filter(g=>g.allowed).map(g=>g.code),api:{plan:loadPlan,pack:(m,s,g,d)=>Auth.rpc('loulous_games_pack',{p_mode:m,p_scope:s,p_games:g,p_destination:d}),check:id=>Auth.rpc('loulous_games_pack_check',{p_pack:id}),sync:(id,op)=>Auth.rpc('loulous_games_sync',{p_pack:id,p_operation:op.id,p_game:op.game,p_captured:op.captured,p_payload:op.payload})}})}catch{if(current())status.textContent='Session à vérifier.'}}));body.append(pack);
    const grid=create('div','games-grid');for(const g of d.games){if(!g.allowed)continue;const c=create('article','games-card');c.append(create('span','games-icon',g.icon),create('h3','',g.name),create('p','',g.description),['plates','bingo','photo','quests','culture','quiz'].includes(g.code)?button(g.code==='plates'?'Jouer · Chasse aux plaques':g.code==='bingo'?'Jouer · Bingos américains':g.code==='photo'?'Jouer · Défis photo et vidéo':g.code==='quests'?'Jouer · Chasses aux trésors':g.code==='culture'?'Explorer · Cinéma et culture':'Jouer · Quiz américains',()=>{if(current()){const gameStamp=++generation;box.replaceChildren();void (g.code==='plates'?renderPlates:g.code==='bingo'?renderBingo:g.code==='photo'?renderChallenges:g.code==='quests'?renderQuests:g.code==='culture'?renderCulture:renderQuiz)(box,{current:()=>gameStamp===generation&&box.isConnected,back:()=>{if(gameStamp===generation){disposeCulture();disposeQuiz();disposeRewards();box.replaceChildren();void renderGames(box,false)}}})}}):create('p','hint','Disponible à partir de la v'+g.release));grid.append(c)}
    if(!grid.children.length)grid.append(create('p','hint','Aucun jeu actuellement autorisé.'));body.append(grid);
   }else{

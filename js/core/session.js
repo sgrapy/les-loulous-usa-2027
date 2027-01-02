@@ -1,14 +1,15 @@
-import {pending as photoKeys,remove as removePhoto} from "../modules/journal/outbox.js?v=0.9.11";
-import {clearStatsVault,readStatsVault} from '../modules/stats-transfer/vault.js?v=0.9.11';
-import {disposePublicMap} from '../components/public-map.js?v=0.9.11';
-import {clearVaults,hasVault} from '../modules/gps/vault.js?v=0.9.11';
-import {clearOfflineSnapshot,readOfflineSnapshot} from '../services/offline.js?v=0.9.11';
-import { Auth } from '../services/auth.js?v=0.9.11';
-import { $ } from '../utils/dom.js?v=0.9.11';
-import { readable } from '../utils/errors.js?v=0.9.11';
-import { ROLE_LABEL } from './permissions.js?v=0.9.11';
-import { acceptSettings, fetchMemberSettings, resetMemberSettings, settings } from '../services/settings.js?v=0.9.11';
-import { invitationPattern } from './validation.js?v=0.9.11';
+import {readGamesVault,clearGamesVault,setGamesBlocked} from '../modules/games/offline-vault.js?v=0.9.12';
+import {pending as photoKeys,remove as removePhoto} from "../modules/journal/outbox.js?v=0.9.12";
+import {clearStatsVault,readStatsVault} from '../modules/stats-transfer/vault.js?v=0.9.12';
+import {disposePublicMap} from '../components/public-map.js?v=0.9.12';
+import {clearVaults,hasVault} from '../modules/gps/vault.js?v=0.9.12';
+import {clearOfflineSnapshot,readOfflineSnapshot} from '../services/offline.js?v=0.9.12';
+import { Auth } from '../services/auth.js?v=0.9.12';
+import { $ } from '../utils/dom.js?v=0.9.12';
+import { readable } from '../utils/errors.js?v=0.9.12';
+import { ROLE_LABEL } from './permissions.js?v=0.9.12';
+import { acceptSettings, fetchMemberSettings, resetMemberSettings, settings } from '../services/settings.js?v=0.9.12';
+import { invitationPattern } from './validation.js?v=0.9.12';
 
 export let session = null, profile = null;
 let signInPending = false, checkPending = false, generation = 0;
@@ -24,6 +25,7 @@ function publicScreen(notice=''){
  $('login-form').hidden=false;$('pending-membership').hidden=true;workspace.closeMenu();message(notice);
 }
 function pendingScreen(){
+ setGamesBlocked(true);
  clearOfflineSnapshot();clearVaults();clearStatsVault();
  publicScreen();$('login-form').hidden=true;$('pending-membership').hidden=false;$('logout').hidden=false;
  $('pending-title').textContent=profile&&!profile.active?'Compte suspendu':'Compte authentifié, accès non accordé';
@@ -38,7 +40,7 @@ async function loadProfile(){
  profile=Array.isArray(rows)&&rows.length===1&&rows[0].id===uid?rows[0]:null;
  if(profile&&(!Object.hasOwn(ROLE_LABEL,profile.role)||typeof profile.active!=='boolean'))throw new Error('INVALID_PROFILE');
  if(!profile?.active){pendingScreen();return}
- if(profile.role==='visitor'){clearOfflineSnapshot();clearVaults();clearStatsVault();}
+ if(profile.role==='visitor'){clearOfflineSnapshot();clearVaults();clearStatsVault();setGamesBlocked(true);}
  try {
   const config=await fetchMemberSettings();
   if(stamp!==generation||session?.id!==uid)return;
@@ -57,10 +59,12 @@ export async function logout(scope='local'){
  if(workspace.mayLeaveJournal&&!workspace.mayLeaveJournal())return;
  if(workspace.mayLeaveMedia&&!workspace.mayLeaveMedia())return;
  if(workspace.mayLeaveVlogs&&!workspace.mayLeaveVlogs())return;
+ if(globalThis.indexedDB){try{const games=await readGamesVault();if(games&&!confirm('La déconnexion efface le pack de jeux et ses découvertes non synchronisées. Continuer ?'))return;}catch{if(!confirm('Le stockage des jeux n’a pas pu être vérifié. Continuer ?'))return}}
  if(readStatsVault()&&!confirm('La déconnexion efface le coffre de statistiques et ses modifications non synchronisées. Continuer ?'))return;
  if(readOfflineSnapshot()&&!confirm('La déconnexion efface le carnet local et toutes ses modifications non synchronisées. Synchronise-les avant de te déconnecter. Continuer ?'))return;
  if(profile?.id&&hasVault(profile.id)&&!confirm('La déconnexion efface le brouillon GPS chiffré de cet appareil. Si nécessaire, annule et exporte le GPX avant de te déconnecter. Continuer ?'))return;
  if(profile?.id&&globalThis.indexedDB){try{const ids=await photoKeys(profile.id);if(ids.length&&!confirm("Effacer "+ids.length+" brouillon(s) photo non synchronisé(s) et se déconnecter ?"))return;await Promise.all(ids.map(removePhoto))}catch{if(!confirm("Effacement des copies photo non confirmé. Continuer la déconnexion ?"))return}}
+ if(globalThis.indexedDB){try{await clearGamesVault();setGamesBlocked(false)}catch{setGamesBlocked(true);if(!confirm('Effacement du coffre Jeux non confirmé. La lecture hors connexion est bloquée sur cet appareil. Continuer ?'))return}}
  clearOfflineSnapshot();clearVaults();clearStatsVault();generation++;session=null;profile=null;incoming='';publicScreen('Tu es déconnecté.');location.hash='connexion';
  try{await Auth.signOut(scope)}catch{message('Session locale fermée ; révocation distante non confirmée.');}
 }
@@ -77,7 +81,7 @@ async function refreshAccess(){
   const changed=JSON.stringify(next)!==JSON.stringify(profile);
   if(changed){
    profile=next;
-   if(profile?.role==='visitor'){clearOfflineSnapshot();clearVaults();clearStatsVault();}
+   if(profile?.role==='visitor'){clearOfflineSnapshot();clearVaults();clearStatsVault();setGamesBlocked(true);}
    if(!profile?.active||!Object.hasOwn(ROLE_LABEL,profile.role))pendingScreen();
    else{workspace.onAccessChanged()}
   }
@@ -132,7 +136,7 @@ export function initSession(workspaceApi) {
   };
   setInterval(()=>{if(!document.hidden)refreshAccess()},60000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshAccess()});
-  window.addEventListener('storage',e=>{if(e.key==='loulous.session.v3'&&Auth.remembered&&e.newValue===null&&session){clearVaults();clearStatsVault();generation++;Auth.clear();session=null;profile=null;publicScreen('Session terminée sur cet appareil.')}});
+  window.addEventListener('storage',e=>{if(e.key==='loulous.session.v3'&&Auth.remembered&&e.newValue===null&&session){setGamesBlocked(true);clearVaults();clearStatsVault();generation++;Auth.clear();session=null;profile=null;publicScreen('Session terminée sur cet appareil.')}});
   window.addEventListener('online',()=>{if(workspace.gpsOpen?.())void refreshAccess()});
   window.addEventListener('offline',()=>{
     if(workspace.gpsOpen?.()&&profile?.active&&['administrator','super_admin'].includes(profile.role))return;

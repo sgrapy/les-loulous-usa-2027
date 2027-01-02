@@ -1,13 +1,13 @@
-import {vlogPlayer} from '../journal/vlog-player.js?v=0.9.11';
-import {vlogsForDay} from '../journal/vlog-cover.js?v=0.9.11';
-import {gallery} from '../journal/photo-post.js?v=0.9.11';
-import {defaultDay,localDay,dayOptions,placeGroups} from './visitor-days.js?v=0.9.11';
-import {Auth} from '../../services/auth.js?v=0.9.11';
-import {profile} from '../../core/session.js?v=0.9.11';
-import {create} from '../../utils/dom.js?v=0.9.11';
-import {button,field,selectField} from '../../components/account-ui.js?v=0.9.11';
-import {AUDIENCES,METRICS,FIELDS,selectedContent,formatMetric,normalizeProjection} from './model.js?v=0.9.11';
-import {MOODS} from '../reports/model.js?v=0.9.11';
+import {vlogPlayer} from '../journal/vlog-player.js?v=0.9.12';
+import {vlogsForDay} from '../journal/vlog-cover.js?v=0.9.12';
+import {gallery} from '../journal/photo-post.js?v=0.9.12';
+import {defaultDay,localDay,dayOptions,placeGroups} from './visitor-days.js?v=0.9.12';
+import {Auth} from '../../services/auth.js?v=0.9.12';
+import {profile} from '../../core/session.js?v=0.9.12';
+import {create} from '../../utils/dom.js?v=0.9.12';
+import {button,field,selectField} from '../../components/account-ui.js?v=0.9.12';
+import {AUDIENCES,METRICS,FIELDS,selectedContent,formatMetric,normalizeProjection} from './model.js?v=0.9.12';
+import {MOODS} from '../reports/model.js?v=0.9.12';
 const error=e=>e?.code==='STATS_CONFLICT'?'Une version plus récente existe. Actualise avant de recommencer.':e?.status===403||e?.status===401?'Accès refusé.':'Partage indisponible. Vérifie la migration v0.7.7, les droits et la connexion.';
 let epoch=0,timer=null,dayPlayers=[];
 export function disposePublications(){epoch++;dayPlayers.forEach(p=>p.dispose());dayPlayers=[];if(timer!==null){globalThis.clearInterval?.(timer);timer=null}}

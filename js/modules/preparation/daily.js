@@ -1,7 +1,7 @@
 // Format d'échange v1 indépendant du schéma SQL. Compilation en fiches privées existantes.
-import {DAYS,CATEGORIES,STATUSES,normalizeRecord,normalizePlan,overlaps} from './model.js?v=0.9.11';
-import {normalizedSearch} from './poi.js?v=0.9.11';
-import {GUIDE} from '../cartography/guide.js?v=0.9.11';
+import {DAYS,CATEGORIES,STATUSES,normalizeRecord,normalizePlan,overlaps} from './model.js?v=0.9.12';
+import {normalizedSearch} from './poi.js?v=0.9.12';
+import {GUIDE} from '../cartography/guide.js?v=0.9.12';
 export const DAILY_FORMAT='loulous-day-v1';
 export const isDayMeta=e=>e.id.startsWith('daymeta-');
 export const isDayTask=e=>e.id.startsWith('daytask-');

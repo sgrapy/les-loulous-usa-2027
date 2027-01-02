@@ -1,8 +1,9 @@
-import {renderOfflineStats} from './modules/stats-transfer/offline-ui.js?v=0.9.11';
-import {renderMapPacks} from './modules/offline-maps/ui.js?v=0.9.11';
-import {readOfflineSnapshot,clearOfflineSnapshot,decryptSnapshot,OFFLINE_KEY,offlineVersion,decryptDraft,encryptDraft,compareStoreOffline,draftLock} from './services/offline.js?v=0.9.11';
-import {normalizePlan,normalizeRecord,defaults,newId,DAYS,dateLabel,dateNow,dayItems,CATEGORIES,STATUSES} from './modules/preparation/model.js?v=0.9.11';
-import {pendingChanges} from './modules/preparation/offline-merge.js?v=0.9.11';
+import {renderGamePack} from './modules/games/offline-ui.js?v=0.9.12';
+import {renderOfflineStats} from './modules/stats-transfer/offline-ui.js?v=0.9.12';
+import {renderMapPacks} from './modules/offline-maps/ui.js?v=0.9.12';
+import {readOfflineSnapshot,clearOfflineSnapshot,decryptSnapshot,OFFLINE_KEY,offlineVersion,decryptDraft,encryptDraft,compareStoreOffline,draftLock} from './services/offline.js?v=0.9.12';
+import {normalizePlan,normalizeRecord,defaults,newId,DAYS,dateLabel,dateNow,dayItems,CATEGORIES,STATUSES} from './modules/preparation/model.js?v=0.9.12';
+import {pendingChanges} from './modules/preparation/offline-merge.js?v=0.9.12';
 const $=id=>document.getElementById(id);
 let plan=null,draft=null,secret='',raw=null,expiry=0,generation=0,busy=false,lastActivity=0;
 const available=()=>!!plan&&Date.now()<expiry;
@@ -105,3 +106,5 @@ if(!readOfflineSnapshot())$('status').textContent='Aucune copie locale disponibl
 renderMapPacks(document.getElementById('map-packs'));
 
 renderOfflineStats(document.getElementById('offline-stats'));
+
+void renderGamePack(document.getElementById('offline-games'));

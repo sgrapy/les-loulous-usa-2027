@@ -1,5 +1,5 @@
-import { CONFIG as C } from '../config.js?v=0.9.11';
-import { $ } from '../utils/dom.js?v=0.9.11';
+import { CONFIG as C } from '../config.js?v=0.9.12';
+import { $ } from '../utils/dom.js?v=0.9.12';
 export function tripClock(now,departure=C.departure,returnDate=C.returnDate){
  const target=Date.parse(departure),end=Date.parse(returnDate);
  if(!Number.isFinite(target)||!Number.isFinite(end)||end<=target)return {label:'Road trip',value:'Dates à confirmer',phase:'unknown',digits:[0,0,0,0]};

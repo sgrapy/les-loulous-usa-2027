@@ -1,0 +1,11 @@
+.offline-games,.offline-games>div,.offline-game-items{display:grid;gap:.8rem;min-width:0}
+.offline-games label{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.offline-games input:not([type=checkbox]),.offline-games select{min-width:0;max-width:100%;width:100%;box-sizing:border-box}
+.offline-games button,.offline-games a{max-width:100%;white-space:normal;overflow-wrap:anywhere;min-height:44px}
+.offline-game-actions{display:flex;gap:.4rem;flex-wrap:wrap}
+.offline-game-items{grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr))}
+.offline-game-card{display:flex;flex-direction:column;gap:.45rem;min-width:0;padding:.85rem;border:1px solid currentColor;border-radius:.9rem;overflow-wrap:anywhere}
+.offline-bingo-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.25rem}
+.offline-bingo-grid button{padding:.35rem .15rem;min-height:70px;font-size:.78rem}
+.offline-games button[aria-pressed=true]{outline:2px solid currentColor;outline-offset:2px}
+.offline-games progress{width:100%}

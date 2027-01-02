@@ -1,4 +1,4 @@
-import {SCHEMAS} from './studio-schema.js?v=0.9.11';
+import {SCHEMAS} from './studio-schema.js?v=0.9.12';
 export {SCHEMAS};
 export const KINDS={plates:'Plaques · barème',bingo:'Bingos',photo:'Défis photo / vidéo / audio',quests:'Chasses aux trésors',culture:'Cinéma et lieux',quiz:'Questions de quiz',rewards:'Récompenses · seuils'};
 export const SCOPES={all:'Tous les jeux',plates:'Plaques',bingo:'Bingos',photo:'Défis médias',quests:'Quêtes',culture:'Cinéma',quiz:'Quiz'};

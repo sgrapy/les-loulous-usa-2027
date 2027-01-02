@@ -1,5 +1,5 @@
-import {Auth} from '../../services/auth.js?v=0.9.1';
-import {create} from '../../utils/dom.js?v=0.9.1';
+import {Auth} from '../../services/auth.js?v=0.9.2';
+import {create} from '../../utils/dom.js?v=0.9.2';
 
 export function pinChoice(){
  const box=create('section','media-panel'),note=create('p'),action=create('button','btn outline');
@@ -41,7 +41,7 @@ export function pinSettings(onChange=()=>{}){
  async function run(key='status'){
   if(busy)return;busy=true;buttons.forEach(b=>b.disabled=true);note.textContent='Vérification…';
   try{const x=await Auth.rpc('loulous_photo_pin_settings',{p_action:key});note.textContent=x.exact+' / '+x.total+' photos avec position précise autorisée · prochaines photos : '+(x.future?'automatique':'accord individuel');if(key!=='status')onChange();}
-  catch{note.textContent='Modification non confirmée. Vérifie la connexion et la migration v0.9.1.';}
+  catch{note.textContent='Modification non confirmée. Vérifie la connexion et la migration v0.9.2.';}
   finally{busy=false;buttons.forEach(b=>b.disabled=false);}
  }
  box.addEventListener('toggle',()=>{if(box.open)run();});return box;

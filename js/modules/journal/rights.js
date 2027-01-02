@@ -1,5 +1,5 @@
-import {Auth} from '../../services/auth.js?v=0.9.4';
-import {create as el} from '../../utils/dom.js?v=0.9.4';
+import {Auth} from '../../services/auth.js?v=0.9.5';
+import {create as el} from '../../utils/dom.js?v=0.9.5';
 const permissions={view:'Lire le journal connecté',publish:'Publier',upload:'Importer des médias',photos:'Accéder aux photos',comment:'Commenter',react:'Réagir',vote:'Voter',poll:'Créer des sondages'};
 export function journalRights(host){
  const root=el('details','account-panel'),status=el('p'),area=el('div');

@@ -1,0 +1,13 @@
+.challenge-panel{display:grid;gap:1rem}
+.challenge-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:.75rem;margin:1rem 0}
+.challenge-filters input,.challenge-filters select,.challenge-detail textarea,.challenge-detail select{width:100%;min-width:0}
+.challenge-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:1rem}
+.challenge-card{display:flex;flex-direction:column;gap:.45rem}
+.challenge-card .btn{margin-top:auto}
+.challenge-card-top{display:flex;align-items:center;justify-content:space-between}
+.challenge-tag{border:1px solid currentColor;border-radius:1rem;padding:.3rem .6rem;font-size:.85rem}
+.challenge-detail:not(:empty){border:1px solid currentColor;border-radius:1rem;padding:1rem;display:grid;gap:.75rem;margin:1rem 0}
+.challenge-detail:empty{display:none}
+.challenge-detail .bingo-field:has(input[type=checkbox]){display:flex;align-items:center;gap:.6rem;flex-direction:row}
+.challenge-preview{max-width:100%;max-height:360px;display:block;margin:auto;object-fit:contain}
+.challenge-selected{display:grid;gap:.5rem}

@@ -1,5 +1,5 @@
-import {Auth} from '../../services/auth.js?v=0.9.4';
-import {create as el} from '../../utils/dom.js?v=0.9.4';
+import {Auth} from '../../services/auth.js?v=0.9.5';
+import {create as el} from '../../utils/dom.js?v=0.9.5';
 const formatDuration=ms=>{const s=Math.max(0,Math.ceil(Number(ms||0)/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const button=(text,label,fn)=>{const b=el('button','btn outline',text);b.type='button';b.setAttribute('aria-label',label);b.onclick=fn;return b};
 // Inline player: chosen cover is the poster; otherwise the first decoded video frame.
@@ -9,7 +9,7 @@ export function vlogPlayer(host,episode,live,{action="read_vlog",compact=false}=
  let pos=0,stamp=0,started=false,observer,urlTime=0,refreshing=false,customPoster=false;
  const clips=Array.isArray(episode.clips)?episode.clips:[];
  const valid=()=>live()&&panel.isConnected;
- player.poster=new URL('../../../assets/images/backgrounds/route-ouest.webp?v=0.9.4',import.meta.url).href;
+ player.poster=new URL('../../../assets/images/backgrounds/route-ouest.webp?v=0.9.5',import.meta.url).href;
  player.controls=true;player.playsInline=true;player.preload='none';player.referrerPolicy='no-referrer';
  player.setAttribute('aria-label','Vidéo : '+episode.title);
  retry.hidden=true;indicator.setAttribute('role','status');indicator.textContent='Chargement de la vidéo…';

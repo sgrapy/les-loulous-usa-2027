@@ -1,8 +1,8 @@
-import {Auth} from '../../services/auth.js?v=0.9.8';
-import {create as el} from '../../utils/dom.js?v=0.9.8';
-import {CONFIG} from '../../config.js?v=0.9.8';
-import {coords} from './plates-model.js?v=0.9.8';
-import {DIFFICULTIES,KINDS,normalizeChallenges,completion,filtered,compatible,suggestions} from './challenges-model.js?v=0.9.8';
+import {Auth} from '../../services/auth.js?v=0.9.9';
+import {create as el} from '../../utils/dom.js?v=0.9.9';
+import {CONFIG} from '../../config.js?v=0.9.9';
+import {coords} from './plates-model.js?v=0.9.9';
+import {DIFFICULTIES,KINDS,normalizeChallenges,completion,filtered,compatible,suggestions} from './challenges-model.js?v=0.9.9';
 const btn=(t,f)=>{const b=el('button','btn outline',t);b.type='button';b.onclick=f;return b};
 const select=(label,choices,value)=>{const s=el('select');s.setAttribute('aria-label',label);for(const [v,t] of choices){const o=el('option','',t);o.value=v;s.append(o)}s.value=value??choices[0]?.[0]??'';return s};
 const field=(t,x)=>{const l=el('label','bingo-field',t);l.append(x);return l};
@@ -17,7 +17,7 @@ export async function renderChallenges(root,{current,back,mode:initialMode}){
  header.append(btn('← Jeux et défis',()=>{if(!busy&&(!pending||confirm('Quitter la tentative non confirmée ?')))back()}),el('h2','','Défis photo et vidéo'));
  const controls=el('div','challenge-filters');controls.append(field('Mode',modeSel),field('Participation',scopeSel));status.setAttribute('role','status');
  panel.append(header,controls,status,body);root.replaceChildren(panel);
- const err=e=>{const s=String(e?.code||'')+' '+String(e?.message||'');return /ACCESS_DENIED|MEDIA_DENIED|42501/.test(s)?'Accès ou média non autorisé.':/GAME_INVALID/.test(s)?'Preuve ou données non conformes.':'Opération non confirmée. Vérifie le réseau et la migration 0.9.8.'};
+ const err=e=>{const s=String(e?.code||'')+' '+String(e?.message||'');return /ACCESS_DENIED|MEDIA_DENIED|42501/.test(s)?'Accès ou média non autorisé.':/GAME_INVALID/.test(s)?'Preuve ou données non conformes.':'Opération non confirmée. Vérifie le réseau et la migration 0.9.9.'};
  modeSel.onchange=()=>{if(busy||pending){modeSel.value=mode;return}mode=modeSel.value;active=null;lastProofs=[];void load()};
  scopeSel.onchange=()=>{if(busy||pending){scopeSel.value=scope;return}scope=scopeSel.value;active=null;lastProofs=[];draw()};
  async function load(message='',reuse=false){

@@ -1,4 +1,4 @@
-import {PLATES} from './plates-catalog.js?v=0.9.8';
+import {PLATES} from './plates-catalog.js?v=0.9.9';
 export const GROUPS=Object.freeze({US:'50 États américains',UST:'Territoires et Washington D.C.',CA:'Canada',MX:'Mexique',EX:'Plaques spéciales'});
 // Carte en tuiles : disposition géographique schématique, sans frontières ni distances.
 export const TILES=Object.freeze([

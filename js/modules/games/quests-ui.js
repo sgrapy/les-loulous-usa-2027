@@ -1,8 +1,8 @@
-import {Auth} from '../../services/auth.js?v=0.9.8';
-import {create as el} from '../../utils/dom.js?v=0.9.8';
-import {CONFIG} from '../../config.js?v=0.9.8';
-import {coords} from './plates-model.js?v=0.9.8';
-import {DIFFICULTIES,normalizeQuests,filterQuests,resultMessage} from './quests-model.js?v=0.9.8';
+import {Auth} from '../../services/auth.js?v=0.9.9';
+import {create as el} from '../../utils/dom.js?v=0.9.9';
+import {CONFIG} from '../../config.js?v=0.9.9';
+import {coords} from './plates-model.js?v=0.9.9';
+import {DIFFICULTIES,normalizeQuests,filterQuests,resultMessage} from './quests-model.js?v=0.9.9';
 const btn=(t,f)=>{const b=el('button','btn outline',t);b.type='button';b.onclick=f;return b};
 const select=(label,choices,value)=>{const s=el('select');s.setAttribute('aria-label',label);for(const [v,t] of choices){const o=el('option','',t);o.value=v;s.append(o)}s.value=value??choices[0]?.[0]??'';return s};
 const field=(t,x)=>{const l=el('label','bingo-field',t);l.append(x);return l};
@@ -15,7 +15,7 @@ export async function renderQuests(root,{current,back,mode:initialMode}){
  header.append(btn('← Jeux et défis',()=>{if(!busy&&(!pending||confirm('Quitter la tentative non confirmée ?')))back()}),el('h2','','Les chasses aux trésors'));
  const options=el('div','challenge-filters');options.append(field('Mode',modeSel),field('Participation',scopeSel));status.setAttribute('role','status');
  panel.append(header,options,status,body);root.replaceChildren(panel);
- const explain=e=>{const s=String(e?.code||'')+' '+String(e?.message||'');if(/ACCESS_DENIED|42501/.test(s))return 'Accès suspendu ou interdit.';if(/GAME_CONFLICT/.test(s))return 'La progression a changé sur un autre appareil. Actualise.';if(/QUEST_RATE/.test(s))return 'Trop de tentatives. Patiente une minute.';if(/QUEST_PAUSED/.test(s))return 'Cette aventure est en pause.';if(/QUEST_HINTS/.test(s))return 'Tous les indices sont révélés.';if(/GAME_INVALID/.test(s))return 'Données non valides.';return 'Opération non confirmée. Vérifie le réseau et la migration 0.9.8.'};
+ const explain=e=>{const s=String(e?.code||'')+' '+String(e?.message||'');if(/ACCESS_DENIED|42501/.test(s))return 'Accès suspendu ou interdit.';if(/GAME_CONFLICT/.test(s))return 'La progression a changé sur un autre appareil. Actualise.';if(/QUEST_RATE/.test(s))return 'Trop de tentatives. Patiente une minute.';if(/QUEST_PAUSED/.test(s))return 'Cette aventure est en pause.';if(/QUEST_HINTS/.test(s))return 'Tous les indices sont révélés.';if(/GAME_INVALID/.test(s))return 'Données non valides.';return 'Opération non confirmée. Vérifie le réseau et la migration 0.9.9.'};
  modeSel.onchange=()=>{if(busy||pending){modeSel.value=mode;return}mode=modeSel.value;active=null;void load()};
  scopeSel.onchange=()=>{if(busy||pending){scopeSel.value=scope;return}scope=scopeSel.value;active=null;void load()};
  async function load(message=''){

@@ -1,12 +1,12 @@
-import {Auth} from '../../services/auth.js?v=0.9.8';
-import {create} from '../../utils/dom.js?v=0.9.8';
-import {button,field,selectField} from '../../components/account-ui.js?v=0.9.8';
-import {DAYS} from '../preparation/model.js?v=0.9.8';
-import {CATEGORIES} from '../statistics/daily-model.js?v=0.9.8';
-import {exportable,validateProjection,createDraft,syncStatus,discard,rebase} from './model.js?v=0.9.8';
-import {readStatsVault,clearStatsVault,decryptStats,saveStats,STATS_KEY} from './vault.js?v=0.9.8';
-import {METRICS,availableMetrics,dailySeries,numberLabel,coverage,drawMetricChart} from './summary.js?v=0.9.8';
-import {exportData,tables,csv,zip,excel,htmlPrint,archive} from './export.js?v=0.9.8';
+import {Auth} from '../../services/auth.js?v=0.9.9';
+import {create} from '../../utils/dom.js?v=0.9.9';
+import {button,field,selectField} from '../../components/account-ui.js?v=0.9.9';
+import {DAYS} from '../preparation/model.js?v=0.9.9';
+import {CATEGORIES} from '../statistics/daily-model.js?v=0.9.9';
+import {exportable,validateProjection,createDraft,syncStatus,discard,rebase} from './model.js?v=0.9.9';
+import {readStatsVault,clearStatsVault,decryptStats,saveStats,STATS_KEY} from './vault.js?v=0.9.9';
+import {METRICS,availableMetrics,dailySeries,numberLabel,coverage,drawMetricChart} from './summary.js?v=0.9.9';
+import {exportData,tables,csv,zip,excel,htmlPrint,archive} from './export.js?v=0.9.9';
 let active=null;
 export const disposeStatsTransfer=()=>{active?.();active=null};
 const err=e=>e?.status===403||e?.status===401?'Droits insuffisants ou session expirée.':e?.code==='STATS_CONFLICT'?'Conflit de révision. Actualise les données.':e?.message||'Action non validée.';
@@ -47,7 +47,7 @@ export function renderStatsTransfer(root,access,live,uid,role){
  function drawActions(){actions.replaceChildren();if(draft){actions.append(button('Synchroniser les relevés',()=>syncAll(),'btn'),button('Verrouiller le coffre statistiques',()=>lock(),'btn outline'));return}
  if(!readStatsVault()){actions.append(button('Créer la copie chiffrée',make,'btn'));state.textContent='Aucune copie chiffrée.'}else{actions.append(button('Déverrouiller pour synchroniser',unlock,'btn'));state.textContent='Copie chiffrée présente.'}
  actions.append(button('Effacer la copie de statistiques',()=>{if(confirm('Effacer cette copie et tous ses relevés non synchronisés ?')){clearStatsVault();lock('Copie effacée.')}},'btn outline'));
- const link=create('a','btn outline','Ouvrir les statistiques hors connexion');link.href='./offline.html?v=0.9.8';actions.append(link);
+ const link=create('a','btn outline','Ouvrir les statistiques hors connexion');link.href='./offline.html?v=0.9.9';actions.append(link);
  }
  const getRemote=()=>req(Object.keys(draft.projection.permissions),draft.projection.from,draft.projection.to);
  async function make(){if(busy||readStatsVault()||!ok())return;const phrase=cp.value,e=epoch;cp.value='';busy=true;try{const p=await req(selection(),cf.value,ct.value);const d=createDraft(p);await saveStats(null,d,phrase,()=>ok()&&e===epoch);if(ok()&&e===epoch){state.textContent='Copie créée pour 7 jours.';drawActions()}}catch(e){if(ok())status.textContent=err(e)}finally{busy=false}}

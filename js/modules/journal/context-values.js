@@ -1,7 +1,7 @@
-import {locationOf} from '../media/photo-geo.js?v=0.9.8';
-import {nearestDestination} from '../media/stickers-model.js?v=0.9.8';
-import {artworkURL,ART_BY_ID} from '../media/sticker-catalog.js?v=0.9.8';
-import {inspect} from '../media/exif.js?v=0.9.8';
+import {locationOf} from '../media/photo-geo.js?v=0.9.9';
+import {nearestDestination} from '../media/stickers-model.js?v=0.9.9';
+import {artworkURL,ART_BY_ID} from '../media/sticker-catalog.js?v=0.9.9';
+import {inspect} from '../media/exif.js?v=0.9.9';
 // Codes persistants, conserver les positions.
 export const cities=['Seattle','Baker City','Elko','Las Vegas','Palm Springs','San Diego','Los Angeles','Hollywood','Malibu','Santa Monica','Beverly Hills','San Francisco','Sacramento','Eureka','Eugene','Salem','Portland','Forks'];
 export const states=['Washington','Oregon','Nevada','Californie','Idaho'];

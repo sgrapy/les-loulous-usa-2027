@@ -1,7 +1,7 @@
-import {Auth} from '../../services/auth.js?v=0.9.3';
-import {create} from '../../utils/dom.js?v=0.9.3';
-import {CONFIG} from '../../config.js?v=0.9.3';
-import {GROUPS,TILES,normalizePlates,collectionCount,filteredPlates,coords} from './plates-model.js?v=0.9.3';
+import {Auth} from '../../services/auth.js?v=0.9.4';
+import {create} from '../../utils/dom.js?v=0.9.4';
+import {CONFIG} from '../../config.js?v=0.9.4';
+import {GROUPS,TILES,normalizePlates,collectionCount,filteredPlates,coords} from './plates-model.js?v=0.9.4';
 const makeButton=(label,fn)=>{const b=create('button','btn outline',label);b.type='button';b.onclick=fn;return b};
 const option=(value,label)=>{const o=create('option','',label);o.value=value;return o};
 const select=(label,choices)=>{const el=create('select','');el.setAttribute('aria-label',label);el.append(...choices.map(([v,l])=>option(v,l)));return el};
@@ -17,7 +17,7 @@ export async function renderPlates(root,{current,back,mode:initialMode}){
  const status=create('p','hint','');status.setAttribute('role','status');
  const body=create('div','plates-body');panel.append(header,modeSelect,status,body);
  modeSelect.onchange=()=>{if(busy||pending){modeSelect.value=mode;return}mode=modeSelect.value;selected=null;position=null;load()};
- const error=e=>e?.code==='ACCESS_DENIED'?'Accès suspendu ou photo non autorisée.':e?.code==='GAME_CONFLICT'?'Cette opération est déjà utilisée. Actualise.':'Enregistrement ou chargement non confirmé. Vérifie le réseau et la migration 0.9.3.';
+ const error=e=>e?.code==='ACCESS_DENIED'?'Accès suspendu ou photo non autorisée.':e?.code==='GAME_CONFLICT'?'Cette opération est déjà utilisée. Actualise.':'Enregistrement ou chargement non confirmé. Vérifie le réseau et la migration 0.9.4.';
  async function load(message=''){
   const seq=++loadId;status.textContent='Chargement…';body.replaceChildren();data=null;
   try{const r=await Auth.rpc('loulous_plates_read',{p_mode:mode});if(!alive()||seq!==loadId)return;data=normalizePlates(r);status.textContent=message||(mode==='test'?'Simulation : aucun point ne compte pour le voyage réel.':'Collection du voyage réel. Les découvertes sont déclarées par les voyageurs.');draw()}

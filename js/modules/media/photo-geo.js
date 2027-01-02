@@ -1,6 +1,6 @@
-import {Auth} from '../../services/auth.js?v=0.9.3';
-import {point} from './exif.js?v=0.9.3';
-import {nearestDestination,DESTINATIONS} from './stickers-model.js?v=0.9.3';
+import {Auth} from '../../services/auth.js?v=0.9.4';
+import {point} from './exif.js?v=0.9.4';
+import {nearestDestination,DESTINATIONS} from './stickers-model.js?v=0.9.4';
 export function locationOf(m){
  const p=point(m?.lat,m?.lon);
  if(!p||(!p.lat&&!p.lon))return null;

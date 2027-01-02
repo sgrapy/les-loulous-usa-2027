@@ -1,7 +1,8 @@
-import {Auth} from '../../services/auth.js?v=0.9.3';
-import {create} from '../../utils/dom.js?v=0.9.3';
-import {GAMES,normalizeDashboard} from './model.js?v=0.9.3';
-import {renderPlates} from './plates-ui.js?v=0.9.3';
+import {Auth} from '../../services/auth.js?v=0.9.4';
+import {create} from '../../utils/dom.js?v=0.9.4';
+import {GAMES,normalizeDashboard} from './model.js?v=0.9.4';
+import {renderBingo} from './bingo-ui.js?v=0.9.4';
+import {renderPlates} from './plates-ui.js?v=0.9.4';
 let generation=0;
 export function disposeGames(){generation++}
 const button=(text,action)=>{const b=create('button','btn outline',text);b.type='button';b.onclick=action;return b};
@@ -9,7 +10,7 @@ function meter(title,p){
  const card=create('article','games-card');const bar=create('progress');bar.max=100;bar.value=p.percent;bar.setAttribute('aria-label',title);
  card.append(create('h3','',title),create('strong','games-level','Niveau '+p.level+' / 20'),create('p','',p.xp+' XP'),bar,create('p','hint',p.next===null?'Niveau maximum':p.remaining+' XP avant le niveau suivant'));return card;
 }
-function errorText(e){return e?.code==='ACCESS_DENIED'?'Accès aux jeux non autorisé ou suspendu.':e?.code==='GAME_CONFLICT'?'Les réglages ont changé. Actualise avant de réessayer.':'Impossible de charger ou enregistrer les jeux. Vérifie le réseau et la migration 0.9.3.'}
+function errorText(e){return e?.code==='ACCESS_DENIED'?'Accès aux jeux non autorisé ou suspendu.':e?.code==='GAME_CONFLICT'?'Les réglages ont changé. Actualise avant de réessayer.':'Impossible de charger ou enregistrer les jeux. Vérifie le réseau et la migration 0.9.4.'}
 export async function renderGames(box,admin=false){
  const stamp=++generation;const current=()=>stamp===generation&&box.isConnected;
  const panel=create('section','games-panel');const heading=create('h2','',admin?'Administration des jeux':'Jeux et défis');
@@ -20,10 +21,10 @@ export async function renderGames(box,admin=false){
   const data=await Auth.rpc(admin?'loulous_games_admin':'loulous_games_dashboard');if(!current())return;
   status.textContent='';
   if(!admin){
-   const d=normalizeDashboard(data);status.textContent='La chasse aux plaques est disponible. Les autres jeux sont en cours de déploiement. Aucun point de test ne compte dans la progression réelle.';
+   const d=normalizeDashboard(data);status.textContent='La chasse aux plaques et les bingos sont disponibles. Aucun point de test ne compte dans la progression réelle.';
    const meters=create('div','games-grid');meters.append(meter('Mon exploration',d.personal),meter('Progression familiale',d.family));body.append(meters);
    const test=create('p','hint','Simulation · '+d.test.xp+' XP (séparés du voyage réel).');body.append(test);
-   const grid=create('div','games-grid');for(const g of d.games){if(!g.allowed)continue;const c=create('article','games-card');c.append(create('span','games-icon',g.icon),create('h3','',g.name),create('p','',g.description),g.code==='plates'?button('Jouer · Chasse aux plaques',()=>{if(current()){const gameStamp=++generation;box.replaceChildren();void renderPlates(box,{current:()=>gameStamp===generation&&box.isConnected,back:()=>{if(gameStamp===generation){box.replaceChildren();void renderGames(box,false)}}})}}):create('p','hint','Disponible à partir de la v'+g.release));grid.append(c)}
+   const grid=create('div','games-grid');for(const g of d.games){if(!g.allowed)continue;const c=create('article','games-card');c.append(create('span','games-icon',g.icon),create('h3','',g.name),create('p','',g.description),['plates','bingo'].includes(g.code)?button(g.code==='plates'?'Jouer · Chasse aux plaques':'Jouer · Bingos américains',()=>{if(current()){const gameStamp=++generation;box.replaceChildren();void (g.code==='plates'?renderPlates:renderBingo)(box,{current:()=>gameStamp===generation&&box.isConnected,back:()=>{if(gameStamp===generation){box.replaceChildren();void renderGames(box,false)}}})}}):create('p','hint','Disponible à partir de la v'+g.release));grid.append(c)}
    if(!grid.children.length)grid.append(create('p','hint','Aucun jeu actuellement autorisé.'));body.append(grid);
   }else{
    if(!Array.isArray(data.games)||!Array.isArray(data.members)||!Number.isInteger(data.revision))throw Error('GAME_INVALID');

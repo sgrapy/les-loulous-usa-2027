@@ -1,6 +1,6 @@
-import {Auth} from '../../services/auth.js?v=0.9.3';
-import {create as el} from '../../utils/dom.js?v=0.9.3';
-import {symbols,reactionButton,reactionCount} from './reactions.js?v=0.9.3';
+import {Auth} from '../../services/auth.js?v=0.9.4';
+import {create as el} from '../../utils/dom.js?v=0.9.4';
+import {symbols,reactionButton,reactionCount} from './reactions.js?v=0.9.4';
 export {symbols};
 export function choices(raw){
  const a=raw.split('\n').map(x=>x.trim()).filter(Boolean);

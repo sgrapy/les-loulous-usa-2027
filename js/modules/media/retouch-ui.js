@@ -1,10 +1,10 @@
-import {stickerUI} from './stickers-ui.js?v=0.9.3';
-import {MAX_PROJECT_CHARS} from './stickers-model.js?v=0.9.3';
-import {Auth} from '../../services/auth.js?v=0.9.3';
-import {create as el} from '../../utils/dom.js?v=0.9.3';
-import {compressPhoto,packet,formatBytes,LIMITS} from './compression.js?v=0.9.3';
-import {defaults,RANGES,RATIOS,PRESETS,normalize,applyPreset,History,projectJSON,readProject} from './retouch-model.js?v=0.9.3';
-import {decodeImage,renderImage,encodeCanvas} from './retouch-render.js?v=0.9.3';
+import {stickerUI} from './stickers-ui.js?v=0.9.4';
+import {MAX_PROJECT_CHARS} from './stickers-model.js?v=0.9.4';
+import {Auth} from '../../services/auth.js?v=0.9.4';
+import {create as el} from '../../utils/dom.js?v=0.9.4';
+import {compressPhoto,packet,formatBytes,LIMITS} from './compression.js?v=0.9.4';
+import {defaults,RANGES,RATIOS,PRESETS,normalize,applyPreset,History,projectJSON,readProject} from './retouch-model.js?v=0.9.4';
+import {decodeImage,renderImage,encodeCanvas} from './retouch-render.js?v=0.9.4';
 const labels={brightness:'Luminosité',exposure:'Exposition',contrast:'Contraste',saturation:'Saturation',vibrance:'Vibrance',temperature:'Température',tint:'Teinte',highlights:'Hautes lumières',shadows:'Ombres',whites:'Blancs',blacks:'Noirs',sharpness:'Netteté',grain:'Grain',vignette:'Vignettage',blur:'Flou',straighten:'Horizon (°)',left:'Marge gauche (%)',right:'Marge droite (%)',top:'Marge haute (%)',bottom:'Marge basse (%)',textSize:'Taille (%)',textX:'Position X (%)',textY:'Position Y (%)',border:'Bordure (%)'};
 const errors={FORMAT_IMAGE:'Format non compatible ou fichier trop volumineux.',DECODE_IMAGE:'Image non décodable sur cet appareil.',DIMENSIONS:'Dimensions non prises en charge (50 mégapixels maximum).',ENCODAGE_INDISPONIBLE:'Format d’export non pris en charge par ce navigateur.',MEDIA_QUOTA:'Plafond atteint. Aucun dépassement autorisé.',MEDIA_PAUSED:'Transferts suspendus.',ACCESS_DENIED:'Accès refusé.',PROJET_INVALIDE:'Projet JSON non compatible.',LOGO_INDISPONIBLE:'Logo indisponible : réessaie ou désactive le logo.',STICKER_IMAGE:'Un sticker image est illisible. Retire-le avant export.'};
 const btn=(label,fn)=>{const b=el('button','btn outline',label);b.type='button';b.onclick=fn;return b;};

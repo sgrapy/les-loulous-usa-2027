@@ -1,0 +1,11 @@
+.bingo-panel,.bingo-body,.bingo-detail,.bingo-field{display:grid;gap:12px;min-width:0}
+.bingo-panel select,.bingo-panel input[type=text]{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;min-width:0;max-width:100%}
+.bingo-setup[open]{display:grid;gap:12px}.bingo-setup summary{font-weight:700;cursor:pointer}
+.bingo-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(3px,1vw,10px);width:100%;max-width:850px;margin-inline:auto}
+.bingo-tile.btn{min-width:0;min-height:clamp(82px,12vw,140px);padding:5px 2px;display:grid;justify-items:center;align-content:center;gap:3px;white-space:normal;overflow-wrap:anywhere;line-height:1.13;text-align:center;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-weight:600}
+.bingo-tile .bingo-icon{font-size:clamp(19px,4vw,36px);filter:grayscale(1)}
+.bingo-name{font-size:clamp(10px,1.8vw,15px)}.bingo-check{font-size:13px;color:var(--muted)}
+.bingo-tile.found{background:#356e62;color:#fff4dd;border-color:#76a694}.bingo-tile.found .bingo-icon{filter:none}.bingo-tile.found .bingo-check{color:#fff4dd}
+.bingo-tile.free{background:#936321;color:#fff}.bingo-tile:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.bingo-detail{border-top:1px solid var(--line);padding-top:12px}.bingo-detail h4{margin:0}.bingo-patterns{display:flex;flex-wrap:wrap;gap:6px}.bingo-badge{border:1px solid #609487;border-radius:20px;padding:4px 8px;font-size:.85rem}.bingo-complete{font-size:1.3rem;color:var(--accent);text-align:center}
+@media(max-width:420px){.bingo-play{padding:8px;gap:10px}.bingo-tile.btn{min-height:88px}.bingo-name{font-size:10px}}

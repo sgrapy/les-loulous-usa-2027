@@ -1,8 +1,8 @@
-import {Auth} from '../../services/auth.js?v=0.9.5';
-import {create as el} from '../../utils/dom.js?v=0.9.5';
-import {prepareClip,AV_LIMITS,startAudio,MAX_VLOG_SOURCE_BYTES,validAVSource} from '../media/av.js?v=0.9.5';
-import {batchProgress} from '../media/progress.js?v=0.9.5';
-import {vlogSegments,MAX_CLIPS} from './vlog-model.js?v=0.9.5';
+import {Auth} from '../../services/auth.js?v=0.9.6';
+import {create as el} from '../../utils/dom.js?v=0.9.6';
+import {prepareClip,AV_LIMITS,startAudio,MAX_VLOG_SOURCE_BYTES,validAVSource} from '../media/av.js?v=0.9.6';
+import {batchProgress} from '../media/progress.js?v=0.9.6';
+import {vlogSegments,MAX_CLIPS} from './vlog-model.js?v=0.9.6';
 const btn=(t,f)=>{const b=el('button','btn outline',t);b.type='button';b.onclick=f;return b};
 export function sourceDuration(file,signal){return new Promise((resolve,reject)=>{
  const v=el('video'),url=URL.createObjectURL(file);let timer,done=false;

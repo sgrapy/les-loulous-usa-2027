@@ -1,0 +1,7 @@
+.quest-panel{display:grid;gap:1rem}
+.quest-detail:not(:empty){border:1px solid currentColor;border-radius:1rem;padding:1rem;display:grid;gap:.75rem;margin:1rem 0}
+.quest-detail:empty{display:none}
+.quest-actions,.quest-hints{display:flex;flex-direction:column;gap:.6rem}
+.quest-actions input{width:100%;min-width:0}
+.quest-panel progress{width:100%;height:.65rem;accent-color:var(--accent,currentColor)}
+.quest-detail .btn{width:auto;justify-self:start}

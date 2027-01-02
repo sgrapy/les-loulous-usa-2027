@@ -1,4 +1,4 @@
-import {create as el} from '../../utils/dom.js?v=0.9.5';
+import {create as el} from '../../utils/dom.js?v=0.9.6';
 // Stable identifiers: the existing database stores Unicode reactions, not filenames.
 // The artwork is a presentation layer and never changes the meaning or recorded counts.
 export const REACTIONS=Object.freeze([
@@ -18,7 +18,7 @@ export const symbols=Object.freeze(REACTIONS.map(x=>x.symbol));
 export function reactionInfo(symbol){return bySymbol.get(symbol)||null}
 export function artwork(symbol){
  const item=reactionInfo(symbol);
- return item?new URL('../../../assets/reactions/'+item.id+'.png?v=0.9.5',import.meta.url).href:null;
+ return item?new URL('../../../assets/reactions/'+item.id+'.png?v=0.9.6',import.meta.url).href:null;
 }
 export function reactionMark(symbol){
  const mark=el('span','loulou-reaction'),url=artwork(symbol),info=reactionInfo(symbol);

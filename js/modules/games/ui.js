@@ -1,9 +1,10 @@
-import {Auth} from '../../services/auth.js?v=0.9.5';
-import {create} from '../../utils/dom.js?v=0.9.5';
-import {GAMES,normalizeDashboard} from './model.js?v=0.9.5';
-import {renderBingo} from './bingo-ui.js?v=0.9.5';
-import {renderPlates} from './plates-ui.js?v=0.9.5';
-import {renderChallenges} from './challenges-ui.js?v=0.9.5';
+import {Auth} from '../../services/auth.js?v=0.9.6';
+import {create} from '../../utils/dom.js?v=0.9.6';
+import {GAMES,normalizeDashboard} from './model.js?v=0.9.6';
+import {renderBingo} from './bingo-ui.js?v=0.9.6';
+import {renderPlates} from './plates-ui.js?v=0.9.6';
+import {renderChallenges} from './challenges-ui.js?v=0.9.6';
+import {renderQuests} from './quests-ui.js?v=0.9.6';
 let generation=0;
 export function disposeGames(){generation++}
 const button=(text,action)=>{const b=create('button','btn outline',text);b.type='button';b.onclick=action;return b};
@@ -11,7 +12,7 @@ function meter(title,p){
  const card=create('article','games-card');const bar=create('progress');bar.max=100;bar.value=p.percent;bar.setAttribute('aria-label',title);
  card.append(create('h3','',title),create('strong','games-level','Niveau '+p.level+' / 20'),create('p','',p.xp+' XP'),bar,create('p','hint',p.next===null?'Niveau maximum':p.remaining+' XP avant le niveau suivant'));return card;
 }
-function errorText(e){return e?.code==='ACCESS_DENIED'?'Accès aux jeux non autorisé ou suspendu.':e?.code==='GAME_CONFLICT'?'Les réglages ont changé. Actualise avant de réessayer.':'Impossible de charger ou enregistrer les jeux. Vérifie le réseau et la migration 0.9.5.'}
+function errorText(e){return e?.code==='ACCESS_DENIED'?'Accès aux jeux non autorisé ou suspendu.':e?.code==='GAME_CONFLICT'?'Les réglages ont changé. Actualise avant de réessayer.':'Impossible de charger ou enregistrer les jeux. Vérifie le réseau et la migration 0.9.6.'}
 export async function renderGames(box,admin=false){
  const stamp=++generation;const current=()=>stamp===generation&&box.isConnected;
  const panel=create('section','games-panel');const heading=create('h2','',admin?'Administration des jeux':'Jeux et défis');
@@ -22,10 +23,10 @@ export async function renderGames(box,admin=false){
   const data=await Auth.rpc(admin?'loulous_games_admin':'loulous_games_dashboard');if(!current())return;
   status.textContent='';
   if(!admin){
-   const d=normalizeDashboard(data);status.textContent='La chasse aux plaques, les bingos et les défis photo et vidéo sont disponibles. Aucun point de test ne compte dans la progression réelle.';
+   const d=normalizeDashboard(data);status.textContent='La chasse aux plaques, les bingos, les défis photo et vidéo et les chasses aux trésors sont disponibles. Aucun point de test ne compte dans la progression réelle.';
    const meters=create('div','games-grid');meters.append(meter('Mon exploration',d.personal),meter('Progression familiale',d.family));body.append(meters);
    const test=create('p','hint','Simulation · '+d.test.xp+' XP (séparés du voyage réel).');body.append(test);
-   const grid=create('div','games-grid');for(const g of d.games){if(!g.allowed)continue;const c=create('article','games-card');c.append(create('span','games-icon',g.icon),create('h3','',g.name),create('p','',g.description),['plates','bingo','photo'].includes(g.code)?button(g.code==='plates'?'Jouer · Chasse aux plaques':g.code==='bingo'?'Jouer · Bingos américains':'Jouer · Défis photo et vidéo',()=>{if(current()){const gameStamp=++generation;box.replaceChildren();void (g.code==='plates'?renderPlates:g.code==='bingo'?renderBingo:renderChallenges)(box,{current:()=>gameStamp===generation&&box.isConnected,back:()=>{if(gameStamp===generation){box.replaceChildren();void renderGames(box,false)}}})}}):create('p','hint','Disponible à partir de la v'+g.release));grid.append(c)}
+   const grid=create('div','games-grid');for(const g of d.games){if(!g.allowed)continue;const c=create('article','games-card');c.append(create('span','games-icon',g.icon),create('h3','',g.name),create('p','',g.description),['plates','bingo','photo','quests'].includes(g.code)?button(g.code==='plates'?'Jouer · Chasse aux plaques':g.code==='bingo'?'Jouer · Bingos américains':g.code==='photo'?'Jouer · Défis photo et vidéo':'Jouer · Chasses aux trésors',()=>{if(current()){const gameStamp=++generation;box.replaceChildren();void (g.code==='plates'?renderPlates:g.code==='bingo'?renderBingo:g.code==='photo'?renderChallenges:renderQuests)(box,{current:()=>gameStamp===generation&&box.isConnected,back:()=>{if(gameStamp===generation){box.replaceChildren();void renderGames(box,false)}}})}}):create('p','hint','Disponible à partir de la v'+g.release));grid.append(c)}
    if(!grid.children.length)grid.append(create('p','hint','Aucun jeu actuellement autorisé.'));body.append(grid);
   }else{
    if(!Array.isArray(data.games)||!Array.isArray(data.members)||!Number.isInteger(data.revision))throw Error('GAME_INVALID');
